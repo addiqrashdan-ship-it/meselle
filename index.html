@@ -145,6 +145,17 @@ button.pbuy{border:0;cursor:pointer;font-family:inherit}
 #cats{flex-wrap:nowrap !important;justify-content:flex-start !important;overflow-x:auto;max-width:100%;pointer-events:auto;padding-bottom:4px}
 .catbtn{flex:none}
 }
+@media (max-height:720px){
+#shopUi .panel,#trayUi .panel{max-height:calc(100vh - 230px);overflow-y:auto;padding:12px 14px;gap:6px}
+.ptitle{font-size:16px !important}
+.pprice{font-size:16px !important}
+.pbuy{min-height:40px !important}
+.pchip{min-height:36px !important}
+.pchips{grid-template-columns:repeat(3,minmax(0,1fr))}
+.catbtn{min-height:36px}
+.shopbottom{padding-bottom:10px !important}
+}
+#hero[data-view=shop],#hero[data-view=tray]{min-height:max(420px,calc(100vh - 32px)) !important}
 
 </style>
 </head>
@@ -503,6 +514,8 @@ button.pbuy{border:0;cursor:pointer;font-family:inherit}
       UI[k].className = 'ui' + (k === mode ? '' : ' off');
     });
     veil.className = 'veil';
+    $('hero').setAttribute('data-view', mode);
+    window.scrollTo(0, 0);
   }
   function setStep(from, to, step) {
     st.phase = 'go';
