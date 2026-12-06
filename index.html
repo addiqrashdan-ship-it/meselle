@@ -247,7 +247,7 @@ a.wa.big{min-height:48px;font-size:15px;text-align:center;padding:0 18px}
 .adcap small{font-weight:500;font-size:11px;opacity:.75}
 #hero[data-view=key],#hero[data-view=wrap]{min-height:max(420px,calc(100vh - 32px)) !important}
 #keyUi .panel,#wrapUi .panel{max-height:calc(100vh - 250px);overflow-y:auto;gap:8px;padding:16px 18px}
-@media (max-width:900px){.glc{width:100%;height:50%;top:70px}.hero{min-height:1060px !important}.adbox{display:none}#madeUi .panel,#keyUi .panel,#wrapUi .panel,#pickUi .panel{max-height:max(200px,calc(100vh - 560px))}#wrapUi .shopmid{margin-top:auto;flex:none}}
+@media (max-width:900px){.glc{width:100%;height:34vh;top:78px}.hero{min-height:1060px !important}#hero[data-view=made] .glc,#hero[data-view=key] .glc,#hero[data-view=wrap] .glc{top:150px;height:30vh}#madeUi .panel,#keyUi .panel,#wrapUi .panel{max-height:max(200px,calc(100vh - 150px - 30vh - 135px))}.adbox{display:none}#madeUi .panel,#keyUi .panel,#wrapUi .panel,#pickUi .panel{max-height:max(200px,calc(100vh - 78px - 34vh - 135px))}#wrapUi .shopmid{margin-top:auto;flex:none}}
 
 /* 3D on top, option panel docked underneath (custom pages) */
 #hero{--dock:min(38vh,300px);--ctl:56px}
@@ -1426,7 +1426,8 @@ var MS = (function () {
   }
   function fit(W, D, H, cy, extra) {
     var span = Math.max(Math.sqrt(W * W + D * D), H, extra || 0);
-    return { yaw: 0.9, pitch: 0.4, dist: Math.max(170, span * 1.55 + 50), t: [0, cy, 0] };
+    var nar = $('glc').clientWidth < 700 ? 1.6 : 1;
+    return { yaw: 0.9, pitch: 0.4, dist: Math.max(170, span * 1.55 + 50) * nar, t: [0, cy, 0] };
   }
   function r1(x) { return Math.round(x * 10) / 10; }
   var camWant = null;
@@ -1444,7 +1445,7 @@ var MS = (function () {
     stand: { w: [60, 300], d: [60, 300], h: [40, 250] }, tray: { w: [20, 300], d: [20, 300], h: [10, 200] },
     divided: { w: [30, 300], d: [30, 300], h: [10, 200] }, cup: { w: [20, 200], d: [20, 200], h: [10, 200] }
   };
-  var SHAPES = [['stand', 'Stand'], ['tray', 'Tray'], ['divided', 'Divided tray'], ['cup', 'Cup']];
+  var SHAPES = [['stand', 'Stand'], ['tray', 'Tray'], ['divided', 'Divided tray']];
   var TEXN = { solid: 'Smooth', reed: 'Reeded', diag: 'Diagonal', hex: 'Hex', diamond: 'Diamond', wave: 'Wave' };
   var COLN = { black: 'Black', white: 'White', grey: 'Grey', tan: 'Tan' };
   function standSw() { return (made.w - (made.n + 1) * made.t) / made.n; }
@@ -1595,7 +1596,7 @@ var MS = (function () {
 
   // ---------- custom product picker (character-select style, spinning in 3D) ----------
   var PICKS = [
-    { id: 'traycup', name: 'Tray & cup', shape: 'tray', desc: 'A pegboard tray or a round cup, any size you need.' },
+    { id: 'traycup', name: 'Tray', shape: 'tray', desc: 'A pegboard tray in any size you need.' },
     { id: 'stand', name: 'Multipurpose stand', shape: 'stand', desc: 'A stand with triangular fins. You choose base size, slot count, height and surface texture.' },
     { id: 'divided', name: 'Divided tray', shape: 'divided', desc: 'A tray split into sections for small parts and tools.' },
     { id: 'key', name: 'Plate number keychain', shape: '', desc: 'Pick a board shape, type your number, choose a font. Only RM5 each.', key: true },
@@ -1616,7 +1617,7 @@ var MS = (function () {
       parts.push(MS.part(C.mb, c, { mat: MS.T(x, 0, 0) }));
       parts.push(MS.part(MS.tabs(m, C.d, 0, c), c, { mat: MS.T(x, 0, 0) }));
     }
-    if (id === 'traycup') { box({ shape: 'tray', w: 120, d: 80, h: 50, t: 2 }, -75, col); box({ shape: 'cup', w: 80, d: 80, h: 100, t: 2 }, 80, col); }
+    if (id === 'traycup') { box({ shape: 'tray', w: 110, d: 80, h: 60, t: 2 }, -70, col); box({ shape: 'tray', w: 90, d: 70, h: 35, t: 2 }, 70, col); }
     else if (id === 'stand') { var S = MS.stand({ w: 190, d: 160, h: 115, n: 3, t: 5, tex: 'diamond', peak: 'back', col: 'black' }); parts = parts.concat(S.parts); }
     else if (id === 'key') { var kp = kParts('', { l1: 'ABC 1234', l2: 'MESELLE', font: 0, size: 100, th: 3, col: 'black', tcol: 'white' }); parts = kp; }
     else if (id === 'divided') box({ shape: 'divided', w: 170, d: 110, h: 45, t: 2, div: 2 }, 0, col);
