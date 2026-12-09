@@ -1,0 +1,1239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roller Stamp Maker | meselle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@700;800&display=swap">
+<style>
+  :root{
+    --bg:#F5F1EB; --ink:#252525; --muted:#777777; --card:#FFFFFF; --line:#E5E0D8;
+    --head:'Montserrat','Helvetica Neue',Arial,sans-serif;
+    --body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+  .wrap{max-width:1040px;margin:0 auto;padding:28px 16px 56px}
+  h1{font-family:var(--head);font-weight:800;font-size:clamp(24px,4vw,34px);margin:0 0 6px;letter-spacing:-.01em}
+  h2{font-family:var(--head);font-weight:700;font-size:15px;margin:0 0 12px}
+  .sub{color:var(--muted);margin:0 0 22px;max-width:60ch}
+  .grid{display:grid;gap:16px;grid-template-columns:1fr}
+  @media(min-width:880px){.grid{grid-template-columns:340px 1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  .stack{display:flex;flex-direction:column;gap:16px}
+  .drop{display:block;border:1.5px dashed #cfc8bc;border-radius:12px;padding:18px;text-align:center;color:var(--muted);cursor:pointer;transition:.15s}
+  .drop.over,.drop:hover{border-color:var(--ink);color:var(--ink)}
+  .drop b{display:block;color:var(--ink);font-weight:600;margin-bottom:2px}
+  .row{display:flex;gap:8px;align-items:center}
+  .field{margin:14px 0 0}
+  .field label{display:flex;justify-content:space-between;font-weight:500;margin-bottom:4px}
+  .field .hint{color:var(--muted);font-size:12.5px;margin-top:2px}
+  input[type=range]{width:100%;accent-color:var(--ink)}
+  .num{display:flex;align-items:center;gap:4px;color:var(--muted)}
+  .num input{width:64px;border:1px solid var(--line);border-radius:8px;padding:3px 6px;font:inherit;text-align:right;color:var(--ink);background:#fff}
+  select,input[type=text]{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;background:#fff;color:var(--ink)}
+  .check{display:flex;gap:8px;align-items:center;margin-top:14px;cursor:pointer}
+  .check input{accent-color:var(--ink);width:16px;height:16px}
+  button,.btn{font:inherit;font-weight:600;border-radius:999px;padding:10px 18px;cursor:pointer;border:1.5px solid var(--ink);background:#fff;color:var(--ink);text-decoration:none;text-align:center;display:inline-block;transition:.15s}
+  button:hover,.btn:hover{background:#f0ebe3}
+  .primary{background:var(--ink);color:#fff}
+  .primary:hover{background:#000}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .btns>*{flex:1 1 140px}
+  .previews{display:grid;gap:16px;grid-template-columns:1fr}
+  @media(min-width:640px){.previews{grid-template-columns:minmax(0,300px) 1fr}}
+  .view{display:flex;align-items:center;justify-content:center;min-height:200px;background:var(--bg);border-radius:12px;padding:10px;overflow:hidden}
+  canvas{max-width:100%;height:auto;display:block}
+  #roller{cursor:grab;touch-action:none}
+  #roller:active{cursor:grabbing}
+  .paper{width:100%;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px}
+  .cap{color:var(--muted);font-size:12.5px;margin:8px 0 0}
+  .info{font-size:13px;color:var(--muted);margin:10px 0 0}
+  .empty{color:var(--muted);text-align:center;padding:30px 10px}
+  .tips{margin:0;padding-left:18px;color:var(--muted);font-size:13px}
+  .tips li{margin:3px 0}
+  .status{min-height:20px;font-size:13px;color:var(--muted);margin-top:8px}
+  input.big{font-size:18px;padding:12px 14px;border-radius:12px;font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{width:46px;height:46px;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:0;display:flex;align-items:center;justify-content:center;font:inherit;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink)}
+  .chip.wide{width:auto;padding:0 14px}
+  .chip img{width:26px;height:26px;display:block}
+  .chip:hover{background:var(--bg)}
+  .chip[aria-pressed=true]{border-color:var(--ink);background:var(--bg);box-shadow:inset 0 0 0 1px var(--ink)}
+  .msg{color:#b3402a;font-size:13.5px;min-height:20px;margin-top:12px}
+  #pv{transition:opacity .15s}
+  .hsub{color:var(--muted);margin:0 0 12px;font-size:13.5px}
+  .hspec{background:var(--bg);border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.55}
+  .hspec b{font-weight:600}
+  .tips.steps,.tips.why{padding-left:20px}
+  .tips.why b{color:var(--ink);font-weight:600}
+
+  .site{max-width:1040px;margin:0 auto;padding:16px 16px 0}
+  .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:#171615;color:#F5F1EB;border-radius:24px;padding:18px 26px}
+  .bar .logo{font-family:var(--head);font-weight:800;font-size:26px;letter-spacing:-.02em;color:#F5F1EB;text-decoration:none}
+  .bar nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .bar a.nb{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid rgba(245,241,235,.45);color:#F5F1EB;text-decoration:none;font-weight:600;font-size:14px}
+  .bar a.nb:hover{background:rgba(245,241,235,.1)}
+  .bar a.nb.wa{background:#25D366;border-color:#25D366;color:#0b2e17}
+  .bar a.nb.tan{border-color:#D9B48C}
+  .foot{max-width:1040px;margin:0 auto;padding:0 16px 28px}
+  .foot div{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;background:#171615;color:rgba(245,241,235,.8);border-radius:24px;padding:20px 26px;font-size:14px}
+  .foot b{font-family:var(--head);font-weight:800;font-size:18px;color:#F5F1EB}
+  .foot a{color:#D9B48C;text-decoration:none;font-weight:600}
+
+  .rs3{max-width:1040px;margin:16px auto 0;padding:0 16px}
+  .rs3 .box{position:relative;border-radius:24px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#2b2926 0%,#171615 70%);height:clamp(300px,46vw,440px)}
+  .rs3 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+  .rs3 canvas:active{cursor:grabbing}
+  .rs3 .cap3{position:absolute;left:22px;bottom:16px;right:22px;display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;color:rgba(245,241,235,.85);font-size:13px;pointer-events:none}
+  .rs3 .cap3 b{font-family:var(--head);font-weight:800;color:#F5F1EB;font-size:15px}
+  .rs3 .no{position:absolute;left:20px;right:20px;top:42%;text-align:center;color:rgba(245,241,235,.8)}
+</style>
+</head>
+<body>
+<header class="site"><div class="bar">
+  <a class="logo" href="index.html">meselle</a>
+  <nav aria-label="Site">
+    <a class="nb" href="index.html">Back to site</a>
+    <a class="nb tan" href="index.html#custom">Custom product</a>
+    <a class="nb wa" href="https://wa.me/60179016630" target="_blank" rel="noopener">Order on WhatsApp</a>
+  </nav>
+</div></header>
+<section class="rs3" aria-label="3D preview of the roller stamp">
+  <div class="box"><canvas id="rs3d" aria-label="3D roller stamp rolling across paper and printing meselle. Drag to look around."></canvas>
+  <p class="no" id="rs3dNo" hidden>Your browser can't show the 3D preview. The stamp maker below still works.</p>
+  <div class="cap3"><b>Roller stamp, in use</b><span>Drag to look around · scroll or pinch to zoom</span></div></div>
+</section>
+<main class="wrap">
+  <h1>Roller Stamp Maker</h1>
+  <p class="sub">Type what you want to stamp and pick a cute divider. We work out the roller size for you.</p>
+
+  <div class="grid">
+    <!-- ================= controls ================= -->
+    <section class="card">
+      <h2>1 · What do you want to stamp?</h2>
+      <input type="text" id="txt" class="big" value="meselle" maxlength="24" placeholder="Type a word or name" autocomplete="off" spellcheck="false">
+
+      <h2 style="margin-top:22px">2 · Make it yours</h2>
+      <div id="params"></div>
+      <div class="field">
+        <label><span>Cute divider</span></label>
+        <div class="chips" id="chips" role="group" aria-label="Divider between the repeats"></div>
+        <div class="hint">Sits between each repeat of your word.</div>
+      </div>
+      <div class="msg" id="msg" role="status"></div>
+    </section>
+
+    <!-- ================= previews + export ================= -->
+    <div class="stack">
+      <section class="card">
+        <h2>Preview</h2>
+        <div id="pv" class="previews">
+          <div>
+            <div class="view"><canvas id="roller" aria-label="3D roller preview. Drag to rotate."></canvas></div>
+            <p class="cap">Your roller (drag to spin). The words look mirrored on the roller &mdash; that is correct.</p>
+          </div>
+          <div>
+            <div class="view" style="align-items:flex-start"><div class="paper"><canvas id="paper" aria-label="What the stamp prints on paper"></canvas></div></div>
+            <p class="cap">What it prints on paper. Roll left &rarr; right.</p>
+          </div>
+        </div>
+        <p class="info" id="info"></p>
+      </section>
+
+      <section class="card">
+        <h2>3 · Get it</h2>
+        <div class="btns">
+          <button id="dl3mf" class="primary" type="button" disabled>Download 3MF</button>
+          <a id="wa" class="btn" target="_blank" rel="noopener">Order on WhatsApp</a>
+        </div>
+        <div class="status" id="status"></div>
+        <ul class="tips">
+          <li>Print it standing upright (axle hole vertical), 0.12&nbsp;mm layers, no supports.</li>
+          <li>Made to fit the meselle handle. Ordering? Your words and choices are filled into the WhatsApp message for you.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</main>
+<footer class="foot"><div>
+  <b>meselle</b>
+  <span>Home improvement, every day essentials.</span>
+  <span><a href="index.html">Home</a> &nbsp;·&nbsp; <a href="https://wa.me/60179016630" target="_blank" rel="noopener">WhatsApp</a> &nbsp;·&nbsp; <a href="https://shopee.com.my/addiq_rashdan" target="_blank" rel="noopener">Shopee shop</a></span>
+</div></footer>
+
+<!-- =====================================================================
+     ENGINE  (no DOM use; same maths as roller_stamp.py)
+     ===================================================================== -->
+<script id="engine">
+const RollerEngine = (() => {
+  const smooth = x => { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); };
+
+  // grayscale float image resize: bilinear when enlarging, box average when shrinking
+  function resize(src, sw, sh, dw, dh) {
+    const out = new Float32Array(dw * dh);
+    if (dw >= sw && dh >= sh) {
+      for (let y = 0; y < dh; y++) {
+        const fy = Math.min(sh - 1, Math.max(0, (y + 0.5) * sh / dh - 0.5));
+        const y0 = Math.floor(fy), y1 = Math.min(sh - 1, y0 + 1), ty = fy - y0;
+        for (let x = 0; x < dw; x++) {
+          const fx = Math.min(sw - 1, Math.max(0, (x + 0.5) * sw / dw - 0.5));
+          const x0 = Math.floor(fx), x1 = Math.min(sw - 1, x0 + 1), tx = fx - x0;
+          out[y * dw + x] =
+            (src[y0 * sw + x0] * (1 - tx) + src[y0 * sw + x1] * tx) * (1 - ty) +
+            (src[y1 * sw + x0] * (1 - tx) + src[y1 * sw + x1] * tx) * ty;
+        }
+      }
+      return out;
+    }
+    const xs = sw / dw, ys = sh / dh;
+    for (let y = 0; y < dh; y++) {
+      const sy0 = y * ys, sy1 = (y + 1) * ys;
+      for (let x = 0; x < dw; x++) {
+        const sx0 = x * xs, sx1 = (x + 1) * xs;
+        let sum = 0, wsum = 0;
+        for (let yy = Math.floor(sy0); yy < Math.ceil(sy1) && yy < sh; yy++) {
+          const wy = Math.min(yy + 1, sy1) - Math.max(yy, sy0);
+          for (let xx = Math.floor(sx0); xx < Math.ceil(sx1) && xx < sw; xx++) {
+            const w = wy * (Math.min(xx + 1, sx1) - Math.max(xx, sx0));
+            sum += src[yy * sw + xx] * w; wsum += w;
+          }
+        }
+        out[y * dw + x] = wsum ? sum / wsum : 0;
+      }
+    }
+    return out;
+  }
+
+  // ink: Float32Array (w*h), 1 = black/raised. Returns {grid (nv*nu, 0..1), nu, nv, circ, arcMm}
+  function heightGrid(ink, w, h, o) {
+    const R = o.D / 2, circ = 2 * Math.PI * R;
+    const nu = Math.round(circ / o.res), nv = Math.round(o.W / o.res) + 1;
+    const arcMm = circ * o.arc / 360;
+    const aspect = w / h;
+    let wmm, hmm;
+    if (aspect > arcMm / o.W) { wmm = arcMm; hmm = wmm / aspect; }
+    else { hmm = o.W; wmm = hmm * aspect; }
+    const du = circ / nu, dz = o.W / (nv - 1);
+    const cw = Math.max(1, Math.min(nu, Math.round(wmm / du)));
+    const ch = Math.max(1, Math.min(nv, Math.round(hmm / dz)));
+    const small = resize(ink, w, h, cw, ch);
+    const grid = new Float32Array(nu * nv);
+    const row0 = Math.floor((nv - ch) / 2);
+    const col0 = Math.round((nu * o.arc / 360 - cw) / 2);
+    for (let y = 0; y < ch; y++) {
+      for (let x = 0; x < cw; x++) {
+        let v = small[y * cw + x];
+        if (o.invert) v = 1 - v;
+        const c = (((col0 + x) % nu) + nu) % nu;
+        grid[(row0 + y) * nu + c] = smooth((v - 0.35) / 0.30);
+      }
+    }
+    return { grid, nu, nv, circ, arcMm };
+  }
+
+  // watertight roller with axle hole. Axis = Z, printed upright.
+  function buildMesh(grid, nu, nv, o) {
+    const R = o.D / 2, b = o.bore / 2;
+    const nV = nv * nu + 2 * nu;
+    const verts = new Float32Array(nV * 3);
+    const sin = new Float64Array(nu), cos = new Float64Array(nu);
+    for (let i = 0; i < nu; i++) { const p = 2 * Math.PI * i / nu; sin[i] = Math.sin(p); cos[i] = Math.cos(p); }
+    for (let j = 0; j < nv; j++) {
+      const z = o.W * (1 - j / (nv - 1));
+      for (let i = 0; i < nu; i++) {
+        const r = R + o.relief * grid[j * nu + i], k = (j * nu + i) * 3;
+        verts[k] = r * sin[i]; verts[k + 1] = r * cos[i]; verts[k + 2] = z;
+      }
+    }
+    const oTop = nv * nu, oBot = oTop + nu;
+    for (let i = 0; i < nu; i++) {
+      let k = (oTop + i) * 3; verts[k] = b * sin[i]; verts[k + 1] = b * cos[i]; verts[k + 2] = o.W;
+      k = (oBot + i) * 3; verts[k] = b * sin[i]; verts[k + 1] = b * cos[i]; verts[k + 2] = 0;
+    }
+    const nF = 2 * (nv - 1) * nu + 6 * nu;
+    const faces = new Uint32Array(nF * 3);
+    let f = 0;
+    const tri = (a, bb, c) => { faces[f++] = a; faces[f++] = bb; faces[f++] = c; };
+    for (let j = 0; j < nv - 1; j++) for (let i = 0; i < nu; i++) {
+      const i1 = (i + 1) % nu;
+      const a = j * nu + i, bb = j * nu + i1, c = (j + 1) * nu + i, d = (j + 1) * nu + i1;
+      tri(a, bb, c); tri(bb, d, c);
+    }
+    const base = (nv - 1) * nu;
+    for (let i = 0; i < nu; i++) {
+      const i1 = (i + 1) % nu;
+      // top cap
+      tri(i, oTop + i, i1); tri(i1, oTop + i, oTop + i1);
+      // bottom cap
+      tri(base + i, base + i1, oBot + i); tri(base + i1, oBot + i1, oBot + i);
+      // bore wall
+      tri(oTop + i, oBot + i, oTop + i1); tri(oTop + i1, oBot + i, oBot + i1);
+    }
+    // make sure normals point outward
+    let vol = 0;
+    for (let t = 0; t < nF; t++) {
+      const a = faces[t * 3] * 3, bb = faces[t * 3 + 1] * 3, c = faces[t * 3 + 2] * 3;
+      const ax = verts[a], ay = verts[a + 1], az = verts[a + 2];
+      const bx = verts[bb], by = verts[bb + 1], bz = verts[bb + 2];
+      const cx = verts[c], cy = verts[c + 1], cz = verts[c + 2];
+      vol += ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx);
+    }
+    if (vol < 0) for (let t = 0; t < nF; t++) { const tmp = faces[t * 3 + 1]; faces[t * 3 + 1] = faces[t * 3 + 2]; faces[t * 3 + 2] = tmp; }
+    return { verts, faces, volume: Math.abs(vol) / 6 };
+  }
+
+  function checkWatertight(faces, nVerts) {
+    const fwd = new Set();
+    const key = (a, b) => a * nVerts + b;
+    for (let t = 0; t < faces.length; t += 3) {
+      for (let e = 0; e < 3; e++) {
+        const k = key(faces[t + e], faces[t + (e + 1) % 3]);
+        if (fwd.has(k)) return false;
+        fwd.add(k);
+      }
+    }
+    for (let t = 0; t < faces.length; t += 3)
+      for (let e = 0; e < 3; e++)
+        if (!fwd.has(key(faces[t + (e + 1) % 3], faces[t + e]))) return false;
+    return true;
+  }
+
+  function writeSTL(verts, faces) {
+    const n = faces.length / 3;
+    const buf = new ArrayBuffer(84 + 50 * n), dv = new DataView(buf);
+    const head = 'roller_stamp'; for (let i = 0; i < head.length; i++) dv.setUint8(i, head.charCodeAt(i));
+    dv.setUint32(80, n, true);
+    let p = 84;
+    for (let t = 0; t < n; t++) {
+      const a = faces[t * 3] * 3, b = faces[t * 3 + 1] * 3, c = faces[t * 3 + 2] * 3;
+      const ux = verts[b] - verts[a], uy = verts[b + 1] - verts[a + 1], uz = verts[b + 2] - verts[a + 2];
+      const vx = verts[c] - verts[a], vy = verts[c + 1] - verts[a + 1], vz = verts[c + 2] - verts[a + 2];
+      let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+      dv.setFloat32(p, nx, true); dv.setFloat32(p + 4, ny, true); dv.setFloat32(p + 8, nz, true);
+      let q = p + 12;
+      for (const k of [a, b, c]) { dv.setFloat32(q, verts[k], true); dv.setFloat32(q + 4, verts[k + 1], true); dv.setFloat32(q + 8, verts[k + 2], true); q += 12; }
+      dv.setUint16(p + 48, 0, true);
+      p += 50;
+    }
+    return buf;
+  }
+
+  // ---- minimal ZIP writer for 3MF ----
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  async function deflateRaw(u8) {
+    if (typeof CompressionStream === 'undefined') return null;
+    try {
+      const cs = new CompressionStream('deflate-raw');
+      const w = cs.writable.getWriter();
+      w.write(u8).catch(() => {}); w.close().catch(() => {});
+      return new Uint8Array(await new Response(cs.readable).arrayBuffer());
+    } catch (e) { return null; }
+  }
+  async function zip(files) {
+    const enc = new TextEncoder(), parts = [], central = [];
+    let offset = 0;
+    for (const f of files) {
+      const name = enc.encode(f.name), data = f.data, crc = crc32(data);
+      let comp = await deflateRaw(data), method = 8;
+      if (!comp || comp.length >= data.length) { comp = data; method = 0; }
+      const lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+      lh.setUint16(8, method, true); lh.setUint16(10, 0, true); lh.setUint16(12, 0x21, true);
+      lh.setUint32(14, crc, true); lh.setUint32(18, comp.length, true); lh.setUint32(22, data.length, true);
+      lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+      parts.push(new Uint8Array(lh.buffer), name, comp);
+      const ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+      ch.setUint16(10, method, true); ch.setUint16(12, 0, true); ch.setUint16(14, 0x21, true);
+      ch.setUint32(16, crc, true); ch.setUint32(20, comp.length, true); ch.setUint32(24, data.length, true);
+      ch.setUint16(28, name.length, true); ch.setUint32(42, offset, true);
+      central.push(new Uint8Array(ch.buffer), name);
+      offset += 30 + name.length + comp.length;
+    }
+    let cdSize = 0; for (const c of central) cdSize += c.length;
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+    end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+    return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: 'model/3mf' });
+  }
+  async function write3MF(verts, faces) {
+    const enc = new TextEncoder();
+    const vs = new Array(verts.length / 3), ts = new Array(faces.length / 3);
+    for (let i = 0; i < vs.length; i++) vs[i] = `<vertex x="${verts[i*3].toFixed(4)}" y="${verts[i*3+1].toFixed(4)}" z="${verts[i*3+2].toFixed(4)}"/>`;
+    for (let i = 0; i < ts.length; i++) ts[i] = `<triangle v1="${faces[i*3]}" v2="${faces[i*3+1]}" v3="${faces[i*3+2]}"/>`;
+    const model = '<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n<resources><object id="1" type="model"><mesh>\n<vertices>\n' +
+      vs.join('\n') + '\n</vertices>\n<triangles>\n' + ts.join('\n') + '\n</triangles>\n</mesh></object></resources>\n<build><item objectid="1"/></build>\n</model>\n';
+    const ctypes = '<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>';
+    const rels = '<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>';
+    return zip([
+      { name: '[Content_Types].xml', data: enc.encode(ctypes) },
+      { name: '_rels/.rels', data: enc.encode(rels) },
+      { name: '3D/3dmodel.model', data: enc.encode(model) },
+    ]);
+  }
+
+  async function write3MFMulti(objs) {
+    const enc = new TextEncoder(); let res = '', build = '';
+    objs.forEach((o, i) => {
+      const v = o.mesh.verts, f = o.mesh.faces, vs = new Array(v.length / 3), ts = new Array(f.length / 3);
+      for (let k = 0; k < vs.length; k++) vs[k] = `<vertex x="${v[k*3].toFixed(4)}" y="${v[k*3+1].toFixed(4)}" z="${v[k*3+2].toFixed(4)}"/>`;
+      for (let k = 0; k < ts.length; k++) ts[k] = `<triangle v1="${f[k*3]}" v2="${f[k*3+1]}" v3="${f[k*3+2]}"/>`;
+      res += `<object id="${i + 1}" name="${o.name}" type="model"><mesh>\n<vertices>\n${vs.join('\n')}\n</vertices>\n<triangles>\n${ts.join('\n')}\n</triangles>\n</mesh></object>\n`;
+      build += `<item objectid="${i + 1}"/>`;
+    });
+    const model = '<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n<resources>' + res + '</resources>\n<build>' + build + '</build>\n</model>\n';
+    const ctypes = '<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>';
+    const rels = '<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>';
+    return zip([
+      { name: '[Content_Types].xml', data: enc.encode(ctypes) },
+      { name: '_rels/.rels', data: enc.encode(rels) },
+      { name: '3D/3dmodel.model', data: enc.encode(model) },
+    ]);
+  }
+
+  return { resize, heightGrid, buildMesh, checkWatertight, writeSTL, write3MF, write3MFMulti, crc32 };
+})();
+</script>
+
+<script id="handle-engine">
+/* HandleEngine: parametric engineered handle for the roller stamp.
+   Parts: yoke (fork + grip) and axle knob (thumb knob + barrel the roller turns on, captures an M4 nut).
+   Hardware: 1 x M4 hex-head bolt (head captured in the yoke so it cannot spin), 1 x M4 hex nut.
+   Frame (mm): axle on the Z axis through the origin, handle rises along +Y, rolling direction is X. */
+const HandleEngine = (() => {
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
+  const smax = (a, b, k) => -smin(-a, -b, k);
+
+  // ---- fixed hardware / design constants -------------------------------------------------
+  const K = {
+    boltD: 4.0, holeD: 4.4,          // M4 shank, clearance hole
+    hexAF: 7.35,                      // M4 hex head / nut across flats 7.0 + 0.35 print clearance
+    headH: 2.8, nutH: 3.2,            // M4 hex head height, M4 nut thickness
+    side: 0.6,                        // free running gap between roller end and arm (per side)
+    arm: 7.5,                         // arm thickness
+    headPocket: 3.0,                  // depth of bolt-head pocket
+    spigot: 1.5,                      // tube seating recess depth in each arm
+    tubeFit: 0.5,                     // roller bore minus tube OD (diametral running clearance)
+    tubeSeat: 0.2,                    // spigot recess minus tube OD (diametral)
+    flat: 10.5,                       // grip is cut flat at +-this in X (soft pebble sides, prints stable)
+    gripLen: 88,
+    knobT: 13, knobPocket: 10.0,
+    standoff: 0.3,                    // knob face floats this far off the knob-side arm so the barrel, not the arm, takes the clamp
+  };
+
+  function dims(o) {
+    const Ro = o.D / 2 + o.relief;
+    const tubeOD = o.bore - K.tubeFit;
+    const G = o.W + 2 * K.side, zi = G / 2, zo = zi + K.arm;
+    const Rh = clamp(Ro - 2.0, 7.0, 9.5);
+    const Yc = (o.RoCrown || Ro) + 4.0, Hc = 9.0, yc = Yc + Hc / 2;   // RoCrown: size the crown for the biggest roller the handle must fit
+    const ytop = yc + K.gripLen;
+    const Rko = clamp(Ro - 2.2, 8.5, 13);
+    // bolt length: smallest standard length that leaves >= 0.8 mm of thread past the nut,
+    // while the tip stays >= 0.8 mm below the knob face
+    const seat = -zo + K.headPocket;
+    const knobIn = zo + K.standoff;                       // z of the knob's inner face
+    const nutTop = knobIn + K.knobT - K.knobPocket + K.nutH;
+    const knobFace = knobIn + K.knobT;
+    const lo = nutTop - seat + 0.8, hi = knobFace - 0.8 - seat;
+    const std = [30, 35, 40, 45, 50, 55, 60, 65, 70, 80, 90, 100];
+    let boltL = std.find(v => v >= lo), cutToLength = false;
+    if (!boltL || boltL > hi) { boltL = Math.ceil(lo); cutToLength = true; }
+    const need = lo, tip = seat + boltL;
+    const barrelL = knobIn + zi + K.spigot;               // knob inner face -> barrel tip (seated in the recess of the bolt-side arm)
+    return { Ro, tubeOD, G, zi, zo, Rh, Yc, Hc, yc, ytop, Rko, seat, nutTop, need, boltL, cutToLength, tip, knobIn, knobFace, barrelL, tipRecess: knobFace - tip };
+  }
+  function check(o) {
+    const msgs = [];
+    if (o.D < 20) msgs.push('Roller diameter must be at least 20 mm for the handle.');
+    if (o.bore < 6.4) msgs.push('Axle hole must be at least 6.4 mm for the handle tube.');
+    if (o.bore > o.D - 10) msgs.push('Axle hole is too big for this roller diameter.');
+    if (o.W < 10) msgs.push('Roller must be at least 10 mm wide for the handle.');
+    return msgs;
+  }
+
+  // ---- 2D / 3D distance helpers --------------------------------------------------------
+  function sdHex(px, py, r) {            // hexagon, apothem r, corners on +-X (so a corner points up when X is vertical)
+    px = Math.abs(px); py = Math.abs(py);
+    const kx = -0.866025404, ky = 0.5, kz = 0.577350269;
+    const dd = kx * px + ky * py;
+    if (dd < 0) { px -= 2 * dd * kx; py -= 2 * dd * ky; }
+    px -= clamp(px, -kz * r, kz * r); py -= r;
+    return Math.hypot(px, py) * (py < 0 ? -1 : 1);
+  }
+  function sdUneven(px, py, r1, r2, h) { // vertical capsule from (0,0,r1) to (0,h,r2)
+    px = Math.abs(px);
+    const b = (r1 - r2) / h, a = Math.sqrt(1 - b * b), k = px * -b + py * a;
+    if (k < 0) return Math.hypot(px, py) - r1;
+    if (k > a * h) return Math.hypot(px, py - h) - r2;
+    return px * a + py * b - r1;
+  }
+
+  // ---- grip profile table (semi-axes along X and Z) ------------------------------------
+  function gripTable(Lg) {
+    const kn = [[0, 7.5, 10.5], [0.22, 8.0, 11.8], [0.48, 9.6, 14.2], [0.74, 11.8, 16.8], [0.9, 12.7, 17.6], [1, 12.7, 17.6]];
+    const step = 0.25, n = Math.ceil(Lg / step) + 2, ax = new Float32Array(n), az = new Float32Array(n);
+    const cr = (p0, p1, p2, p3, t) => 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t * t * t);
+    for (let i = 0; i < n; i++) {
+      const u = clamp(i * step / Lg, 0, 1);
+      let s = 0; while (s < kn.length - 2 && u > kn[s + 1][0]) s++;
+      const a = kn[Math.max(s - 1, 0)], b = kn[s], c = kn[s + 1], d = kn[Math.min(s + 2, kn.length - 1)];
+      const t = (u - b[0]) / (c[0] - b[0] || 1);
+      ax[i] = cr(a[1], b[1], c[1], d[1], t); az[i] = cr(a[2], b[2], c[2], d[2], t);
+    }
+    return { ax, az, step, n };
+  }
+
+  // ---- yoke signed distance (negative inside) ------------------------------------------
+  function makeYoke(o) {
+    const d = dims(o), g = gripTable(K.gripLen), { zi, zo, Rh, Yc, Hc, yc, Ro } = d;
+    const armT = K.arm, armC = zi + armT / 2, rb = 6.5, hArm = yc, armR = 2.0;
+    const crX = 8.5, crR = 3.5, hy = Hc / 2;
+    const holeA = K.holeD / 2, holeB = d.tubeOD / 2 + 0.2, recR = d.tubeOD / 2 + K.tubeSeat / 2, hexA = K.hexAF / 2;
+    const sdome = K.gripLen * 0.8, yh = d.ytop - 11;
+    const Lg = K.gripLen;
+    return function (x, y, z) {
+      const za = Math.abs(z), ax0 = Math.abs(x);
+      // arm blades (both arms, mirrored)
+      const d2 = sdUneven(x, y, Rh, rb, hArm);
+      const w1 = d2 + armR, w2 = Math.abs(za - armC) - armT / 2 + armR;
+      const arm = Math.min(Math.max(w1, w2), 0) + Math.hypot(Math.max(w1, 0), Math.max(w2, 0)) - armR;
+      // crown bar over the roller
+      const qx = ax0 - (crX - crR), qy = Math.abs(y - yc) - (hy - crR), qz = za - (zo - crR);
+      const crown = Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - crR;
+      let f = smin(arm, crown, 5);
+      // grip (superellipse section, flares to a palm bulb, domed end)
+      const s = y - yc;
+      if (s < Lg + 6 && s > -8) {
+        const sc = clamp(s, 0, Lg), i = sc / g.step, i0 = Math.floor(i), t = i - i0;
+        let ax = g.ax[i0] * (1 - t) + g.ax[i0 + 1] * t, az = g.az[i0] * (1 - t) + g.az[i0 + 1] * t;
+        if (sc > sdome) { const q = (sc - sdome) / (Lg - sdome), kk = Math.sqrt(Math.max(1 - q * q, 0.0004)); ax *= kk; az *= kk; }
+        const u = ax0 / ax, v = za / az;
+        const fs = Math.cbrt(u * u * u + v * v * v) - 1;
+        let dg = fs * Math.min(ax, az) * 0.85;
+        dg = Math.max(dg, -s, s - Lg);
+        f = smin(f, dg, 7);
+      }
+      // soft flats on both X sides
+      f = smax(f, ax0 - K.flat, 2.5);
+      // --- machined features (hard edges) ---
+      const rxy = Math.hypot(x, y);
+      f = Math.max(f, (z < 0 ? holeA : holeB) - rxy);                           // bolt hole (arm A) / barrel slip hole (arm B)
+      if (z < 0) f = Math.max(f, -Math.max(sdHex(x, y, hexA), z - (-zo + K.headPocket))); // bolt-head pocket (arm A)
+      if (z < 0) f = Math.max(f, -Math.max(rxy - recR, za - (zi + K.spigot)));   // barrel tip seat in arm A
+      f = smax(f, 3.0 - Math.hypot(x, y - yh), 0.9);                             // hang hole through the palm bulb (soft rim)
+      return f;
+    };
+  }
+
+  // ---- axle knob: star thumb knob + integral barrel the roller turns on --------------------
+  // own frame: inner face z=0, knob rises to z=knobT, barrel runs to z=-barrelL
+  function makeKnob(o) {
+    const d = dims(o), Rk0 = d.Rko * 0.88, a = d.Rko * 0.12, r = 1.4, T = K.knobT, hexA = K.hexAF / 2, boreR = 2.25;
+    const Rb = d.tubeOD / 2, Lb = d.barrelL;
+    return function (x, y, z) {
+      const rho = Math.hypot(x, y), th = Math.atan2(y, x);
+      const dr = (rho - (Rk0 + a * Math.cos(5 * th))) * 0.9;
+      const w1 = dr + r, w2 = Math.abs(z - T / 2) - T / 2 + r;
+      const disc = Math.min(Math.max(w1, w2), 0) + Math.hypot(Math.max(w1, 0), Math.max(w2, 0)) - r;
+      const q1 = rho - Rb, q2 = Math.abs(z + Lb / 2) - Lb / 2;
+      let barrel = Math.min(Math.max(q1, q2), 0) + Math.hypot(Math.max(q1, 0), Math.max(q2, 0));
+      barrel = Math.max(barrel, (rho - (Rb - 0.4) - (z + Lb)) * 0.7071);          // 0.4 mm lead-in chamfer
+      let f = smin(disc, barrel, 1.6);                                            // root fillet
+      f = Math.max(f, boreR - rho);                                               // bolt bore, full length
+      f = Math.max(f, -Math.max(sdHex(x, y, hexA), (T - K.knobPocket) - z));      // nut pocket
+      return f;
+    };
+  }
+
+  // ---- naive surface nets: scalar field -> watertight triangle mesh ----------------------
+  function surfaceNets(fn, b, h) {
+    const nx = Math.ceil((b.x1 - b.x0) / h) + 1, ny = Math.ceil((b.y1 - b.y0) / h) + 1, nz = Math.ceil((b.z1 - b.z0) / h) + 1;
+    const F = new Float32Array(nx * ny * nz);
+    for (let k = 0; k < nz; k++) { const z = b.z0 + k * h; for (let j = 0; j < ny; j++) { const y = b.y0 + j * h; let p = nx * (j + ny * k); for (let i = 0; i < nx; i++) F[p++] = fn(b.x0 + i * h, y, z); } }
+    const cx = nx - 1, cy = ny - 1, cz = nz - 1, vmap = new Int32Array(cx * cy * cz).fill(-1), V = [];
+    const sx = 1, sy = nx, sz = nx * ny;
+    const co = [0, sx, sy, sx + sy, sz, sx + sz, sy + sz, sx + sy + sz];
+    const cd = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 1], [1, 0, 1], [0, 1, 1], [1, 1, 1]];
+    const E = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
+    const cv = new Float32Array(8);
+    for (let k = 0; k < cz; k++) for (let j = 0; j < cy; j++) for (let i = 0; i < cx; i++) {
+      const base = i + nx * (j + ny * k); let m = 0;
+      for (let c = 0; c < 8; c++) { const v = F[base + co[c]]; cv[c] = v; if (v < 0) m |= 1 << c; }
+      if (m === 0 || m === 255) continue;
+      let px = 0, py = 0, pz = 0, n = 0;
+      for (let e = 0; e < 12; e++) {
+        const a = E[e][0], c = E[e][1], fa = cv[a], fc = cv[c];
+        if ((fa < 0) === (fc < 0)) continue;
+        const t = fa / (fa - fc), A = cd[a], B = cd[c];
+        px += A[0] + t * (B[0] - A[0]); py += A[1] + t * (B[1] - A[1]); pz += A[2] + t * (B[2] - A[2]); n++;
+      }
+      vmap[i + cx * (j + cy * k)] = V.length / 3;
+      V.push(b.x0 + (i + px / n) * h, b.y0 + (j + py / n) * h, b.z0 + (k + pz / n) * h);
+    }
+    const T = [], cid = (i, j, k) => vmap[i + cx * (j + cy * k)];
+    const quad = (a, bq, c, d, flip) => { if (flip) T.push(a, d, c, a, c, bq); else T.push(a, bq, c, a, c, d); };
+    for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const p = i + nx * (j + ny * k), f0 = F[p], in0 = f0 < 0;
+      if (i < nx - 1 && j > 0 && k > 0 && j < ny - 1 && k < nz - 1 && i < cx) {           // edge along X
+        if (in0 !== (F[p + sx] < 0)) quad(cid(i, j - 1, k - 1), cid(i, j, k - 1), cid(i, j, k), cid(i, j - 1, k), !in0);
+      }
+      if (j < ny - 1 && i > 0 && k > 0 && i < nx - 1 && k < nz - 1) {                       // edge along Y
+        if (in0 !== (F[p + sy] < 0)) quad(cid(i - 1, j, k - 1), cid(i - 1, j, k), cid(i, j, k), cid(i, j, k - 1), !in0);
+      }
+      if (k < nz - 1 && i > 0 && j > 0 && i < nx - 1 && j < ny - 1) {                       // edge along Z
+        if (in0 !== (F[p + sz] < 0)) quad(cid(i - 1, j - 1, k), cid(i, j - 1, k), cid(i, j, k), cid(i - 1, j, k), !in0);
+      }
+    }
+    return { verts: new Float32Array(V), faces: new Uint32Array(T) };
+  }
+
+  function volume(m) {
+    const v = m.verts, f = m.faces; let s = 0;
+    for (let t = 0; t < f.length; t += 3) {
+      const a = f[t] * 3, b = f[t + 1] * 3, c = f[t + 2] * 3;
+      s += v[a] * (v[b + 1] * v[c + 2] - v[b + 2] * v[c + 1]) + v[a + 1] * (v[b + 2] * v[c] - v[b] * v[c + 2]) + v[a + 2] * (v[b] * v[c + 1] - v[b + 1] * v[c]);
+    }
+    return s / 6;
+  }
+  function orient(m) { if (volume(m) < 0) { const f = m.faces; for (let t = 0; t < f.length; t += 3) { const x = f[t + 1]; f[t + 1] = f[t + 2]; f[t + 2] = x; } } return m; }
+  function watertight(m) {
+    const f = m.faces, n = m.verts.length / 3, set = new Set();
+    for (let t = 0; t < f.length; t += 3) for (let e = 0; e < 3; e++) { const k = f[t + e] * n + f[t + (e + 1) % 3]; if (set.has(k)) return false; set.add(k); }
+    for (let t = 0; t < f.length; t += 3) for (let e = 0; e < 3; e++) if (!set.has(f[t + (e + 1) % 3] * n + f[t + e])) return false;
+    return true;
+  }
+
+  // ---- build all parts ----------------------------------------------------------------------
+  function bounds(o, which) {
+    const d = dims(o), pad = 3.2;
+    if (which === 'yoke') return { x0: -K.flat - pad, x1: K.flat + pad, y0: -d.Rh - pad, y1: d.ytop + pad, z0: -d.zo - pad, z1: d.zo + pad };
+    return { x0: -d.Rko - pad, x1: d.Rko + pad, y0: -d.Rko - pad, y1: d.Rko + pad, z0: -d.barrelL - pad, z1: K.knobT + pad };
+  }
+  function solid(fn, b, h) {            // surface nets, retried on a shifted grid if the mesh is not watertight
+    let m;
+    for (let a = 0; a < 4; a++) {
+      const s = a * 0.31 * h, bb = { x0: b.x0 + s, x1: b.x1 + s, y0: b.y0 + s * 0.7, y1: b.y1 + s * 0.7, z0: b.z0 + s * 0.4, z1: b.z1 + s * 0.4 };
+      m = orient(surfaceNets(fn, bb, h)); if (watertight(m)) { m.tries = a + 1; return m; }
+    }
+    m.tries = 4; return m;
+  }
+  function build(o, res) {
+    const e = check(o); if (e.length) return { errors: e };
+    const yoke = solid(makeYoke(o), bounds(o, 'yoke'), res || 0.35);
+    const knob = solid(makeKnob(o), bounds(o, 'knob'), Math.min(res || 0.35, 0.25));
+    return { yoke, knob, dims: dims(o) };
+  }
+
+  // ---- printing layout: each part in its best print orientation, laid out on one plate ------
+  function transform(m, fn) { const v = m.verts, out = new Float32Array(v.length); for (let i = 0; i < v.length; i += 3) { const p = fn(v[i], v[i + 1], v[i + 2]); out[i] = p[0]; out[i + 1] = p[1]; out[i + 2] = p[2]; } return { verts: out, faces: m.faces }; }
+  function moveToPlate(m, ox, oy) {
+    const v = m.verts; let mx = 1e9, my = 1e9, mz = 1e9; for (let i = 0; i < v.length; i += 3) { mx = Math.min(mx, v[i]); my = Math.min(my, v[i + 1]); mz = Math.min(mz, v[i + 2]); }
+    return transform(m, (x, y, z) => [x - mx + ox, y - my + oy, z - mz]);
+  }
+  function plate(parts) {
+    // yoke printed on its side: (x,y,z) -> (y,z,x) keeps handedness; every layer is a full U shape
+    const y = moveToPlate(transform(parts.yoke, (x, yy, z) => [yy, z, x]), 0, 0);
+    // knob printed outer face down, barrel pointing up: rotate 180 deg about X
+    const kn = transform(parts.knob, (x, yy, z) => [x, -yy, -z]);
+    let yd = 0; const v = y.verts; for (let i = 0; i < v.length; i += 3) yd = Math.max(yd, v[i + 1]);
+    return [{ name: 'yoke', mesh: y }, { name: 'axle-knob', mesh: moveToPlate(kn, 14, yd + 18) }];
+  }
+
+  return { K, dims, check, build, makeYoke, makeKnob, surfaceNets, volume, watertight, plate, sdHex, bounds, orient };
+})();
+
+</script>
+
+<!-- =====================================================================
+     PAGE  (edit CONFIG to change number, defaults and limits)
+     ===================================================================== -->
+<script>
+const CONFIG = {
+  brand: 'meselle',
+  whatsapp: '60179016630',          // country code + number, no + or spaces. Set '' to hide the button
+  width: 20,                        // roller width = stamp height, fixed: one handle fits every roller
+  bore: 7, relief: 0.8, res: 0.12,  // axle hole, raised height, mesh detail: all fixed
+  dMin: 20, dMax: 50,               // roller diameter limits (the handle is made for this range)
+  params: [
+    { id: 'rep',  label: 'Times the word repeats', unit: '×', min: 1,  max: 12,  step: 1,   v: 2 },
+    { id: 'size', label: 'Letter size',            unit: 'mm',     min: 5,  max: 16,  step: 0.5, v: 8,   hint: 'Bigger letters make a bigger roller.' },
+    { id: 'arc',  label: 'Wrap around',            unit: '°', min: 30, max: 360, step: 5,   v: 360, hint: '360° repeats all the way round. Less = one stamp per turn and the rest of the roller stays blank.' },
+  ],
+  shapes: [['none', 'None'], ['dot', 'Dot'], ['heart', 'Heart'], ['star', 'Star'], ['flower', 'Flower'], ['diamond', 'Diamond'], ['sparkle', 'Sparkle']],
+  defaultShape: 'heart',
+};
+// the one handle: sized for the smallest roller (arms and knob) and the biggest (crown height)
+const HANDLE = { D: CONFIG.dMin, W: CONFIG.width, relief: CONFIG.relief, bore: CONFIG.bore, RoCrown: CONFIG.dMax / 2 + CONFIG.relief };
+
+const $ = id => document.getElementById(id);
+
+// ================= ART: turns the words into a stamp strip and works out the roller size =================
+const ART = (() => {
+  const PX = 32, H = CONFIG.width, CAP = 0.7;           // 32 px per mm for the artwork; capital height is 0.7 of the font size
+  const fontStr = em => '800 ' + em + 'px Montserrat, "Arial Black", Arial, sans-serif';
+  const mc = document.createElement('canvas').getContext('2d');
+  function textMetrics(text) {
+    mc.font = fontStr(100); const m = mc.measureText(text);
+    return { w: (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) / 100, l: m.actualBoundingBoxLeft / 100, a: m.actualBoundingBoxAscent / 100, d: m.actualBoundingBoxDescent / 100 };
+  }
+  // fills a divider shape of size s centred on (x, y), all in mm
+  function shapePath(c, k, x, y, s) {
+    const P = (u, v) => [x + u * s, y + v * s];
+    c.beginPath();
+    if (k === 'dot') c.arc(x, y, s * 0.32, 0, 6.2832);
+    else if (k === 'heart') {
+      c.moveTo(...P(0, -0.16));
+      c.bezierCurveTo(...P(0.08, -0.42), ...P(0.5, -0.44), ...P(0.5, -0.12));
+      c.bezierCurveTo(...P(0.5, 0.16), ...P(0.14, 0.3), ...P(0, 0.46));
+      c.bezierCurveTo(...P(-0.14, 0.3), ...P(-0.5, 0.16), ...P(-0.5, -0.12));
+      c.bezierCurveTo(...P(-0.5, -0.44), ...P(-0.08, -0.42), ...P(0, -0.16));
+    } else if (k === 'star') {
+      for (let i = 0; i < 10; i++) { const r = (i % 2 ? 0.22 : 0.5) * s, a = -Math.PI / 2 + i * Math.PI / 5; i ? c.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)) : c.moveTo(x + r * Math.cos(a), y + r * Math.sin(a)); }
+    } else if (k === 'flower') {
+      for (let i = 0; i <= 72; i++) { const a = i / 72 * 6.2832, r = (0.37 + 0.12 * Math.cos(6 * a)) * s; i ? c.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)) : c.moveTo(x + r * Math.cos(a), y + r * Math.sin(a)); }
+    } else if (k === 'diamond') {
+      c.moveTo(...P(0, -0.5)); c.lineTo(...P(0.36, 0)); c.lineTo(...P(0, 0.5)); c.lineTo(...P(-0.36, 0));
+    } else if (k === 'sparkle') {
+      c.moveTo(...P(0, -0.5)); c.quadraticCurveTo(...P(0.1, -0.1), ...P(0.5, 0)); c.quadraticCurveTo(...P(0.1, 0.1), ...P(0, 0.5));
+      c.quadraticCurveTo(...P(-0.1, 0.1), ...P(-0.5, 0)); c.quadraticCurveTo(...P(-0.1, -0.1), ...P(0, -0.5));
+    }
+    c.closePath();
+  }
+  // p: { text, n (repeats), shape, cap (letter height mm), arc (deg) }  ->  everything in mm
+  function layout(p) {
+    const text = (p.text || '').trim();
+    if (!text) return { error: 'Type a word or name to stamp.' };
+    const tm = textMetrics(text); let em = p.cap / CAP;
+    const inkH = (tm.a + tm.d) * em, maxH = H - 1.0; if (inkH > maxH) em *= maxH / inkH;   // never taller than the roller
+    const cap = em * CAP, textW = tm.w * em, sepW = p.shape === 'none' ? 0 : 0.8 * cap;
+    const per = sepW ? sepW + 0.9 * cap : 0.9 * cap, n = p.n, cyc = p.arc >= 359.5;       // minimum space between repeats
+    const Lreq = cyc ? n * (textW + per) : n * textW + (n - 1) * per;
+    const Cmin = Math.PI * CONFIG.dMin, Cmax = Math.PI * CONFIG.dMax;
+    let C = Math.max(Cmin, Lreq * 360 / p.arc);
+    if (C > Cmax + 1e-6) return { error: 'That is too long for one roller. Try a shorter word, smaller letters' + (p.arc < 359.5 ? ' or a bigger wrap-around.' : '.'), needD: Lreq * 360 / p.arc / Math.PI };
+    const D = Math.ceil(C / Math.PI * 10 - 1e-9) / 10; C = Math.PI * D;
+    const arcMm = C * p.arc / 360, items = [];
+    if (cyc) {                                     // even spacing all the way round, divider midway between words
+      const P = C / n, S = P - textW;
+      for (let i = 0; i < n; i++) { items.push({ t: 'text', x: i * P, text }); if (sepW) items.push({ t: 'shape', k: p.shape, x: i * P + textW + S / 2 }); }
+    } else if (n === 1) items.push({ t: 'text', x: (arcMm - textW) / 2, text });
+    else {
+      const S = (arcMm - n * textW) / (n - 1);
+      for (let i = 0; i < n; i++) { items.push({ t: 'text', x: i * (textW + S), text }); if (sepW && i < n - 1) items.push({ t: 'shape', k: p.shape, x: i * (textW + S) + textW + S / 2 }); }
+    }
+    return { D, C, arcMm, items, em, cap, textW, sep: sepW, l: tm.l * em, base: H / 2 + (tm.a - tm.d) / 2 * em, n, text };
+  }
+  function maxRepeats(p) { for (let n = 12; n >= 1; n--) if (!layout({ ...p, n }).error) return n; return 0; }
+  // paints a layout onto a canvas context; sx, sy = pixels per mm
+  function paint(c, lay, sx, sy, o) {
+    c.save();
+    if (o.bg) { c.fillStyle = o.bg; c.fillRect(0, 0, c.canvas.width, c.canvas.height); }
+    c.scale(sx, sy); c.fillStyle = c.strokeStyle = o.ink; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+    for (const it of lay.items) {
+      if (it.t === 'text') { c.font = fontStr(lay.em); c.fillText(it.text, it.x + lay.l, lay.base); }
+      else { shapePath(c, it.k, it.x, H / 2, lay.sep); c.fill(); c.lineJoin = 'round'; c.lineWidth = lay.sep * 0.05; c.stroke(); }
+    }
+    c.restore();
+  }
+  function icon(k) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 56; const c = cv.getContext('2d');
+    c.scale(56, 56); c.fillStyle = c.strokeStyle = '#252525'; shapePath(c, k, 0.5, 0.5, 0.9); c.fill(); c.lineJoin = 'round'; c.lineWidth = 0.045; c.stroke();
+    return cv.toDataURL();
+  }
+  return { PX, H, layout, maxRepeats, paint, icon };
+})();
+
+const state = { shape: CONFIG.defaultShape, want: CONFIG.params.find(q => q.id === 'rep').v, lay: null, g: null, o: null, rot: 0, dragging: false };
+
+// ---------- controls ----------
+const inputs = {};
+for (const p of CONFIG.params) {
+  const wrap = document.createElement('div'); wrap.className = 'field';
+  wrap.innerHTML = `<label for="r_${p.id}"><span>${p.label}</span><span class="num"><input type="number" id="n_${p.id}" min="${p.min}" max="${p.max}" step="${p.step}" value="${p.v}"> ${p.unit}</span></label>
+    <input type="range" id="r_${p.id}" min="${p.min}" max="${p.max}" step="${p.step}" value="${p.v}"><div class="hint" id="h_${p.id}">${p.hint || ''}</div>`;
+  $('params').appendChild(wrap);
+  const r = wrap.querySelector('input[type=range]'), n = wrap.querySelector('input[type=number]');
+  r.addEventListener('input', () => { n.value = r.value; if (p.id === 'rep') state.want = +r.value; changed(); });
+  n.addEventListener('input', () => { if (n.value !== '') { r.value = n.value; if (p.id === 'rep') state.want = Math.round(+n.value); changed(); } });
+  inputs[p.id] = { r, n };
+}
+for (const [k, name] of CONFIG.shapes) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (k === 'none' ? ' wide' : ''); b.dataset.shape = k; b.title = name; b.setAttribute('aria-label', name);
+  if (k === 'none') b.textContent = 'None'; else { const im = new Image(); im.alt = ''; im.src = ART.icon(k); b.appendChild(im); }
+  b.addEventListener('click', () => { state.shape = k; syncChips(); changed(); });
+  $('chips').appendChild(b);
+}
+function syncChips() { document.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.shape === state.shape)); }
+syncChips();
+$('txt').addEventListener('input', changed);
+
+function readParams() {
+  const num = id => { const p = CONFIG.params.find(q => q.id === id); let v = parseFloat(inputs[id].n.value); if (!isFinite(v)) v = p.v; return Math.min(p.max, Math.max(p.min, v)); };
+  return { text: $('txt').value, n: Math.round(num('rep')), shape: state.shape, cap: num('size'), arc: num('arc') };
+}
+
+// ---------- build + preview ----------
+let pending = false;
+function changed() { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; regenerate(); }); }
+
+function regenerate() {
+  const p = readParams(), mx = ART.maxRepeats(p), rep = inputs.rep;
+  let note = '';
+  if (mx >= 1) {                                   // the repeat slider only goes as high as fits on one roller
+    rep.r.max = rep.n.max = mx;
+    p.n = Math.min(Math.max(1, state.want), mx);                      // remember what was asked for; only limit what is shown
+    rep.r.value = rep.n.value = p.n;
+    if (state.want > mx) note = 'Showing ' + mx + ' repeat' + (mx > 1 ? 's' : '') + ': that is the most that fits on one roller.';
+    $('h_rep').textContent = 'Up to ' + mx + ' repeat' + (mx > 1 ? 's' : '') + ' fit with this word and letter size.';
+  } else { rep.r.max = rep.n.max = 12; $('h_rep').textContent = ''; }
+  const lay = ART.layout(p);
+  updateWhatsApp(p, lay);
+  if (lay.error) { $('msg').textContent = lay.error; $('info').textContent = ''; $('dl3mf').disabled = true; $('pv').style.opacity = 0.35; return; }
+  $('msg').textContent = note; $('pv').style.opacity = 1;
+
+  // the artwork strip: the whole stamp area, black on white
+  const w = Math.ceil(lay.arcMm * ART.PX), h = ART.H * ART.PX, cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const c = cv.getContext('2d', { willReadFrequently: true });
+  ART.paint(c, lay, w / lay.arcMm, h / ART.H, { ink: '#000', bg: '#fff' });
+  const d = c.getImageData(0, 0, w, h).data, ink = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) ink[i] = 1 - d[i * 4] / 255;
+
+  const o = { D: lay.D, W: CONFIG.width, bore: CONFIG.bore, relief: CONFIG.relief, arc: p.arc, res: CONFIG.res, invert: false };
+  const g = RollerEngine.heightGrid(ink, w, h, o);
+  state.g = g; state.o = o; state.lay = lay; state.p = p;
+  $('dl3mf').disabled = false;
+
+  const pc = $('paper'); pc.width = g.nu; pc.height = g.nv;
+  const ctx = pc.getContext('2d'), im = ctx.createImageData(g.nu, g.nv);
+  for (let i = 0; i < g.grid.length; i++) { const v = 255 - Math.round(g.grid[i] * 230); im.data[i*4] = im.data[i*4+1] = im.data[i*4+2] = v; im.data[i*4+3] = 255; }
+  ctx.putImageData(im, 0, 0);
+  pc.style.aspectRatio = `${g.nu} / ${g.nv}`;
+  $('info').textContent = `Your roller: Ø${lay.D.toFixed(1)} mm × ${CONFIG.width} mm wide · one full turn prints ${g.circ.toFixed(0)} mm`;
+  draw3D();
+}
+
+function draw3D() {
+  if (!state.g) return;
+  const { grid, nu, nv } = state.g, o = state.o;
+  const k = Math.min(300 / o.D, 380 / o.W);
+  const pw = Math.max(40, Math.round(o.D * k)), ph = Math.max(40, Math.round(o.W * k));
+  const cv = $('roller');
+  if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+  const ctx = cv.getContext('2d'), im = ctx.createImageData(pw, ph), d = im.data;
+  const cols = new Int32Array(pw), shade = new Float32Array(pw);
+  for (let x = 0; x < pw; x++) {
+    const u = Math.max(-0.999, Math.min(0.999, ((x + 0.5) / pw) * 2 - 1));
+    const th = Math.asin(u), phi = state.rot - th;
+    cols[x] = Math.floor((((phi / (2 * Math.PI)) % 1) + 1) % 1 * nu) % nu;
+    shade[x] = 0.28 + 0.72 * Math.cos(th) ** 0.8;
+  }
+  for (let y = 0; y < ph; y++) {
+    const row = Math.min(nv - 1, Math.floor(y / ph * nv)) * nu;
+    for (let x = 0; x < pw; x++) {
+      const t = grid[row + cols[x]], s = shade[x], p = (y * pw + x) * 4;
+      const r = 222 * (1 - t) + 37 * t, gc = 214 * (1 - t) + 37 * t, b = 200 * (1 - t) + 37 * t;   // flat: warm sand, raised: dark ink
+      d[p] = r * s; d[p + 1] = gc * s; d[p + 2] = b * s; d[p + 3] = 255;
+    }
+  }
+  ctx.putImageData(im, 0, 0);
+}
+
+// spin + drag
+(function loop() { if (state.g && !state.dragging) { state.rot += 0.012; draw3D(); } requestAnimationFrame(loop); })();
+const rc = $('roller'); let lastX = 0;
+rc.addEventListener('pointerdown', e => { state.dragging = true; lastX = e.clientX; rc.setPointerCapture(e.pointerId); });
+rc.addEventListener('pointermove', e => { if (!state.dragging) return; state.rot -= (e.clientX - lastX) * 0.012; lastX = e.clientX; draw3D(); });
+['pointerup', 'pointercancel'].forEach(ev => rc.addEventListener(ev, () => { state.dragging = false; }));
+
+// ---------- export (3MF of the roller only) ----------
+function setStatus(t) { $('status').textContent = t; }
+function fileBase() { return ($('txt').value.trim().replace(/[^\w\- ]+/g, '').replace(/\s+/g, '-').slice(0, 30) || 'roller-stamp') + '-roller'; }
+function save(blob, filename) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+async function exportFile() {
+  if (!state.g) return;
+  const b = $('dl3mf'); b.disabled = true; setStatus('Building your roller…');
+  await new Promise(r => setTimeout(r, 30));
+  try {
+    const m = RollerEngine.buildMesh(state.g.grid, state.g.nu, state.g.nv, state.o);
+    save(await RollerEngine.write3MF(m.verts, m.faces), fileBase() + '.3mf');
+    setStatus('Done. Print it upright with the axle hole vertical.');
+  } catch (e) { console.error(e); setStatus('Something went wrong building the file.'); }
+  b.disabled = false;
+}
+$('dl3mf').addEventListener('click', exportFile);
+
+// ---------- the one handle (only used for the 3D scene at the top of the page) ----------
+const HandleTool = (() => {
+  const TAIL = '\nonmessage=function(e){var r=HandleEngine.build(e.data.o,e.data.res);if(r.errors){postMessage({errors:r.errors});return;}' +
+    'postMessage({yoke:r.yoke,knob:r.knob,dims:r.dims},[r.yoke.verts.buffer,r.yoke.faces.buffer,r.knob.verts.buffer,r.knob.faces.buffer]);};';
+  function build(o, res) {
+    return new Promise((resolve, reject) => {
+      const onMain = () => setTimeout(() => { try { resolve(HandleEngine.build(o, res)); } catch (e) { reject(e); } }, 20);
+      try {
+        const src = document.getElementById('handle-engine').textContent;
+        const w = new Worker(URL.createObjectURL(new Blob([src + TAIL], { type: 'text/javascript' })));
+        w.onmessage = e => { w.terminate(); resolve(e.data); };
+        w.onerror = () => { w.terminate(); onMain(); };
+        w.postMessage({ o, res });
+      } catch (e) { onMain(); }
+    });
+  }
+  return { build };
+})();
+
+// ---------- WhatsApp ----------
+function updateWhatsApp(p, lay) {
+  const a = $('wa');
+  if (!CONFIG.whatsapp) { a.hidden = true; return; }
+  p = p || readParams(); lay = lay || ART.layout(p);
+  const shapeName = (CONFIG.shapes.find(s => s[0] === p.shape) || [0, 'None'])[1].toLowerCase();
+  const msg = `Hi ${CONFIG.brand}, I'd like a custom roller stamp.\nText: "${p.text.trim()}"\nRepeats: ${p.n}×, divider: ${shapeName}, letter size: ${p.cap} mm, wrap around: ${p.arc}°\n` +
+    (lay.error ? '' : `Roller: Ø${lay.D.toFixed(1)} × ${CONFIG.width} mm`);
+  a.href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg.trim())}`;
+}
+
+// redraw once the brand font has loaded, so the letter widths (and the roller size) are exact
+if (document.fonts && document.fonts.load) document.fonts.load('800 40px Montserrat', 'abcXYZ').then(changed).catch(() => {});
+changed();
+
+window.RollerStampTool = { engine: RollerEngine, getParams: readParams, getState: () => state };
+</script>
+<script>
+/* ===== meselle mini WebGL2 viewer: orbit / pan / zoom, flat shaded, procedural surface patterns ===== */
+var GLV = (function () {
+  var VS = '#version 300 es\nin vec3 aP; in vec2 aUV; uniform mat4 uVP; uniform mat4 uM; out vec3 vW; out vec2 vUV;\nvoid main(){ vec4 w = uM * vec4(aP,1.0); vW = w.xyz; vUV = aUV; gl_Position = uVP * w; }';
+  var FS = '#version 300 es\nprecision highp float; in vec3 vW; in vec2 vUV; uniform vec3 uCol; uniform int uPat; uniform float uBump; uniform vec3 uEye; uniform float uSpec; uniform float uAlpha; uniform sampler2D uTex; uniform int uUseTex; uniform vec3 uTexCol; out vec4 o;\n' +
+    'float hexd(vec2 p){ p = abs(p); return max(dot(p, normalize(vec2(1.0,1.7320508))), p.x); }\n' +
+    'float pat(vec2 uv){\n' +
+    '  if (uPat == 1) return 0.5 + 0.5*sin(uv.x*1.5707963);\n' +
+    '  if (uPat == 2) return 0.5 + 0.5*sin((uv.x+uv.y)*1.2566371);\n' +
+    '  if (uPat == 3) { vec2 r = vec2(1.0,1.7320508); vec2 h = r*0.5; vec2 a = mod(uv/5.0, r)-h; vec2 b = mod(uv/5.0-h, r)-h; vec2 g = dot(a,a) < dot(b,b) ? a : b; return smoothstep(0.0,0.18,0.5-hexd(g)); }\n' +
+    '  if (uPat == 4) { float a = abs(sin((uv.x+uv.y)*0.9)); float b = abs(sin((uv.x-uv.y)*0.9)); return smoothstep(0.0,0.7,a*b+0.15); }\n' +
+    '  if (uPat == 5) return 0.5 + 0.5*sin(uv.x*1.5707963 + sin(uv.y*0.45)*1.6);\n' +
+    '  return 1.0;\n}\n' +
+    'void main(){\n' +
+    '  vec3 dx = dFdx(vW), dy = dFdy(vW); vec3 n = normalize(cross(dx, dy));\n' +
+    '  vec3 V = normalize(uEye - vW); if (dot(n, V) < 0.0) n = -n;\n' +
+    '  float h = 1.0;\n' +
+    '  float ta = 0.0;\n' +
+    '  if (uUseTex == 1) { ta = texture(uTex, vUV).a; h = ta; } else if (uPat > 0) h = pat(vUV);\n' +
+    '  if (uPat > 0 || uUseTex == 1) { float hx = dFdx(h), hy = dFdy(h); vec3 r1 = cross(dy, n), r2 = cross(n, dx); float det = dot(dx, r1); vec3 g = sign(det)*(hx*r1 + hy*r2); n = normalize(abs(det)*n - uBump*g); }\n' +
+    '  vec3 L1 = normalize(vec3(-0.45, 0.85, 0.55)); vec3 L2 = normalize(vec3(0.7, 0.25, -0.5));\n' +
+    '  float d1 = max(dot(n, L1), 0.0), d2 = max(dot(n, L2), 0.0);\n' +
+    '  float hemi = 0.5 + 0.5*n.y;\n' +
+    '  vec3 base = uCol * (uPat > 0 ? (0.78 + 0.22*h) : 1.0);\n' +
+    '  if (uUseTex == 1) base = mix(uCol, uTexCol, smoothstep(0.4, 0.7, ta));\n' +
+    '  vec3 c = base * (0.36 + 0.36*hemi + 0.62*d1 + 0.24*d2);\n' +
+    '  vec3 H = normalize(L1 + V); c += uSpec * pow(max(dot(n,H),0.0), 38.0) * 0.5;\n' +
+    '  o = vec4(c, uAlpha);\n}';
+  var LVS = '#version 300 es\nin vec3 aP; uniform mat4 uVP; void main(){ gl_Position = uVP * vec4(aP,1.0); }';
+  var LFS = '#version 300 es\nprecision mediump float; uniform vec4 uC; out vec4 o; void main(){ o = uC; }';
+
+  function m4mul(a, b) { var o = new Float32Array(16); for (var i = 0; i < 4; i++) for (var j = 0; j < 4; j++) { var s = 0; for (var k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; }
+  function persp(fov, asp, n, f) { var t = 1 / Math.tan(fov / 2), o = new Float32Array(16); o[0] = t / asp; o[5] = t; o[10] = (f + n) / (n - f); o[11] = -1; o[14] = 2 * f * n / (n - f); return o; }
+  function lookAt(e, c, u) {
+    var z = [e[0] - c[0], e[1] - c[1], e[2] - c[2]], l = Math.hypot(z[0], z[1], z[2]); z = [z[0] / l, z[1] / l, z[2] / l];
+    var x = [u[1] * z[2] - u[2] * z[1], u[2] * z[0] - u[0] * z[2], u[0] * z[1] - u[1] * z[0]]; l = Math.hypot(x[0], x[1], x[2]); x = [x[0] / l, x[1] / l, x[2] / l];
+    var y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]];
+    return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -(x[0] * e[0] + x[1] * e[1] + x[2] * e[2]), -(y[0] * e[0] + y[1] * e[1] + y[2] * e[2]), -(z[0] * e[0] + z[1] * e[1] + z[2] * e[2]), 1]);
+  }
+  var IDENT = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+
+  function prog(gl, vs, fs) {
+    var p = gl.createProgram();
+    [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(function (a) {
+      var s = gl.createShader(a[0]); gl.shaderSource(s, a[1]); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+      gl.attachShader(p, s);
+    });
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    return p;
+  }
+
+  function Viewer(canvas, o) {
+    o = o || {};
+    this.cv = canvas; this.ok = false; this.parts = []; this.lines = []; this.labels = [];
+    this.cam = { yaw: o.yaw == null ? 0.6 : o.yaw, pitch: o.pitch == null ? 0.38 : o.pitch, dist: o.dist || 300, t: o.t || [0, 0, 0] };
+    this.fov = o.fov || 0.62; this.auto = o.auto || 0; this.mode = 'rotate'; this.active = false; this.dirty = true;
+    this.noPan = !!o.noPan; this.minD = o.minD || 20; this.maxD = o.maxD || 2000; this.bg = o.bg || [0, 0, 0, 0];
+    this.focus = o.focus || null;
+    var gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: false });
+    if (!gl) return;
+    this.gl = gl; this.ok = true;
+    try { this.pr = prog(gl, VS, FS); this.pl = prog(gl, LVS, LFS); } catch (e) { this.ok = false; this.err = e; return; }
+    var u = {}; ['uVP', 'uM', 'uCol', 'uPat', 'uBump', 'uEye', 'uSpec', 'uAlpha', 'uTex', 'uUseTex', 'uTexCol'].forEach(function (k) { u[k] = gl.getUniformLocation(this.pr, k); }, this);
+    this.u = u; this.ul = { uVP: gl.getUniformLocation(this.pl, 'uVP'), uC: gl.getUniformLocation(this.pl, 'uC') };
+    gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    var self = this, ptr = {}, pinch = 0;
+    canvas.style.touchAction = 'none';
+    canvas.addEventListener('pointerdown', function (e) { canvas.setPointerCapture(e.pointerId); ptr[e.pointerId] = { x: e.clientX, y: e.clientY }; self.down = { x: e.clientX, y: e.clientY, moved: false }; self.userT = performance.now(); });
+    canvas.addEventListener('pointermove', function (e) {
+      var p = ptr[e.pointerId]; if (!p) return;
+      var ids = Object.keys(ptr), dx = e.clientX - p.x, dy = e.clientY - p.y;
+      if (self.down && Math.hypot(e.clientX - self.down.x, e.clientY - self.down.y) > 4) self.down.moved = true;
+      if (ids.length >= 2) {
+        var o2 = ptr[ids[0] == e.pointerId ? ids[1] : ids[0]];
+        var d0 = Math.hypot(p.x - o2.x, p.y - o2.y), d1 = Math.hypot(e.clientX - o2.x, e.clientY - o2.y);
+        if (d0 > 0) self.zoom(d0 / d1);
+        if (!self.noPan) self.pan(dx / 2, dy / 2);
+      } else if (self.mode === 'move' || e.shiftKey || e.buttons === 2) {
+        if (!self.noPan) self.pan(dx, dy);
+      } else {
+        self.cam.yaw -= dx * 0.008; self.cam.pitch = Math.max(-1.45, Math.min(1.45, self.cam.pitch + dy * 0.008));
+      }
+      p.x = e.clientX; p.y = e.clientY; self.dirty = true; self.userT = performance.now();
+    });
+    function up(e) { delete ptr[e.pointerId]; }
+    canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+    canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    canvas.addEventListener('wheel', function (e) { e.preventDefault(); self.zoom(Math.exp(e.deltaY * 0.0012)); self.userT = performance.now(); }, { passive: false });
+  }
+  Viewer.prototype.zoom = function (f) { this.cam.dist = Math.max(this.minD, Math.min(this.maxD, this.cam.dist * f)); this.dirty = true; };
+  Viewer.prototype.pan = function (dx, dy) {
+    var c = this.cam, k = c.dist * Math.tan(this.fov / 2) * 2 / Math.max(1, this.cv.clientHeight);
+    var cy = Math.cos(c.yaw), sy = Math.sin(c.yaw), cp = Math.cos(c.pitch), sp = Math.sin(c.pitch);
+    var rx = [cy, 0, -sy], ux = [-sy * sp, cp, -cy * sp];
+    c.t[0] += (-dx * rx[0] + dy * ux[0]) * k; c.t[1] += (-dx * rx[1] + dy * ux[1]) * k; c.t[2] += (-dx * rx[2] + dy * ux[2]) * k; this.dirty = true;
+  };
+  Viewer.prototype.reset = function (cam) { this.cam.yaw = cam.yaw; this.cam.pitch = cam.pitch; this.cam.dist = cam.dist; this.cam.t = cam.t.slice(); this.dirty = true; };
+  function mk(gl, arr, target) { var b = gl.createBuffer(); gl.bindBuffer(target, b); gl.bufferData(target, arr, gl.STATIC_DRAW); return b; }
+  // part: { pos: Float32Array (x,y,z,u,v per vertex), idx: Uint16Array|Uint32Array, col:[r,g,b], pat, bump, spec, mat, alpha }
+  Viewer.prototype.setParts = function (parts) {
+    if (!this.ok) return; var gl = this.gl;
+    this.parts.forEach(function (p) { gl.deleteBuffer(p.vb); gl.deleteBuffer(p.ib); if (p.tx) gl.deleteTexture(p.tx); });
+    this.parts = parts.map(function (p) {
+      var q = { col: p.col, pat: p.pat || 0, bump: p.bump == null ? 0.8 : p.bump, spec: p.spec == null ? 0.25 : p.spec, mat: p.mat || IDENT, alpha: p.alpha == null ? 1 : p.alpha, n: p.idx.length, t32: p.idx instanceof Uint32Array };
+      q.tx = null; q.texCol = p.texCol || [1, 1, 1];
+      if (p.tex) {
+        q.tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, q.tx); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, p.tex); gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        var an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+      }
+      q.vb = mk(gl, p.pos, gl.ARRAY_BUFFER); q.ib = mk(gl, p.idx, gl.ELEMENT_ARRAY_BUFFER); return q;
+    });
+    this.dirty = true;
+  };
+  Viewer.prototype.setLines = function (lines) {
+    if (!this.ok) return; var gl = this.gl;
+    this.lines.forEach(function (l) { gl.deleteBuffer(l.vb); });
+    this.lines = lines.map(function (l) { return { vb: mk(gl, l.pos, gl.ARRAY_BUFFER), n: l.pos.length / 3, c: l.c, strip: !!l.strip }; });
+    this.dirty = true;
+  };
+  Viewer.prototype.project = function (p) {
+    var m = this.vp, w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15];
+    if (w <= 0) return null;
+    var x = (m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12]) / w, y = (m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13]) / w;
+    return [(x * 0.5 + 0.5) * this.cv.clientWidth, (0.5 - y * 0.5) * this.cv.clientHeight];
+  };
+  Viewer.prototype.eye = function () {
+    var c = this.cam, cp = Math.cos(c.pitch);
+    return [c.t[0] + c.dist * cp * Math.sin(c.yaw), c.t[1] + c.dist * Math.sin(c.pitch), c.t[2] + c.dist * cp * Math.cos(c.yaw)];
+  };
+  Viewer.prototype.retex = function (i, cv) {
+    var gl = this.gl, p = this.parts[i]; if (!p || !p.tx) return;
+    gl.bindTexture(gl.TEXTURE_2D, p.tx); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv); gl.generateMipmap(gl.TEXTURE_2D); this.dirty = true;
+  };
+  Viewer.prototype.frame = function (now) {
+    if (this.tick) this.tick(now);
+    if (!this.ok) return;
+    var cv = this.cv, dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) return;
+    if (this.auto && (!this.userT || now - this.userT > 2500) && !(this.down && 0)) { this.cam.yaw += this.auto * 0.016; this.dirty = true; }
+    if (!this.dirty) return;
+    var W = Math.round(w * dpr), H = Math.round(h * dpr);
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    var gl = this.gl; gl.viewport(0, 0, W, H); gl.clearColor(this.bg[0], this.bg[1], this.bg[2], this.bg[3]); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    var e = this.eye(), view = lookAt(e, this.cam.t, [0, 1, 0]);
+    var asp = w / h, vp = m4mul(persp(this.fov, asp, this.cam.dist * 0.05, this.cam.dist * 6 + 2000), view); this.vp = vp;
+    var self = this, u = this.u, sx = this.stride = 20;
+    gl.useProgram(this.pr); gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform3f(u.uEye, e[0], e[1], e[2]);
+    var aP = gl.getAttribLocation(this.pr, 'aP'), aUV = gl.getAttribLocation(this.pr, 'aUV');
+    this.parts.forEach(function (p) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, p.vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, p.ib);
+      gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, sx, 0);
+      gl.enableVertexAttribArray(aUV); gl.vertexAttribPointer(aUV, 2, gl.FLOAT, false, sx, 12);
+      gl.uniformMatrix4fv(u.uM, false, p.mat); gl.uniform3f(u.uCol, p.col[0], p.col[1], p.col[2]);
+      gl.uniform1i(u.uUseTex, p.tx ? 1 : 0); gl.uniform3f(u.uTexCol, p.texCol[0], p.texCol[1], p.texCol[2]);
+      if (p.tx) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, p.tx); gl.uniform1i(u.uTex, 0); }
+      gl.uniform1i(u.uPat, p.pat); gl.uniform1f(u.uBump, p.bump); gl.uniform1f(u.uSpec, p.spec); gl.uniform1f(u.uAlpha, p.alpha);
+      gl.drawElements(gl.TRIANGLES, p.n, p.t32 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0);
+    });
+    gl.disableVertexAttribArray(aUV);
+    if (this.lines.length) {
+      gl.useProgram(this.pl); gl.uniformMatrix4fv(this.ul.uVP, false, vp);
+      var lp = gl.getAttribLocation(this.pl, 'aP');
+      this.lines.forEach(function (l) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, l.vb); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 3, gl.FLOAT, false, 0, 0);
+        gl.uniform4f(self.ul.uC, l.c[0], l.c[1], l.c[2], l.c[3]); gl.drawArrays(l.strip ? gl.LINE_STRIP : gl.LINES, 0, l.n);
+      });
+    }
+    this.labels.forEach(function (lb) {
+      var s = self.project(lb.p);
+      if (!s || s[0] < -40 || s[0] > w + 40 || s[1] < -20 || s[1] > h + 20) { lb.el.style.visibility = 'hidden'; return; }
+      lb.el.style.visibility = 'visible'; lb.el.style.transform = 'translate(' + s[0].toFixed(1) + 'px,' + s[1].toFixed(1) + 'px) translate(-50%,-50%)';
+    });
+    this.dirty = false;
+  };
+
+  // ----- mesh helpers -----
+  function MB() { this.p = []; this.i = []; }
+  MB.prototype.v = function (x, y, z, u, v) { this.p.push(x, y, z, u || 0, v || 0); return this.p.length / 5 - 1; };
+  MB.prototype.tri = function (a, b, c) { this.i.push(a, b, c); };
+  MB.prototype.quad = function (a, b, c, d) { this.i.push(a, b, c, a, c, d); };
+  // planar-uv quad from 4 points
+  MB.prototype.q = function (A, B, C, D, uvf) {
+    var f = uvf || function (p) { return [0, 0]; };
+    var a = this.v(A[0], A[1], A[2], f(A)[0], f(A)[1]), b = this.v(B[0], B[1], B[2], f(B)[0], f(B)[1]), c = this.v(C[0], C[1], C[2], f(C)[0], f(C)[1]), d = this.v(D[0], D[1], D[2], f(D)[0], f(D)[1]);
+    this.quad(a, b, c, d);
+  };
+  MB.prototype.box = function (x0, y0, z0, x1, y1, z1) {
+    var q = this.q.bind(this);
+    var fx = function (p) { return [p[2], p[1]]; }, fz = function (p) { return [p[0], p[1]]; }, fy = function (p) { return [p[0], p[2]]; };
+    q([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], fz); q([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], fz);
+    q([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], fx); q([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], fx);
+    q([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], fy); q([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], fy);
+    return this;
+  };
+  MB.prototype.out = function () { return { pos: new Float32Array(this.p), idx: this.p.length / 5 > 65535 ? new Uint32Array(this.i) : new Uint16Array(this.i) }; };
+  function rrect(w, d, r, seg) {
+    r = Math.max(0.01, Math.min(r, w / 2, d / 2)); var pts = [], cs = [[w / 2 - r, d / 2 - r, 0], [-w / 2 + r, d / 2 - r, 90], [-w / 2 + r, -d / 2 + r, 180], [w / 2 - r, -d / 2 + r, 270]];
+    cs.forEach(function (c) { for (var k = 0; k <= seg; k++) { var a = (c[2] + 90 * k / seg) * Math.PI / 180; pts.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]); } });
+    return pts;
+  }
+  function b64(s, Ctor) { var bin = atob(s), n = bin.length, u = new Uint8Array(n); for (var i = 0; i < n; i++) u[i] = bin.charCodeAt(i); return new Ctor(u.buffer); }
+  // decode an exported model (Z-up, mm) into a Y-up part with bounds
+  function decode(m) {
+    var v = b64(m.v, Int16Array), idx = b64(m.i, Uint16Array), n = v.length / 3, pos = new Float32Array(n * 5), mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+    for (var k = 0; k < n; k++) {
+      var x = v[k * 3] * m.s + m.c[0], y = v[k * 3 + 1] * m.s + m.c[1], z = v[k * 3 + 2] * m.s + m.c[2];
+      var X = x, Y = z, Z = -y; pos[k * 5] = X; pos[k * 5 + 1] = Y; pos[k * 5 + 2] = Z; pos[k * 5 + 3] = 0; pos[k * 5 + 4] = 0;
+      if (X < mn[0]) mn[0] = X; if (Y < mn[1]) mn[1] = Y; if (Z < mn[2]) mn[2] = Z; if (X > mx[0]) mx[0] = X; if (Y > mx[1]) mx[1] = Y; if (Z > mx[2]) mx[2] = Z;
+    }
+    return { pos: pos, idx: idx, min: mn, max: mx };
+  }
+  function trans(x, y, z, s) { s = s || 1; return new Float32Array([s, 0, 0, 0, 0, s, 0, 0, 0, 0, s, 0, x, y, z, 1]); }
+  return { Viewer: Viewer, MB: MB, rrect: rrect, decode: decode, trans: trans, IDENT: IDENT };
+})();
+
+</script>
+<script>
+/* meselle roller stamp: complete roller + handle, rolling across paper and printing "meselle" */
+(function () {
+  var cvEl = document.getElementById('rs3d'); if (!cvEl || !window.GLV) return;
+  var v; try { v = new GLV.Viewer(cvEl, { yaw: 0.32, pitch: 0.3, dist: 330, minD: 120, maxD: 700 }); } catch (e) { v = null; }
+  if (!v || !v.ok) { var n = document.getElementById('rs3dNo'); if (n) n.hidden = false; return; }
+  function init() {
+  var ARTL = ART.layout({ text: 'meselle', n: 2, shape: 'heart', cap: 8, arc: 360 });
+  var HW = ART.H / 2, R = ARTL.D / 2, L = ARTL.C, X0 = -L / 2, TILT = 0.42, SEG = 64, PH = L / 2 + 48;
+  var MB = GLV.MB, SAND = [0.88, 0.84, 0.77], INK = [0.1, 0.1, 0.11], BLACK = [0.17, 0.17, 0.18], METAL = [0.62, 0.62, 0.64], PAPER = [0.97, 0.96, 0.93];
+  function part(mb, col, o) { var r = mb.out(); o = o || {}; return { pos: r.pos, idx: r.idx, col: col, pat: 0, bump: o.bump, spec: o.spec == null ? 0.25 : o.spec, mat: o.mat, tex: o.tex, texCol: o.texCol }; }
+  function T(x, y, z) { return GLV.trans(x, y, z); }
+  function mul(a, b) { var o = new Float32Array(16), i, j, k; for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) { var s = 0; for (k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; }
+  function RZ(a) { var c = Math.cos(a), s = Math.sin(a); return new Float32Array([c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); }
+  // cylinder along z, centred on the origin
+  function cyl(mb, r, z0, z1, uvf) {
+    var k, a0, a1;
+    for (k = 0; k < SEG; k++) {
+      a0 = k / SEG * 6.2831853; a1 = (k + 1) / SEG * 6.2831853;
+      mb.q([Math.cos(a0) * r, Math.sin(a0) * r, z0], [Math.cos(a1) * r, Math.sin(a1) * r, z0], [Math.cos(a1) * r, Math.sin(a1) * r, z1], [Math.cos(a0) * r, Math.sin(a0) * r, z1], uvf);
+    }
+  }
+  function disc(mb, r, z) {
+    var c = mb.v(0, 0, z), ids = [], k; for (k = 0; k < SEG; k++) ids.push(mb.v(Math.cos(k / SEG * 6.2831853) * r, Math.sin(k / SEG * 6.2831853) * r, z));
+    for (k = 0; k < SEG; k++) mb.tri(c, ids[k], ids[(k + 1) % SEG]);
+  }
+  // 1. ink artwork canvas
+  var TW = 1024, TH = Math.round(TW * (2 * HW) / L), ink = document.createElement('canvas'); ink.width = TW; ink.height = TH;
+  var rev = document.createElement('canvas'); rev.width = TW; rev.height = TH;
+  function drawInk() {
+    var c = ink.getContext('2d'); c.clearRect(0, 0, TW, TH);
+    ART.paint(c, ARTL, TW / ARTL.arcMm, TH / ART.H, { ink: '#fff', bg: null });
+  }
+  drawInk();
+  // 2. roller body (textured side) + caps
+  var side = new MB(), caps = new MB();
+  cyl(side, R, -HW, HW, function (p) { var th = Math.atan2(p[1], p[0]); th = (th + 6.2831853) % 6.2831853; return [th / 6.2831853, (p[2] + HW) / (2 * HW)]; });
+  disc(caps, R, -HW); disc(caps, R, HW);
+  // 3. handle: the real engineered yoke + axle knob + bolt head, built off-thread below
+  // 4. paper (textured top shows the print as it appears) + paper body
+  var pt = new MB(), pb = new MB();
+  var pu = function (x, z) { return [(x - X0) / L, (z + HW) / (2 * HW)]; };
+  var A = pu(-PH, -34), B = pu(PH, -34), C = pu(PH, 34), D = pu(-PH, 34);
+  var a = pt.v(-PH, 0.02, -34, A[0], A[1]), b = pt.v(PH, 0.02, -34, B[0], B[1]), c = pt.v(PH, 0.02, 34, C[0], C[1]), d = pt.v(-PH, 0.02, 34, D[0], D[1]); pt.tri(a, b, c); pt.tri(a, c, d);
+  pb.box(-PH, -1.2, -34, PH, 0, 34);
+  var table = new MB(); table.box(-230, -3, -160, 230, -1.2, 160);
+
+  var parts = [
+    part(table, [0.2, 0.19, 0.18], { spec: 0.05 }),
+    part(pb, PAPER, { spec: 0.05 }),
+    part(pt, PAPER, { spec: 0.05, bump: 0, tex: rev, texCol: INK }),           // 2
+    part(side, SAND, { spec: 0.2, bump: 1.6, tex: ink, texCol: INK, mat: T(0, R, 0) }), // 3
+    part(caps, SAND, { spec: 0.2, mat: T(0, R, 0) })                             // 4
+  ];
+  v.setParts(parts);
+  v.reset({ yaw: 0.32, pitch: 0.3, dist: 330, t: [-6, 48, 0] });
+  var hLocal = [];
+  var TAN = [0.85, 0.71, 0.55];
+  function toPart(m, col, spec) {
+    var n = m.verts.length / 3, pos = new Float32Array(n * 5), i;
+    for (i = 0; i < n; i++) { pos[i * 5] = m.verts[i * 3]; pos[i * 5 + 1] = m.verts[i * 3 + 1]; pos[i * 5 + 2] = m.verts[i * 3 + 2]; }
+    return { pos: pos, idx: m.faces, col: col, pat: 0, bump: 0, spec: spec };
+  }
+  function hexPrism(r, z0, z1) {
+    var mb = new MB(), k, a0, a1, c0, c1, i0 = [], i1 = [];
+    for (k = 0; k < 6; k++) { a0 = k * Math.PI / 3; a1 = (k + 1) * Math.PI / 3; mb.q([r * Math.cos(a0), r * Math.sin(a0), z0], [r * Math.cos(a1), r * Math.sin(a1), z0], [r * Math.cos(a1), r * Math.sin(a1), z1], [r * Math.cos(a0), r * Math.sin(a0), z1]); }
+    c0 = mb.v(0, 0, z0); c1 = mb.v(0, 0, z1);
+    for (k = 0; k < 6; k++) { i0.push(mb.v(r * Math.cos(k * Math.PI / 3), r * Math.sin(k * Math.PI / 3), z0)); i1.push(mb.v(r * Math.cos(k * Math.PI / 3), r * Math.sin(k * Math.PI / 3), z1)); }
+    for (k = 0; k < 6; k++) { mb.tri(c0, i0[k], i0[(k + 1) % 6]); mb.tri(c1, i1[k], i1[(k + 1) % 6]); }
+    return mb;
+  }
+  HandleTool.build(HANDLE, 0.35).then(function (r) {
+    if (!r || r.errors) return;
+    var d = r.dims, bolt = part(hexPrism(4.04, -d.zo + 3.0 - 2.8, -d.zo + 3.0), METAL, { spec: 0.7 });
+    v.setParts(parts.concat([toPart(r.yoke, BLACK, 0.4), toPart(r.knob, TAN, 0.35), bolt]));
+    hLocal = [GLV.IDENT, T(0, 0, d.knobIn), GLV.IDENT]; lastFrac = -1;
+  }).catch(function (e) { console.error(e); });
+  var ease = function (t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; };
+  var CYC = 8, T0 = 0.9, T1 = 6.1, lastFrac = -1, start = null;
+  function set(x, frac) {
+    var rho = -Math.PI / 2 - (x - X0) / R, rm = mul(T(x, R, 0), RZ(rho));
+    v.parts[3].mat = rm; v.parts[4].mat = rm;
+    var hm = mul(T(x, R, 0), RZ(TILT)); for (var hi = 0; hi < hLocal.length; hi++) v.parts[5 + hi].mat = mul(hm, hLocal[hi]);
+    if (Math.abs(frac - lastFrac) > 0.0015) {
+      lastFrac = frac; var c = rev.getContext('2d'); c.clearRect(0, 0, TW, TH);
+      if (frac > 0) { c.save(); c.beginPath(); c.rect(0, 0, TW * Math.min(1, frac), TH); c.clip(); c.drawImage(ink, 0, 0); c.restore(); }
+      v.retex(2, rev);
+    }
+    v.dirty = true;
+  }
+  v.tick = function (now) {
+    if (start === null) start = now;
+    var t = ((now - start) / 1000) % CYC, k = t < T0 ? 0 : t > T1 ? 1 : ease((t - T0) / (T1 - T0));
+    set(X0 + k * L, k);
+  };
+  set(X0, 0);
+  v.active = true;
+  function loop(now) { v.frame(now); requestAnimationFrame(loop); }
+  requestAnimationFrame(loop);
+  }
+  var fontReady = (document.fonts && document.fonts.load) ? Promise.race([document.fonts.load('800 40px Montserrat', 'meselle'), new Promise(function (r) { setTimeout(r, 1500); })]) : Promise.resolve();
+  fontReady.then(init, init);
+})();
+
+</script>
+</body>
+</html>

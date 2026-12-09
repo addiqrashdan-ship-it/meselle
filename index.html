@@ -239,7 +239,8 @@ a.wa.big{min-height:48px;font-size:15px;text-align:center;padding:0 18px}
 .seg3.two,.seg4.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .adbox{position:absolute;z-index:1;left:0;right:0;top:0;bottom:0;opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s .5s}
 .adbox.on{opacity:1;visibility:visible;transition:opacity .5s ease}
-.adbox canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+.adbox canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
+#hero[data-view=home] .stage{touch-action:pan-y !important}
 .adcap{display:none}#homeGrp{display:none !important}.adb2{display:none}@media (max-width:900px){.adb2{display:inline-flex}}
 .adcap{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);pointer-events:auto;display:flex;align-items:center;gap:10px;padding:6px 16px 6px 6px;border-radius:999px;border:1px solid #D9B48C;background:rgba(20,19,18,0.88);color:#F5F1EB;cursor:pointer;font-family:inherit;text-align:left;white-space:nowrap}
 .adcap b{background:#D9B48C;color:#252525;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.06em;padding:6px 10px}
@@ -455,11 +456,15 @@ a.wa.big{min-height:48px;font-size:15px;text-align:center;padding:0 18px}
 <input type="range" class="rng" id="mD" aria-label="Depth"></div>
 <div class="ctl2"><label class="ptag" for="mHn">Height (mm)</label><input class="numin" type="number" id="mHn" inputmode="numeric"></div>
 <input type="range" class="rng" id="mH" aria-label="Height">
-<div id="mSlotRow" hidden><div class="ctl2"><label class="ptag" for="mSn">Inner slot size at the base (mm)</label><input class="numin" type="number" id="mSn" inputmode="numeric"></div>
+<div id="mSlotRow" hidden><div class="ctl2"><label class="ptag" for="mSn">Slot width (mm)</label><input class="numin" type="number" id="mSn" inputmode="numeric"></div>
 <input type="range" class="rng" id="mS" aria-label="Inner slot size"></div>
+<div id="mTopRow" hidden><div class="ctl2"><label class="ptag" for="mTpn">Top size, side view (mm)</label><input class="numin" type="number" id="mTpn" inputmode="numeric"></div>
+<input type="range" class="rng" id="mTp" aria-label="Top size"></div>
+<div id="mFloorRow" hidden><div class="ctl2"><label class="ptag" for="mFn">Slot floor height from the bottom (mm)</label><input class="numin" type="number" id="mFn" inputmode="numeric"></div>
+<input type="range" class="rng" id="mF" aria-label="Slot floor height"></div>
 <span class="tnote" id="mSlotInfo" hidden></span>
 <div id="mTexRow" style="display:flex;flex-direction:column;gap:6px" hidden><span class="ptag">Outer surface and edge texture</span><div class="seg3" id="mTex" role="group" aria-label="Outer surface texture"></div></div>
-<div style="display:flex;flex-direction:column;gap:6px"><span class="ptag" id="mWallL">Wall thickness (mm)</span><div class="seg4" id="mWalls" role="group" aria-label="Wall thickness"></div><div class="seg4" id="mWallsS" role="group" aria-label="Fin thickness" hidden></div></div>
+<div id="mWallRow" style="display:flex;flex-direction:column;gap:6px"><span class="ptag" id="mWallL">Wall thickness (mm)</span><div class="seg4" id="mWalls" role="group" aria-label="Wall thickness"></div><div class="seg4" id="mWallsS" role="group" aria-label="Fin thickness" hidden></div></div>
 <div id="mDivRow" style="display:flex;flex-direction:column;gap:6px"><span class="ptag">Dividers</span><div class="seg4" id="mDivs" role="group" aria-label="Number of dividers"></div></div>
 <div style="display:flex;flex-direction:column;gap:6px"><span class="ptag">Colour</span><div class="seg4" id="mCol" role="group" aria-label="Colour"></div></div>
 <div id="mPegRow" style="display:flex;flex-direction:column;gap:6px"><span class="ptag">Pegboard panel (24 × 24 cm)</span><div class="seg4 two" id="mPeg" role="group" aria-label="Pegboard panel"></div></div>
@@ -646,6 +651,7 @@ var GLV = (function () {
     });
     function up(e) { delete ptr[e.pointerId]; if (self.grab && self.onDrop) self.onDrop(self.grab, self.down && self.down.moved); self.grab = null; }
     canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+    canvas.addEventListener('touchstart', function (e) { if (self.grab) e.preventDefault(); }, { passive: false });
     canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     canvas.addEventListener('wheel', function (e) { e.preventDefault(); self.zoom(Math.exp(e.deltaY * 0.0012)); self.userT = performance.now(); }, { passive: false });
   }
@@ -863,33 +869,131 @@ var MS = (function () {
     });
   }
 
-  // ----- the stand: side-view loft (trapezoid, hollow slot open at the bottom), extruded across the width -----
+  // ----- the stand: a hill in side view (wide base lofting up to the top size), one slot carved from the top down to a floor,
+  //       full flat bottom, rounded top edges, extruded across the width -----
+  function filletPoly(pts, idx, r, n) {
+    // replace corners listed in idx by arcs (pts is a closed polygon list of [z,y])
+    var out = [];
+    pts.forEach(function (P, k) {
+      if (idx.indexOf(k) < 0) { out.push(P); return; }
+      var A = pts[(k + pts.length - 1) % pts.length], B = pts[(k + 1) % pts.length];
+      var u1 = [A[0] - P[0], A[1] - P[1]], u2 = [B[0] - P[0], B[1] - P[1]], l1 = Math.hypot(u1[0], u1[1]), l2 = Math.hypot(u2[0], u2[1]);
+      u1 = [u1[0] / l1, u1[1] / l1]; u2 = [u2[0] / l2, u2[1] / l2];
+      var th = Math.acos(Math.max(-1, Math.min(1, u1[0] * u2[0] + u1[1] * u2[1])));
+      var d = Math.min(r / Math.tan(th / 2), l1 * 0.45, l2 * 0.45), rr = d * Math.tan(th / 2);
+      var T1 = [P[0] + u1[0] * d, P[1] + u1[1] * d], T2 = [P[0] + u2[0] * d, P[1] + u2[1] * d];
+      var bis = [u1[0] + u2[0], u1[1] + u2[1]], bl = Math.hypot(bis[0], bis[1]); bis = [bis[0] / bl, bis[1] / bl];
+      var C = [P[0] + bis[0] * rr / Math.sin(th / 2), P[1] + bis[1] * rr / Math.sin(th / 2)];
+      var a1 = Math.atan2(T1[1] - C[1], T1[0] - C[0]), a2 = Math.atan2(T2[1] - C[1], T2[0] - C[0]), da = a2 - a1;
+      while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+      for (var q = 0; q <= n; q++) { var a = a1 + da * q / n; out.push([C[0] + rr * Math.cos(a), C[1] + rr * Math.sin(a)]); }
+    });
+    return out;
+  }
+  // real (geometric) surface textures: h(u,v) in 0..1, 1 = at the surface, 0 = cut deepest
+  var TXD = { reed: 1.6, hex: 1.2, wave: 1.3, diag: 1.2, diamond: 1.3 };
+  function tri(f) { return 1 - Math.abs(2 * f - 1); }
+  function fr(x) { return x - Math.floor(x); }
+  function sm(a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+  function txh(tex, u, v) {
+    if (tex === 'reed') { var x = 2 * fr(u / 4 + 0.5) - 1; return Math.sqrt(Math.max(0, 1 - x * x)); }
+    if (tex === 'diag') { var f = fr((u + v) / 5); return f < 0.5 ? 1 : f < 0.6 ? 1 - (f - 0.5) / 0.1 : f < 0.9 ? 0 : (f - 0.9) / 0.1; }
+    if (tex === 'diamond') return Math.pow(Math.min(tri(fr((u + v) / 6)), tri(fr((u - v) / 6))), 0.6);
+    if (tex === 'wave') return 0.5 + 0.5 * Math.sin(2 * Math.PI * (u / 5.5 + 0.9 * Math.sin(2 * Math.PI * v / 26)));
+    if (tex === 'hex') {
+      var R = 3.4, q = (Math.sqrt(3) / 3 * u - v / 3) / R, r = (2 / 3 * v) / R, x3 = q, z3 = r, y3 = -x3 - z3;
+      var rx = Math.round(x3), ry = Math.round(y3), rz = Math.round(z3), dx = Math.abs(rx - x3), dy = Math.abs(ry - y3), dz = Math.abs(rz - z3);
+      if (dx > dy && dx > dz) rx = -ry - rz; else if (dy > dz) ry = -rx - rz; else rz = -rx - ry;
+      var cu = R * Math.sqrt(3) * (rx + rz / 2), cv = R * 1.5 * rz, d = Math.hypot(u - cu, v - cv) / R;
+      return sm(0.62, 0.74, d);
+    }
+    return 1;
+  }
+  function txStep(tex) { return tex === 'reed' ? [0.5, 14] : tex === 'wave' ? [0.7, 1.4] : tex === 'hex' ? [0.7, 0.7] : [0.7, 0.7]; }
   function stand(m) {
-    var W = m.w, B = m.d, H = m.h, T = Math.min(m.t, B - 6), S = Math.max(8, Math.min(m.s || B * 0.5, B - 8)), col = COLS[m.col] || COLS.black;
-    var roof = 3, hi = H - roof, si = Math.max(0, T - 3.2), L = Math.hypot((B - T) / 2, H);
-    var a = new GLV.MB(), b = new GLV.MB(), q = a.q.bind(a), qb = b.q.bind(b);
-    var uf = function (p) { return [p[0] * TILE, p[1] * TILE * L / H]; };
-    var ut = function (p) { return [p[0] * TILE, p[2] * TILE]; };
-    var w2 = W / 2;
-    qb([-w2, 0, B / 2], [w2, 0, B / 2], [w2, H, T / 2], [-w2, H, T / 2], uf);
-    qb([w2, 0, -B / 2], [-w2, 0, -B / 2], [-w2, H, -T / 2], [w2, H, -T / 2], uf);
-    qb([-w2, H, T / 2], [w2, H, T / 2], [w2, H, -T / 2], [-w2, H, -T / 2], ut);
-    q([w2, 0, S / 2], [-w2, 0, S / 2], [-w2, hi, si / 2], [w2, hi, si / 2]);
-    q([-w2, 0, -S / 2], [w2, 0, -S / 2], [w2, hi, -si / 2], [-w2, hi, -si / 2]);
-    q([-w2, hi, -si / 2], [w2, hi, -si / 2], [w2, hi, si / 2], [-w2, hi, si / 2]);
-    q([-w2, 0, S / 2], [w2, 0, S / 2], [w2, 0, B / 2], [-w2, 0, B / 2]);
-    q([-w2, 0, -B / 2], [w2, 0, -B / 2], [w2, 0, -S / 2], [-w2, 0, -S / 2]);
-    function cap(x, sgn) {
-      [[[S / 2, 0], [B / 2, 0], [T / 2, H], [si / 2, hi]], [[si / 2, hi], [T / 2, H], [-T / 2, H], [-si / 2, hi]], [[-B / 2, 0], [-S / 2, 0], [-si / 2, hi], [-T / 2, H]]].forEach(function (pl) {
-        var ar = 0, k; for (k = 0; k < 4; k++) { var p0 = pl[k], p1 = pl[(k + 1) % 4]; ar += p0[0] * p1[1] - p1[0] * p0[1]; }
-        // ccw in (z,y) faces -x; want +x for sgn>0 (clockwise)
-        var pts = pl.slice(); if ((ar > 0) === (sgn > 0)) pts.reverse();
-        a.q([x, pts[0][1], pts[0][0]], [x, pts[1][1], pts[1][0]], [x, pts[2][1], pts[2][0]], [x, pts[3][1], pts[3][0]]);
+    var W = m.w, B = m.d, H = m.h, T = Math.max(14, Math.min(m.tp || B, B)), S = Math.max(8, Math.min(m.s || 20, T - 6)), F = Math.max(4, Math.min(m.f || 10, H - 14));
+    var col = COLS[m.col] || COLS.black, w2 = W / 2, zo = function (y) { return B / 2 + (T / 2 - B / 2) * y / H; };
+    var r = Math.min(3, (T - S) / 2 * 0.45), tex = m.tex && TXD[m.tex] ? m.tex : 'solid', dep = TXD[tex] || 0;
+    var a = new GLV.MB(), b = new GLV.MB();
+    var leg = filletPoly([[S / 2, F], [zo(F), F], [T / 2, H], [S / 2, H]], [2, 3], r, 6);
+    var up = leg.slice(2), yt = up[0][1], zt = up[0][0];
+    var steps = txStep(tex), su = steps[0], sv = steps[1];
+    // path over the hill (only the straight outer wall is textured; arcs, top, slot stay smooth)
+    var pathF = [[B / 2, 0]].concat(up); pathF.push([S / 2, F]);
+    var path = pathF.concat(pathF.slice().reverse().map(function (p) { return [-p[0], p[1]]; })), k;
+    for (k = 0; k < path.length - 1; k++) {
+      var p0 = path[k], p1 = path[k + 1]; if (Math.abs(p0[0] - p1[0]) + Math.abs(p0[1] - p1[1]) < 1e-6) continue;
+      if (dep && (k === 0 || k === path.length - 2)) continue;
+      a.q([-w2, p0[1], p0[0]], [w2, p0[1], p0[0]], [w2, p1[1], p1[0]], [-w2, p1[1], p1[0]]);
+    }
+    a.q([-w2, 0, -B / 2], [w2, 0, -B / 2], [w2, 0, B / 2], [-w2, 0, B / 2]);
+    // grid helper: P(i,j) -> [x,y,z]; out = undisplaced outward normal; flips winding if needed
+    function grid(M, nu, nv, P, out) {
+      var ids = [], i, j, A = P(0, 0), Bp = P(1, 0), Cp = P(0, 1);
+      var e1 = [Bp[0] - A[0], Bp[1] - A[1], Bp[2] - A[2]], e2 = [Cp[0] - A[0], Cp[1] - A[1], Cp[2] - A[2]];
+      var nx = e1[1] * e2[2] - e1[2] * e2[1], ny = e1[2] * e2[0] - e1[0] * e2[2], nz = e1[0] * e2[1] - e1[1] * e2[0];
+      var flip = nx * out[0] + ny * out[1] + nz * out[2] < 0;
+      for (j = 0; j <= nv; j++) { var row = []; for (i = 0; i <= nu; i++) { var p = P(i, j); row.push(M.v(p[0], p[1], p[2])); } ids.push(row); }
+      for (j = 0; j < nv; j++) for (i = 0; i < nu; i++) {
+        var q00 = ids[j][i], q10 = ids[j][i + 1], q11 = ids[j + 1][i + 1], q01 = ids[j + 1][i];
+        if (flip) M.quad(q00, q01, q11, q10); else M.quad(q00, q10, q11, q01);
+      }
+    }
+    var fade = function (d) { return sm(0, 1.3, d); };
+    var disp = function (u, v, d) { return dep * (1 - (1 - txh(tex, u, v)) * 0 - fadeH(txh(tex, u, v), d)); };
+    function fadeH(h, d) { return 1 - (1 - h) * fade(d) ; }
+    // outer front/back walls
+    var len = Math.hypot(zt - B / 2, yt), dz = (zt - B / 2) / len, dy = yt / len;
+    if (dep) {
+      var nu = Math.max(1, Math.ceil(W / su)), nv = Math.max(1, Math.ceil(len / sv));
+      while (nu * nv > 14000) { su *= 1.3; sv *= 1.3; nu = Math.max(1, Math.ceil(W / su)); nv = Math.max(1, Math.ceil(len / sv)); }
+      [1, -1].forEach(function (sg) {
+        grid(b, nu, nv, function (i, j) {
+          var x = -w2 + W * i / nu, t = j / nv, s = len * t, zz = B / 2 + (zt - B / 2) * t, yy = yt * t;
+          var h = txh(tex, x, s), d = Math.min(w2 - Math.abs(x), s, len - s), de = dep * (1 - fadeH(h, d));
+          // inward along -(dy, -dz) in (z,y)
+          return [x, yy - (-dz) * de, sg * (zz - dy * de)];
+        }, [0, -dz, sg * dy]);
       });
     }
-    cap(w2, 1); cap(-w2, -1);
-    var parts = [part(a, col, { spec: 0.3 }), part(b, col, { pat: PATS[m.tex] || 0, bump: 1.8, spec: 0.3 })];
-    return { parts: parts, W: W, D: B, H: H, S: S, T: T, cy: H / 2 };
+    // end faces
+    function cap(x, sgn, pl) {
+      var ar = 0, n = pl.length, i2;
+      for (i2 = 0; i2 < n; i2++) { var q0 = pl[i2], q1 = pl[(i2 + 1) % n]; ar += q0[0] * q1[1] - q1[0] * q0[1]; }
+      var pts = pl.slice(); if ((ar > 0) === (sgn > 0)) pts.reverse();
+      var ids = pts.map(function (p) { return a.v(x, p[1], p[0]); });
+      for (i2 = 1; i2 < n - 1; i2++) a.tri(ids[0], ids[i2], ids[i2 + 1]);
+    }
+    var mir = function (pl) { return pl.map(function (p) { return [-p[0], p[1]]; }); };
+    var capTop = dep ? [[[S / 2, yt], [zo(yt), yt]].concat(up.filter(function (p, n2) { return true; }))] : [leg];
+    // untextured upper polygon of each leg (from the straight wall's top, up over the arcs)
+    var legTop = dep ? [[S / 2, yt]].concat(up) : null;
+    [W / 2, -W / 2].forEach(function (x) {
+      var sg = x > 0 ? 1 : -1;
+      if (!dep) { cap(x, sg, [[-B / 2, 0], [B / 2, 0], [zo(F), F], [-zo(F), F]]); cap(x, sg, leg); cap(x, sg, mir(leg)); return; }
+      cap(x, sg, legTop); cap(x, sg, mir(legTop));
+      // textured end grid
+      var ys = [], yy = 0; while (yy < yt - 1e-6) { ys.push(yy); yy += sv; } ys.push(yt); if (ys.indexOf(F) < 0) { ys.push(F); ys.sort(function (p, q) { return p - q; }); }
+      var dist = function (z, y2) {
+        var az = Math.abs(z), d2 = Math.min(y2, zo(y2) - az, yt - y2);
+        var ds = az < S / 2 ? (y2 <= F ? F - y2 : 99) : (y2 > F ? az - S / 2 : Math.hypot(az - S / 2, F - y2));
+        return Math.min(d2, ds);
+      };
+      function zone(j0, j1, side) {
+        var rows = ys.slice(j0, j1 + 1), nz = Math.max(1, Math.ceil((side === 0 ? 2 * zo(rows[rows.length - 1]) : zo(rows[rows.length - 1]) - S / 2) / su)), nr = rows.length - 1;
+        grid(a, nz, nr, function (i, j) {
+          var y2 = rows[j], lo = side === 0 ? -zo(y2) : side > 0 ? S / 2 : -zo(y2), hi = side === 0 ? zo(y2) : side > 0 ? zo(y2) : -S / 2;
+          var z = lo + (hi - lo) * i / nz, h = txh(tex, z, y2), de = dep * (1 - fadeH(h, dist(z, y2)));
+          return [sg * (w2 - de), y2, z];
+        }, [sg, 0, 0]);
+      }
+      var iF = ys.indexOf(F);
+      // rows below the slot floor: full width, in coarse y steps already included
+      if (iF > 0) zone(0, iF, 0);
+      zone(iF, ys.length - 1, 1); zone(iF, ys.length - 1, -1);
+    });
+    var parts = [part(a, col, { spec: 0.3 }), part(b, col, { spec: 0.3 })];
+    return { parts: parts, W: W, D: B, H: H, S: S, T: T, F: F, cy: H / 2 };
   }
 
   // ----- sleeve (meselle wrap around) -----
@@ -1260,6 +1364,7 @@ var MS = (function () {
   function go(to) {
     var from = st.phase;
     if (!GRP[from] || from === to) return;
+    if (to !== 'made' && to !== 'key') ownBtn.hidden = true;
     clearTimeout(t1); clearTimeout(t2);
     setStep(from, to, 'a');
     t1 = setTimeout(function () {
@@ -1496,6 +1601,65 @@ var MS = (function () {
   }
   function r1(x) { return Math.round(x * 10) / 10; }
   var camWant = null;
+
+  // ---- owner-only 3MF export (open the site once with ?owner to switch it on) ----
+  var OWNER = false;
+  try { if (/[?&]owner\b/.test(location.search)) localStorage.setItem('meselle-owner', '1'); OWNER = localStorage.getItem('meselle-owner') === '1'; } catch (e) { OWNER = /[?&]owner\b/.test(location.search); }
+  var ownBtn = document.createElement('button');
+  ownBtn.id = 'ownExp'; ownBtn.type = 'button'; ownBtn.hidden = true; ownBtn.textContent = 'Download 3MF (owner)';
+  ownBtn.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:84px;z-index:50;padding:9px 16px;border-radius:99px;border:1px solid rgba(245,241,235,.5);background:rgba(20,20,22,.85);color:#f5f1eb;font:600 13px/1 inherit;cursor:pointer';
+  document.body.appendChild(ownBtn);
+  var expData = null;
+  function crc32(u8) { var t = crc32.t; if (!t) { t = crc32.t = new Uint32Array(256); for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } } var c2 = 0xFFFFFFFF; for (var i = 0; i < u8.length; i++) c2 = t[(c2 ^ u8[i]) & 255] ^ (c2 >>> 8); return (c2 ^ 0xFFFFFFFF) >>> 0; }
+  function zipStore(files) {
+    var enc = new TextEncoder(), chunks = [], cd = [], off = 0;
+    function u16(v) { return [v & 255, (v >> 8) & 255]; } function u32(v) { return [v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >>> 24) & 255]; }
+    files.forEach(function (f) {
+      var nm = enc.encode(f[0]), d = enc.encode(f[1]), c = crc32(d);
+      var lh = new Uint8Array([0x50, 0x4b, 3, 4].concat(u16(20), u16(0), u16(0), u16(0), u16(0x21), u32(c), u32(d.length), u32(d.length), u16(nm.length), u16(0)));
+      chunks.push(lh, nm, d);
+      cd.push(new Uint8Array([0x50, 0x4b, 1, 2].concat(u16(20), u16(20), u16(0), u16(0), u16(0), u16(0x21), u32(c), u32(d.length), u32(d.length), u16(nm.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(off))), nm);
+      off += lh.length + nm.length + d.length;
+    });
+    var cdSize = 0; cd.forEach(function (c) { cdSize += c.length; });
+    var end = new Uint8Array([0x50, 0x4b, 5, 6].concat(u16(0), u16(0), u16(files.length), u16(files.length), u32(cdSize), u32(off), u16(0)));
+    return new Blob(chunks.concat(cd, [end]), { type: 'model/3mf' });
+  }
+  function build3mf(ex) {
+    var map = {}, V = [], T = [], mnY = 1e9;
+    function xf(m, p) { return [m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14]]; }
+    var I = MS.T(0, 0, 0);
+    if (!ex.flat) ex.parts.forEach(function (p) { var m = p.mat || I; for (var i = 0; i < p.pos.length; i += 5) mnY = Math.min(mnY, xf(m, [p.pos[i], p.pos[i + 1], p.pos[i + 2]])[1]); });
+    ex.parts.forEach(function (p) {
+      var m = p.mat || I, loc = [], i;
+      for (i = 0; i < p.pos.length; i += 5) {
+        var q = xf(m, [p.pos[i], p.pos[i + 1], p.pos[i + 2]]), o = ex.flat ? [q[0], q[1], q[2] + ex.dz] : [q[0], -q[2], q[1] - mnY];
+        var key = Math.round(o[0] * 1000) + ',' + Math.round(o[1] * 1000) + ',' + Math.round(o[2] * 1000);
+        if (map[key] === undefined) { map[key] = V.length; V.push(o); }
+        loc.push(map[key]);
+      }
+      for (i = 0; i < p.idx.length; i += 3) { var a = loc[p.idx[i]], b = loc[p.idx[i + 1]], c = loc[p.idx[i + 2]]; if (a !== b && b !== c && a !== c) T.push([a, b, c]); }
+    });
+    var vol = 0; T.forEach(function (t) { var A = V[t[0]], B = V[t[1]], C = V[t[2]]; vol += A[0] * (B[1] * C[2] - B[2] * C[1]) - A[1] * (B[0] * C[2] - B[2] * C[0]) + A[2] * (B[0] * C[1] - B[1] * C[0]); });
+    if (vol < 0) T = T.map(function (t) { return [t[0], t[2], t[1]]; });
+    var x = ['<?xml version="1.0" encoding="UTF-8"?><model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Title">' + ex.name + '</metadata><resources><object id="1" type="model"><mesh><vertices>'];
+    V.forEach(function (v) { x.push('<vertex x="' + v[0].toFixed(3) + '" y="' + v[1].toFixed(3) + '" z="' + v[2].toFixed(3) + '"/>'); });
+    x.push('</vertices><triangles>'); T.forEach(function (t) { x.push('<triangle v1="' + t[0] + '" v2="' + t[1] + '" v3="' + t[2] + '"/>'); });
+    x.push('</triangles></mesh></object></resources><build><item objectid="1"/></build></model>');
+    return zipStore([
+      ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>'],
+      ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>'],
+      ['3D/3dmodel.model', x.join('')]
+    ]);
+  }
+  ownBtn.addEventListener('click', function () {
+    if (!expData) return;
+    var blob = build3mf(expData), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = expData.file + '.3mf'; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  });
+  function setExport(ex) { expData = ex; ownBtn.hidden = !(OWNER && ex); }
+
   function pbox(ps) {
     var mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
     ps.forEach(function (p) {
@@ -1530,7 +1694,7 @@ var MS = (function () {
   }
 
   // ---------- made-to-order designer ----------
-  var made = { peg: 1, shape: 'stand', w: 160, d: 120, h: 110, t: 6, s: 70, div: 2, n: 3, tex: 'diag', peak: 'back', col: 'black', qty: 1, note: '' };
+  var made = { peg: 1, shape: 'stand', w: 85, d: 45, h: 80, tp: 45, s: 20, f: 10, t: 6, div: 2, n: 3, tex: 'reed', peak: 'back', col: 'black', qty: 1, note: '' };
   var LIMS = {
     stand: { w: [40, 300], d: [30, 300], h: [40, 250] }, tray: { w: [20, 300], d: [20, 300], h: [10, 200] },
     divided: { w: [30, 300], d: [30, 300], h: [10, 200] }, cup: { w: [20, 200], d: [20, 200], h: [10, 200] }
@@ -1543,7 +1707,7 @@ var MS = (function () {
   function limOf(k) { return (LIMS[made.shape] || LIMS.tray)[k]; }
   function madeName() { return made.shape === 'cup' ? 'cup' : made.shape === 'divided' ? 'divided tray' : made.shape === 'stand' ? 'multipurpose stand' : 'tray'; }
   function madeDims() {
-    if (made.shape === 'stand') return 'width ' + made.w + ' mm (front view), base ' + made.d + ' mm (side view) lofting up to ' + made.t + ' mm thick at the top, inner slot ' + made.s + ' mm at the base, height ' + made.h + ' mm';
+    if (made.shape === 'stand') return 'width ' + made.w + ' mm (front view), base ' + made.d + ' mm and top ' + made.tp + ' mm (side view), height ' + made.h + ' mm, one slot ' + made.s + ' mm wide with its floor ' + made.f + ' mm from the bottom';
     return made.shape === 'cup' ? 'diameter ' + made.w + ' x height ' + made.h + ' mm' : made.w + ' x ' + made.d + ' x ' + made.h + ' mm (W x D x H), wall ' + made.t + ' mm';
   }
   function madeExtra() {
@@ -1583,6 +1747,9 @@ var MS = (function () {
       if (m.peg) { parts.push(MS.panelPart(MODELS.panel, C.d, lift)); ex = 240; }
       D = C.d; cy = m.peg ? 120 : lift + H / 2;
     }
+    var expParts = stand ? S.parts : [parts[parts.length - (m.peg ? 3 : 2)], parts[parts.length - (m.peg ? 2 : 1)]];
+    if (!stand && m.peg) expParts = [parts[parts.length - 3], parts[parts.length - 2]];
+    setExport({ name: 'meselle ' + m.shape, file: 'meselle-' + m.shape + '-' + m.w + 'x' + m.d + 'x' + m.h, parts: expParts });
     parts.push(MS.cardPart(-W / 2 - 80, -D / 2 + 50));
     var y0 = lift, ls = [
       ['w', [-W / 2, y0, D / 2 + 12], [W / 2, y0, D / 2 + 12], [0, 0, 4]],
@@ -1596,8 +1763,8 @@ var MS = (function () {
       labs.push({ k: 'd', txt: (stand ? 'Base ' : '') + D + ' mm', p: [W / 2 + 36, y0 + 2, 0] });
     }
     if (stand) {
-      ls.push(['s', [W / 2 + 34, 0, -made.s / 2], [W / 2 + 34, 0, made.s / 2], [4, 0, 0]]);
-      labs.push({ k: 's', txt: 'slot ' + made.s + ' mm', p: [W / 2 + 62, 22, 0] });
+      ls.push(['s', [W / 2 + 6, H, -S.S / 2], [W / 2 + 6, H, S.S / 2], [4, 0, 0]]);
+      labs.push({ k: 's', txt: 'slot ' + S.S + ' mm', p: [W / 2 + 6, H + 14, 0] });
     }
     labs.push({ k: 'c', txt: 'bank card', p: [-W / 2 - 80, 5, -D / 2 + 50] });
     lines = [MS.grid(200, 20)].concat(MS.lineSet(ls, act));
@@ -1609,7 +1776,7 @@ var MS = (function () {
     function press(id, val) { Array.prototype.forEach.call($(id).children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === String(val))); }); }
     $('mDrow').hidden = cup;
     $('mDivRow').hidden = made.shape !== 'divided';
-    $('mSlotRow').hidden = !stand;
+    $('mSlotRow').hidden = !stand; $('mTopRow').hidden = !stand; $('mFloorRow').hidden = !stand; $('mWallRow').hidden = stand;
     $('mTexRow').hidden = !stand;
     $('mPegRow').hidden = stand;
     $('mSlotInfo').hidden = true;
@@ -1626,7 +1793,7 @@ var MS = (function () {
     });
     press('mShapes', made.shape); press('mWalls', made.t); press('mWallsS', made.t); press('mPeg', made.peg);
     press('mDivs', made.div); press('mTex', made.tex); press('mCol', made.col);
-    if (stand) { var ss = $('mS'), sn = $('mSn'); ss.min = 10; ss.max = Math.max(11, made.d - 8); ss.value = made.s; if (document.activeElement !== sn) sn.value = made.s; }
+    if (stand) [['mS', 'mSn', 's', 10, made.tp - 6], ['mTp', 'mTpn', 'tp', 20, made.d], ['mF', 'mFn', 'f', 4, made.h - 14]].forEach(function (r) { var sl = $(r[0]), nn = $(r[1]); sl.min = r[3]; sl.max = Math.max(r[3] + 1, r[4]); sl.value = made[r[2]]; if (document.activeElement !== nn) nn.value = made[r[2]]; });
     $('mSum').textContent = 'Your ' + madeName() + ': ' + madeDims() + madeExtra() + ', qty ' + made.qty + '.';
   }
   function applyMade() {
@@ -1635,7 +1802,7 @@ var MS = (function () {
       lm = limOf(k); if (k === 'w' && made.shape === 'stand') lm = [Math.max(lm[0], minStandW()), lm[1]];
       made[k] = Math.max(lm[0], Math.min(lm[1], made[k]));
     });
-    made.s = Math.max(10, Math.min(Math.max(11, made.d - 8), made.s));
+    made.tp = Math.max(20, Math.min(made.d, made.tp)); made.s = Math.max(10, Math.min(Math.max(11, made.tp - 6), made.s)); made.f = Math.max(4, Math.min(Math.max(5, made.h - 14), made.f));
     if (made.shape !== 'stand') made.t = Math.min(made.t, Math.max(1, Math.round(Math.min(made.w, made.shape === 'cup' ? made.w : made.d) / 2 - 1)));
     renderPanelState();
     sceneMade();
@@ -1653,9 +1820,11 @@ var MS = (function () {
   mkSeg($('mShapes'), SHAPES, 'shape', function () { if (made.shape === 'stand') { if (made.t < 3) made.t = 6; } else if (made.t > 4) made.t = 2; madeCam = true; });
   mkSeg($('mWalls'), [[1.2, '1.2'], [2, '2'], [3, '3'], [4, '4']], 't');
   mkSeg($('mWallsS'), [[3, '3'], [4, '4'], [6, '6'], [8, '8']], 't');
-  $('mS').addEventListener('input', function () { made.s = clampN(this.value, 10, 400); flashMade('s'); applyMade(); });
-  $('mSn').addEventListener('input', function () { if (this.value !== '') { made.s = clampN(this.value, 10, 400); flashMade('s'); applyMade(); } });
-  $('mSn').addEventListener('blur', function () { this.value = made.s; });
+  [['mS', 'mSn', 's'], ['mTp', 'mTpn', 'tp'], ['mF', 'mFn', 'f']].forEach(function (r) {
+    $(r[0]).addEventListener('input', function () { made[r[2]] = clampN(this.value, 1, 400); flashMade(r[2]); applyMade(); });
+    $(r[1]).addEventListener('input', function () { if (this.value !== '') { made[r[2]] = clampN(this.value, 1, 400); flashMade(r[2]); applyMade(); } });
+    $(r[1]).addEventListener('blur', function () { this.value = made[r[2]]; });
+  });
   mkSeg($('mTex'), [['solid', 'Smooth'], ['reed', 'Flute ribbed'], ['hex', 'Mech modern'], ['wave', 'Spiral wave'], ['diag', 'Diagonal gear'], ['diamond', 'Diamond']], 'tex');
   mkSeg($('mCol'), [['black', 'Black'], ['white', 'White'], ['grey', 'Grey'], ['tan', 'Tan']], 'col');
   mkSeg($('mPeg'), [[1, 'Show'], [0, 'Hide']], 'peg', function () { madeCam = true; });
@@ -1696,7 +1865,7 @@ var MS = (function () {
   var DEFAULTS = {
     tray: { w: 120, d: 80, h: 40, t: 2, peg: 1 },
     cup: { w: 80, d: 80, h: 100, t: 2, peg: 1 },
-    stand: { w: 160, d: 120, h: 110, t: 6, s: 70, tex: 'diag' },
+    stand: { w: 85, d: 45, h: 80, tp: 45, s: 20, f: 10, t: 6, tex: 'reed' },
     divided: { w: 160, d: 100, h: 40, t: 2, div: 2, peg: 1 }
   };
   function scenePick() {
@@ -1711,7 +1880,7 @@ var MS = (function () {
     var spin = [], k0;
     function real(key, c, x) { var d = dec(key), cx = (d.min[0] + d.max[0]) / 2, cz = (d.min[2] + d.max[2]) / 2; return { pos: d.pos, idx: d.idx, col: c, spec: 0.3, mat: MS.T(x - cx, -d.min[1], -cz) }; }
     if (id === 'traycup') { [['trayC', col, -95], ['cupA', tan, 5], ['cupB', MS.COLS.grey, 85]].forEach(function (r, n) { parts.push(real(r[0], r[1], r[2])); spin.push({ i: [parts.length - 1], w: 0.7 - n * 0.12 }); }); }
-    else if (id === 'stand') { var S = MS.stand({ w: 150, d: 110, h: 105, t: 6, s: 62, tex: 'diag', col: 'black' }); k0 = parts.length; parts = parts.concat(S.parts); spin.push({ i: [k0, k0 + 1], w: 0.6 }); }
+    else if (id === 'stand') { var S = MS.stand({ w: 85, d: 45, h: 80, tp: 45, s: 20, f: 10, tex: 'reed', col: 'black' }); k0 = parts.length; parts = parts.concat(S.parts); spin.push({ i: [k0, k0 + 1], w: 0.6 }); }
     else if (id === 'roller') {
       var rm = new GLV.MB(), rr = 22, rh = 55, ns = 56, kk, rp = [];
       var uvf = function (p) { return [Math.atan2(p[0], p[2]) * rr * 0.8, p[1] * 0.8]; };
@@ -1848,6 +2017,7 @@ var MS = (function () {
     var labs = [], xs = { slim: -66, wide: 0, shield: 66 };
     if (!preview) ['slim', 'wide', 'shield'].forEach(function (k) { var S = MS.PLATE[k]; labs.push({ k: k === ks.shape ? 'h' : '', txt: S.w + ' × ' + S.h + ' mm', p: [xs[k], 0, 0] }); });
     var parts = kParts(preview ? '' : ks.shape, preview ? { l1: 'ABC 1234', l2: 'MESELLE', font: 0, size: 100, th: 3, col: 'black', tcol: 'white' } : ks);
+    if (!preview) { var kk = ks.shape, gi = ['slim', 'wide', 'shield'].indexOf(kk), gp = parts.groups[gi].map(function (i) { return parts[i]; }); setExport({ name: 'meselle keychain board ' + kk, file: 'meselle-keychain-' + kk + '-' + ks.th + 'mm', parts: gp.map(function (q) { return { pos: q.pos, idx: q.idx }; }), flat: true, dz: ks.th / 2 }); }
     var cam = (preview || kCam) ? { yaw: 0.45, pitch: 0.12, dist: 175, t: [0, 24, 0] } : null;
     sendScene(parts, [], labs, cam, 'h', 0, parts.groups.map(function (g, n) { return { i: g, w: 0.55 + n * 0.12 }; }));
     gv.minD = 60; kCam = false;
@@ -1902,7 +2072,7 @@ var MS = (function () {
     o.push({ k: 'cupA', parts: m('cupA', C.tan), size: 64, go: 'tray' });
     o.push({ k: 'panel', parts: [MS.panelPart(MODELS.panel, 0, 0)], size: 92, go: 'tray', panel: true });
     o.push({ k: 'trayC', parts: m('trayC', C.black), size: 88, go: 'tray' });
-    o.push({ k: 'stand', parts: MS.stand({ w: 90, d: 62, h: 62, t: 5, s: 34, tex: 'diag', col: 'black' }).parts, size: 74, go: 'stand' });
+    o.push({ k: 'stand', parts: MS.stand({ w: 85, d: 45, h: 80, tp: 45, s: 20, f: 10, tex: 'reed', col: 'black' }).parts, size: 74, go: 'stand' });
     o.push({ k: 'hex', parts: m('hex', C.blue), size: 62, go: 'wrap' });
     o.push({ k: 'wave', parts: m('wave', C.white), size: 62, go: 'wrap' });
     var kp = MS.plate('wide', 3, C.black, kText('wide', { l1: 'ABC 1234', l2: 'MESELLE', font: 0, size: 100, th: 3, col: 'black', tcol: 'white' }), KCOL.white, 0, 20);
@@ -1922,6 +2092,7 @@ var MS = (function () {
     try { if (!av) av = new GLV.Viewer($('adGl'), { yaw: 0, pitch: 0.12, dist: 520, auto: 0, noPan: true, minD: 300, maxD: 900, fov: 0.6 }); } catch (e) { av = null; }
     if (!av || !av.ok) { av = null; glFail = true; $('adBox').hidden = true; return null; }
     av.cam.dist = narrow ? 640 : 700;
+    av.cv.style.touchAction = 'pan-y';
     var saved = {}; try { saved = (JSON.parse(localStorage.getItem(HKEY) || '{}') || {})[narrow ? 'n' : 'w'] || {}; } catch (e) {}
     var defs = hDefs(), parts = [], dp = HPOS[narrow ? 'n' : 'w'];
     hObjs = defs.map(function (d, n) {
