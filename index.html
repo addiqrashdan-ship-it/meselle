@@ -252,13 +252,14 @@ a.wa.big{min-height:48px;font-size:15px;text-align:center;padding:0 18px}
 
 /* 3D on top, option panel docked underneath (custom pages) */
 #hero{--dock:min(38vh,300px);--ctl:56px}
-#hero:has(.ui:not(.off) .panel.min){--dock:56px}
+#hero:has(.ui:not(.off) .panel.min){--dock:112px}
 #madeUi .shopmid,#keyUi .shopmid,#wrapUi .shopmid,#pickUi .shopmid,#trayUi .shopmid{order:3;flex:none !important;margin-top:0;padding:0 16px 8px;justify-content:stretch;align-items:flex-end}
 #madeUi .shopmid>.panel,#keyUi .shopmid>.panel,#wrapUi .shopmid>.panel,#pickUi .shopmid>.panel,#trayUi .shopmid>.panel{width:100%;max-width:none;box-sizing:border-box;height:var(--dock);max-height:var(--dock);overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px 22px;align-content:start;align-items:start;padding:12px 18px}
 .panel>.ptoggle,.panel>.ptag,.panel>.ptitle{grid-column:1/-1}
 .panel>.ptoggle{justify-self:end;margin-bottom:-26px;position:relative;z-index:1}
 .panel>.ptitle{font-size:20px;margin:0}
-.panel.min{display:flex !important}
+.panel.min{display:flex !important;flex-direction:column;gap:8px;align-items:stretch}
+.panel.min>.ptoggle{order:-1;margin:0;align-self:flex-end}
 #madeUi .shopmid+div,#keyUi .shopmid+div,#wrapUi .shopmid+div,#pickUi .shopmid+div,#trayUi .shopmid+div{order:2;margin-top:auto;padding-bottom:8px;flex-direction:row !important;justify-content:center;flex-wrap:wrap;gap:6px 18px !important;align-items:center}
 #madeUi,#keyUi,#wrapUi,#pickUi,#trayUi{display:flex;flex-direction:column}
 .glc{left:0 !important;top:0 !important;width:100% !important;height:calc(100% - var(--dock) - var(--ctl) - 12px) !important}
@@ -400,7 +401,7 @@ a.wa.big{min-height:48px;font-size:15px;text-align:center;padding:0 18px}
 <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 24px 20px">
 <div style="display: flex; align-items: center; gap: 12px">
 <button class="arrow" id="tLeft2" type="button" aria-label="Rotate tray left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
-<span style="font-size: 13px; color: rgba(245, 241, 235, 0.82)">Drag to rotate or move</span>
+<span style="font-size: 13px; color: rgba(245, 241, 235, 0.82)">Drag the product to move it · drag empty space to turn</span>
 <button class="arrow" id="tRight2" type="button" aria-label="Rotate tray right"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
 </div>
 <div class="vmodes" role="group" aria-label="Drag mode"><button class="segb vm on" type="button" data-mode="rotate" aria-pressed="true">Rotate</button><button class="segb vm" type="button" data-mode="move" aria-pressed="false">Move</button><button class="segb vm" type="button" data-act="reset">Reset view</button></div>
@@ -478,7 +479,7 @@ a.wa.big{min-height:48px;font-size:15px;text-align:center;padding:0 18px}
 <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 24px 20px">
 <div style="display: flex; align-items: center; gap: 12px">
 <button class="arrow" id="mLeft2" type="button" aria-label="Rotate left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
-<span style="font-size: 13px; color: rgba(245, 241, 235, 0.82)">Drag to rotate or move</span>
+<span style="font-size: 13px; color: rgba(245, 241, 235, 0.82)">Drag the product to move it · drag empty space to turn</span>
 <button class="arrow" id="mRight2" type="button" aria-label="Rotate right"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
 </div>
 <div class="vmodes" role="group" aria-label="Drag mode"><button class="segb vm on" type="button" data-mode="rotate" aria-pressed="true">Rotate</button><button class="segb vm" type="button" data-mode="move" aria-pressed="false">Move</button><button class="segb vm" type="button" data-act="reset">Reset view</button></div>
@@ -909,7 +910,7 @@ var MS = (function () {
     }
     return 1;
   }
-  function txStep(tex) { return tex === 'reed' ? [0.5, 14] : tex === 'wave' ? [0.7, 1.4] : tex === 'hex' ? [0.7, 0.7] : [0.7, 0.7]; }
+  function txStep(tex) { return tex === 'reed' ? [0.26, 14] : tex === 'wave' ? [0.45, 1.0] : tex === 'hex' ? [0.5, 0.5] : [0.5, 0.5]; }
   function stand(m) {
     var W = m.w, B = m.d, H = m.h, T = Math.max(14, Math.min(m.tp || B, B)), S = Math.max(8, Math.min(m.s || 20, T - 6)), F = Math.max(4, Math.min(m.f || 10, H - 14));
     var col = COLS[m.col] || COLS.black, w2 = W / 2, zo = function (y) { return B / 2 + (T / 2 - B / 2) * y / H; };
@@ -946,7 +947,7 @@ var MS = (function () {
     var len = Math.hypot(zt - B / 2, yt), dz = (zt - B / 2) / len, dy = yt / len;
     if (dep) {
       var nu = Math.max(1, Math.ceil(W / su)), nv = Math.max(1, Math.ceil(len / sv));
-      while (nu * nv > 14000) { su *= 1.3; sv *= 1.3; nu = Math.max(1, Math.ceil(W / su)); nv = Math.max(1, Math.ceil(len / sv)); }
+      while (nu * nv > 36000) { su *= 1.3; sv *= 1.3; nu = Math.max(1, Math.ceil(W / su)); nv = Math.max(1, Math.ceil(len / sv)); }
       [1, -1].forEach(function (sg) {
         grid(b, nu, nv, function (i, j) {
           var x = -w2 + W * i / nu, t = j / nv, s = len * t, zz = B / 2 + (zt - B / 2) * t, yy = yt * t;
@@ -1687,14 +1688,37 @@ var MS = (function () {
   }
   function sendScene(parts, lines, labs, cam, act, auto, spin) {
     var v = ensureGL(); if (!v) return;
-    v.setParts(parts); setSpin(v, parts, spin); v.setLines(lines); setLabels(labs, act);
+    v.setParts(parts); setSpin(v, parts, spin);
+    // start a drag ON the product to move it, anywhere else to turn the view
+    parts.forEach(function (q, n) {
+      if (n === 0 || q._bb) return;
+      var mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9], a = q.pos, i, k;
+      for (i = 0; i < a.length; i += 5) for (k = 0; k < 3; k++) { if (a[i + k] < mn[k]) mn[k] = a[i + k]; if (a[i + k] > mx[k]) mx[k] = a[i + k]; }
+      q._bb = [mn, mx];
+    });
+    v.onGrab = function (x, y) {
+      for (var n = 1; n < parts.length; n++) {
+        var q = parts[n], vp = v.parts[n]; if (!q._bb || !vp || q.nohit) continue;
+        var m = vp.mat, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, ok = true;
+        for (var c = 0; c < 8; c++) {
+          var px = q._bb[c & 1 ? 1 : 0][0], py = q._bb[c & 2 ? 1 : 0][1], pz = q._bb[c & 4 ? 1 : 0][2];
+          var sp = v.project([m[0] * px + m[4] * py + m[8] * pz + m[12], m[1] * px + m[5] * py + m[9] * pz + m[13], m[2] * px + m[6] * py + m[10] * pz + m[14]]);
+          if (!sp) { ok = false; break; }
+          x0 = Math.min(x0, sp[0]); x1 = Math.max(x1, sp[0]); y0 = Math.min(y0, sp[1]); y1 = Math.max(y1, sp[1]);
+        }
+        if (ok && x > x0 - 4 && x < x1 + 4 && y > y0 - 4 && y < y1 + 4) return { pan: true };
+      }
+      return null;
+    };
+    v.onDrag = function (o, dx, dy) { v.pan(dx, dy); };
+    v.onDrop = null; v.setLines(lines); setLabels(labs, act);
     v.auto = auto || 0; v.noPan = false;
     if (cam && camWant !== false) { v.reset(cam); }
     camWant = null; v.dirty = true;
   }
 
   // ---------- made-to-order designer ----------
-  var made = { peg: 1, shape: 'stand', w: 85, d: 45, h: 80, tp: 45, s: 20, f: 10, t: 6, div: 2, n: 3, tex: 'reed', peak: 'back', col: 'black', qty: 1, note: '' };
+  var made = { peg: 1, shape: 'stand', w: 85, d: 45, h: 80, tp: 45, s: 20, f: 10, t: 6, div: 2, n: 3, tex: 'reed', peak: 'back', col: 'white', qty: 1, note: '' };
   var LIMS = {
     stand: { w: [40, 300], d: [30, 300], h: [40, 250] }, tray: { w: [20, 300], d: [20, 300], h: [10, 200] },
     divided: { w: [30, 300], d: [30, 300], h: [10, 200] }, cup: { w: [20, 200], d: [20, 200], h: [10, 200] }
@@ -1750,7 +1774,7 @@ var MS = (function () {
     var expParts = stand ? S.parts : [parts[parts.length - (m.peg ? 3 : 2)], parts[parts.length - (m.peg ? 2 : 1)]];
     if (!stand && m.peg) expParts = [parts[parts.length - 3], parts[parts.length - 2]];
     setExport({ name: 'meselle ' + m.shape, file: 'meselle-' + m.shape + '-' + m.w + 'x' + m.d + 'x' + m.h, parts: expParts });
-    parts.push(MS.cardPart(-W / 2 - 80, -D / 2 + 50));
+    var cpart = MS.cardPart(-W / 2 - 80, -D / 2 + 50); cpart.nohit = true; parts.push(cpart);
     var y0 = lift, ls = [
       ['w', [-W / 2, y0, D / 2 + 12], [W / 2, y0, D / 2 + 12], [0, 0, 4]],
       ['h', [-W / 2 - 12, y0, D / 2], [-W / 2 - 12, y0 + H, D / 2], [4, 0, 0]]
@@ -1865,7 +1889,7 @@ var MS = (function () {
   var DEFAULTS = {
     tray: { w: 120, d: 80, h: 40, t: 2, peg: 1 },
     cup: { w: 80, d: 80, h: 100, t: 2, peg: 1 },
-    stand: { w: 85, d: 45, h: 80, tp: 45, s: 20, f: 10, t: 6, tex: 'reed' },
+    stand: { w: 85, d: 45, h: 80, tp: 45, s: 20, f: 10, t: 6, tex: 'reed', col: 'white' },
     divided: { w: 160, d: 100, h: 40, t: 2, div: 2, peg: 1 }
   };
   function scenePick() {
@@ -1880,7 +1904,7 @@ var MS = (function () {
     var spin = [], k0;
     function real(key, c, x) { var d = dec(key), cx = (d.min[0] + d.max[0]) / 2, cz = (d.min[2] + d.max[2]) / 2; return { pos: d.pos, idx: d.idx, col: c, spec: 0.3, mat: MS.T(x - cx, -d.min[1], -cz) }; }
     if (id === 'traycup') { [['trayC', col, -95], ['cupA', tan, 5], ['cupB', MS.COLS.grey, 85]].forEach(function (r, n) { parts.push(real(r[0], r[1], r[2])); spin.push({ i: [parts.length - 1], w: 0.7 - n * 0.12 }); }); }
-    else if (id === 'stand') { var S = MS.stand({ w: 85, d: 45, h: 80, tp: 45, s: 20, f: 10, tex: 'reed', col: 'black' }); k0 = parts.length; parts = parts.concat(S.parts); spin.push({ i: [k0, k0 + 1], w: 0.6 }); }
+    else if (id === 'stand') { var S = MS.stand({ w: 85, d: 45, h: 80, tp: 45, s: 20, f: 10, tex: 'reed', col: 'white' }); k0 = parts.length; parts = parts.concat(S.parts); spin.push({ i: [k0, k0 + 1], w: 0.6 }); }
     else if (id === 'roller') {
       var rm = new GLV.MB(), rr = 22, rh = 55, ns = 56, kk, rp = [];
       var uvf = function (p) { return [Math.atan2(p[0], p[2]) * rr * 0.8, p[1] * 0.8]; };
@@ -2072,7 +2096,7 @@ var MS = (function () {
     o.push({ k: 'cupA', parts: m('cupA', C.tan), size: 64, go: 'tray' });
     o.push({ k: 'panel', parts: [MS.panelPart(MODELS.panel, 0, 0)], size: 92, go: 'tray', panel: true });
     o.push({ k: 'trayC', parts: m('trayC', C.black), size: 88, go: 'tray' });
-    o.push({ k: 'stand', parts: MS.stand({ w: 85, d: 45, h: 80, tp: 45, s: 20, f: 10, tex: 'reed', col: 'black' }).parts, size: 74, go: 'stand' });
+    o.push({ k: 'stand', parts: MS.stand({ w: 85, d: 45, h: 80, tp: 45, s: 20, f: 10, tex: 'reed', col: 'white' }).parts, size: 74, go: 'stand' });
     o.push({ k: 'hex', parts: m('hex', C.blue), size: 62, go: 'wrap' });
     o.push({ k: 'wave', parts: m('wave', C.white), size: 62, go: 'wrap' });
     var kp = MS.plate('wide', 3, C.black, kText('wide', { l1: 'ABC 1234', l2: 'MESELLE', font: 0, size: 100, th: 3, col: 'black', tcol: 'white' }), KCOL.white, 0, 20);
@@ -2144,8 +2168,61 @@ var MS = (function () {
   $('hLeft').addEventListener('click', function () { if (av) { av.cam.yaw -= 0.3; av.dirty = true; } });
   $('hRight').addEventListener('click', function () { if (av) { av.cam.yaw += 0.3; av.dirty = true; } });
   $('adBadge2').addEventListener('click', function () { wrapCam = true; go('wrap'); });
+
+  // ---------- "in use" popup: a laptop slides into two stands, shown now and then on the front page ----------
+  var pop = document.createElement('div'); pop.id = 'usePop'; pop.hidden = true;
+  pop.innerHTML = '<style>#usePop{position:fixed;right:22px;bottom:22px;width:360px;max-width:calc(100vw - 24px);z-index:60;border-radius:22px;overflow:hidden;background:#17171a;color:#F5F1EB;border:1px solid rgba(245,241,235,.22);box-shadow:0 24px 60px rgba(0,0,0,.55);transform:translateY(24px);opacity:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s}#usePop.on{transform:none;opacity:1}#usePop .uv{position:relative;height:210px;background:radial-gradient(120% 90% at 50% 20%,#3a352e,#141416)}#usePop canvas{width:100%;height:100%;display:block;touch-action:pan-y}#usePop .uv:before,#usePop .uv:after{content:"";position:absolute;left:0;right:0;height:9%;background:#000;z-index:1;pointer-events:none}#usePop .uv:before{top:0}#usePop .uv:after{bottom:0}#usePop .ux{position:absolute;top:10px;right:10px;z-index:2;width:30px;height:30px;border-radius:50%;border:1px solid rgba(245,241,235,.4);background:rgba(0,0,0,.45);color:#F5F1EB;font-size:16px;line-height:1;cursor:pointer}#usePop .ub{padding:14px 18px 18px}#usePop h3{margin:0 0 4px;font-size:18px;line-height:1.25}#usePop p{margin:0 0 12px;font-size:13px;line-height:1.45;color:rgba(245,241,235,.78)}#usePop .ur{display:flex;gap:8px}#usePop .ur button{flex:1;min-height:40px;border-radius:999px;font:600 13px/1 inherit;cursor:pointer;border:1px solid rgba(245,241,235,.4);background:transparent;color:#F5F1EB}#usePop .ur button.go{background:#F5F1EB;color:#17171a;border-color:#F5F1EB}@media (max-width:900px){#usePop{right:12px;left:12px;bottom:12px;width:auto}#usePop .uv{height:180px}}</style>' +
+    '<div class="uv" id="useVp"><button class="ux" type="button" aria-label="Close">×</button></div>' +
+    '<div class="ub"><h3>Your laptop, standing upright</h3><p>Two stands hold a MacBook-size laptop on its edge. Frees your desk and keeps it ready to grab. Made in the size you choose.</p><div class="ur"><button type="button" class="go">Design your stand</button><button type="button" class="no">Not now</button></div></div>';
+  document.body.appendChild(pop);
+  var pv = null, popOpen = false, popNext = Date.now() + 8000, popT0 = 0;
+  function popDismissed() { try { return +(sessionStorage.getItem('meselle-pop') || 0); } catch (e) { return 0; } }
+  function popBox(w, h, d, col, spec) {
+    var mb = new GLV.MB(), w2 = w / 2, d2 = d / 2;
+    mb.q([-w2, 0, d2], [w2, 0, d2], [w2, h, d2], [-w2, h, d2]); mb.q([w2, 0, -d2], [-w2, 0, -d2], [-w2, h, -d2], [w2, h, -d2]);
+    mb.q([-w2, h, d2], [w2, h, d2], [w2, h, -d2], [-w2, h, -d2]); mb.q([-w2, 0, -d2], [w2, 0, -d2], [w2, 0, d2], [-w2, 0, d2]);
+    mb.q([w2, 0, d2], [w2, 0, -d2], [w2, h, -d2], [w2, h, d2]); mb.q([-w2, 0, -d2], [-w2, 0, d2], [-w2, h, d2], [-w2, h, -d2]);
+    return MS.part(mb, col, { spec: spec });
+  }
+  function popBuild() {
+    var cv = document.createElement('canvas'); $('useVp').insertBefore(cv, $('useVp').firstChild);
+    try { pv = new GLV.Viewer(cv, { yaw: 0.6, pitch: 0.2, dist: 560, auto: 0, noPan: true, minD: 350, maxD: 800, fov: 0.6, t: [0, 95, 0] }); } catch (e) { pv = null; }
+    if (!pv || !pv.ok) { pv = null; return; }
+    var parts = [MS.floor(300)], i;
+    var st1 = MS.stand({ w: 85, d: 45, h: 80, tp: 45, s: 20, f: 10, tex: 'reed', col: 'white' }).parts;
+    [-100, 100].forEach(function (x) { st1.forEach(function (q) { var c = {}; for (var k in q) c[k] = q[k]; c.mat = MS.T(x, 0, 0); parts.push(c); }); });
+    var lap = popBox(304, 212, 16, [0.74, 0.75, 0.77], 0.7); parts.push(lap);
+    pv.setParts(parts);
+    var li = parts.length - 1, ease = function (t) { return 1 - Math.pow(1 - t, 3); };
+    pv.tick = function (now) {
+      var t = ((now - popT0) / 1000) % 10, y;
+      if (t < 1) y = 200; else if (t < 3.2) y = 10 + 190 * (1 - ease((t - 1) / 2.2)); else if (t < 7.2) y = 10; else if (t < 9.2) { var u = (t - 7.2) / 2; y = 10 + 190 * u * u * (3 - 2 * u); } else y = 200;
+      pv.parts[li].mat = MS.T(0, y, 0);
+      pv.cam.yaw = 0.62 + 0.42 * Math.sin(t * Math.PI / 5); pv.cam.pitch = 0.2 + 0.05 * Math.sin(t * Math.PI / 5 + 1);
+      pv.dirty = true;
+    };
+  }
+  function popShow() {
+    if (popOpen) return;
+    if (!pv) popBuild(); if (!pv) { popNext = Infinity; return; }
+    popOpen = true; popT0 = performance.now(); pop.hidden = false; requestAnimationFrame(function () { pop.classList.add('on'); });
+  }
+  function popHide(count) {
+    popOpen = false; pop.classList.remove('on'); setTimeout(function () { if (!popOpen) pop.hidden = true; }, 520);
+    popNext = Date.now() + 90000;
+    if (count) { try { sessionStorage.setItem('meselle-pop', String(popDismissed() + 1)); } catch (e) {} }
+  }
+  pop.querySelector('.ux').addEventListener('click', function () { popHide(true); });
+  pop.querySelector('.no').addEventListener('click', function () { popHide(true); });
+  pop.querySelector('.go').addEventListener('click', function () { popHide(false); popNext = Infinity; openHome('stand'); });
+  setInterval(function () {
+    if (popOpen) { if (st.phase !== 'home' && st.phase !== 'shop') popHide(false); return; }
+    if (Date.now() >= popNext && (st.phase === 'home' || st.phase === 'shop') && popDismissed() < 2) popShow();
+  }, 3000);
+
   function loop(now) {
     var ph = st.phase;
+    if (popOpen && pv) pv.frame(now);
     if ((ph === 'made' || ph === 'pick' || ph === 'wrap' || ph === 'key') && gv) gv.frame(now);
     else if (ph === 'home') { var a = ensureAd(); if (a) a.frame(now); }
     requestAnimationFrame(loop);
