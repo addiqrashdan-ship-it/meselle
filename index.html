@@ -1030,13 +1030,15 @@ var MS = (function () {
   function stretchMesh(d, c, W, D, H, col) {
     var p = d.pos, n = p.length / 5, i, top = -1e9, y0 = d.min[1], a = d.max[0], z0 = d.min[2], z1 = d.max[2];
     for (i = 0; i < n; i++) { var x = p[i * 5], y = p[i * 5 + 1]; if (Math.abs(x) > c.hx + 1 && y > top) top = y; }
-    W = Math.max(W, 2 * (c.hx + c.m) + 0.5); D = Math.max(D, c.mb + c.mf + 4); H = Math.max(H, c.fl + 3);
-    var kx = [-a, -(a - c.m), -c.hx, c.hx, a - c.m, a], ox = [-W / 2, -(W / 2 - c.m), -c.hx, c.hx, W / 2 - c.m, W / 2];
+    // hooks sit on the pegboard's hole columns (20 mm apart, centred on 0): wider trays use wider holes
+    var hh = Math.max(c.h0, 20 * Math.floor((W / 2 - 14) / 20)); W = Math.max(W, 2 * (hh + 14)); D = Math.max(D, c.mb + c.mf + 4); H = Math.max(H, c.fl + 3);
+    var hc2 = hh - (c.h0 - c.hc);
+    var kx = [-a, -(a - c.m), -(c.hc + c.w), -(c.hc - c.w), c.hc - c.w, c.hc + c.w, a - c.m, a], ox = [-W / 2, -(W / 2 - c.m), -(hc2 + c.w), -(hc2 - c.w), hc2 - c.w, hc2 + c.w, W / 2 - c.m, W / 2];
     var ky = [y0, y0 + c.fl, top], oy = [0, c.fl, H];
     var kz = [z0, z0 + c.mb, z1 - c.mf, z1], oz = [-D / 2, -D / 2 + c.mb, D / 2 - c.mf, D / 2];
     var o = new Float32Array(p.length);
     for (i = 0; i < n; i++) { var j = i * 5; o[j] = pw(p[j], kx, ox); o[j + 1] = pw(p[j + 1], ky, oy); o[j + 2] = pw(p[j + 2], kz, oz); o[j + 3] = p[j + 3]; o[j + 4] = p[j + 4]; }
-    return { part: { pos: o, idx: d.idx, col: col, spec: 0.3, pat: 0 }, W: W, D: D, H: H, tot: H + (d.max[1] - top) };
+    return { part: { pos: o, idx: d.idx, col: col, spec: 0.3, pat: 0 }, W: W, D: D, H: H, tot: H + (d.max[1] - top), gap: 2 * hh };
   }
 
   // ----- sleeve (meselle wrap around) -----
@@ -1784,7 +1786,7 @@ var MS = (function () {
   function madeDims() {
     if (made.shape === 'raiser') return 'width ' + made.w + ' mm, depth ' + made.d + ' mm, height ' + made.h + ' mm, corner radius ' + made.cr + ' mm, wall 3.5 mm, fixed 35 mm wide bottom feet, open front and back, stands on its feet with the arch on top';
     if (made.shape === 'stand') return 'width ' + made.w + ' mm (front view), base ' + made.d + ' mm and top ' + made.tp + ' mm (side view), height ' + made.h + ' mm, one slot ' + made.s + ' mm wide with its floor ' + made.f + ' mm from the bottom';
-    return made.w + ' x ' + made.d + ' x ' + made.h + ' mm (W x D x H)' + (made.shape === 'tray' || made.shape === 'cup' ? ', meselle design with hooks at standard peg spacing' : ', wall ' + made.t + ' mm');
+    return made.w + ' x ' + made.d + ' x ' + made.h + ' mm (W x D x H)' + (made.shape === 'tray' || made.shape === 'cup' ? ', meselle design, hooks ' + madeGap + ' mm apart on the pegboard holes' : ', wall ' + made.t + ' mm');
   }
   function madeExtra() {
     var e = '';
@@ -1808,7 +1810,7 @@ var MS = (function () {
     madeT = setTimeout(function () { made.act = ''; applyMade(); }, 1500);
   }
   function glPhase() { return st.phase === 'go' || st.phase === 'made' || st.phase === 'pick' || st.phase === 'wrap' || st.phase === 'key'; }
-  var madeFine = false, resT = 0;
+  var madeFine = false, resT = 0, madeGap = 0;
   function sceneMade() {
     if (!glPhase()) return;
     var m = made, raiser = m.shape === 'raiser', stand = m.shape === 'stand', cup = false, realm = m.shape === 'tray' || m.shape === 'cup', parts = [], lines = [], labs = [], W = m.w, D = m.d, H = m.h, lift = 0, cy, ex = 0, ok = ensureGL();
@@ -1821,8 +1823,8 @@ var MS = (function () {
       m.res = madeFine ? 0.6 : 1.1; if (!madeFine) { clearTimeout(resT); resT = setTimeout(function () { madeFine = true; sceneMade(); madeFine = false; }, 380); }
       var S = MS.stand(m); parts = parts.concat(S.parts); cy = H / 2;
     } else if (realm) {
-      var RM = MS.stretch(dec(m.shape === 'cup' ? 'cupB' : 'trayC'), m.shape === 'cup' ? { hx: 22.8, m: 11, fl: 3, mb: 9, mf: 6 } : { hx: 42.8, m: 11, fl: 2.5, mb: 9, mf: 6 }, W, D, H, col);
-      W = RM.W; D = RM.D; H = RM.H;
+      var RM = MS.stretch(dec(m.shape === 'cup' ? 'cupB' : 'trayC'), m.shape === 'cup' ? CUPCFG : TRAYCFG, W, D, H, col);
+      W = RM.W; D = RM.D; H = RM.H; madeGap = RM.gap;
       lift = m.peg ? Math.max(0, Math.min(190, 205 - RM.tot)) : 0;
       RM.part.mat = MS.T(0, lift, 0); parts.push(RM.part);
       if (m.peg) { parts.push(MS.panelPart(MODELS.panel, D - 8, lift)); ex = 240; }
@@ -1988,7 +1990,7 @@ var MS = (function () {
     raiser: { w: 150, d: 75, h: 75, cr: 10, col: 'white' }
   };
   var pkHover = -1;
-  var TRAYCFG = { hx: 42.8, m: 11, fl: 2.5, mb: 9, mf: 6 }, CUPCFG = { hx: 22.8, m: 11, fl: 3, mb: 9, mf: 6 };
+  var TRAYCFG = { hx: 42.8, hc: 38.1, w: 4.7, h0: 40, m: 11, fl: 2.5, mb: 9, mf: 6 }, CUPCFG = { hx: 22.8, hc: 18.1, w: 4.7, h0: 20, m: 11, fl: 3, mb: 9, mf: 6 };
   var showStand = null;
   function mkLaptop(y) {
     var lapb = new GLV.MB(); lapb.box(-152, 0, -8, 152, 212, 8);
@@ -2004,7 +2006,7 @@ var MS = (function () {
     var col = MS.COLS.black, tan = MS.COLS.tan, grey = MS.COLS.grey, spin = [], labs = [], i;
     var Gx = -330, panel = MS.panelPart(MODELS.panel, 72, 0); panel.mat = MS.mul(MS.T(Gx, 0, 0), panel.mat); parts.push(panel);
     var tr = MS.stretch(dec('trayC'), TRAYCFG, 160, 80, 30, col), c1 = MS.stretch(dec('cupB'), CUPCFG, 70, 71, 91, tan), c2 = MS.stretch(dec('cupB'), CUPCFG, 70, 71, 91, grey);
-    tr.part.mat = MS.T(Gx, 205 - tr.tot, 0); c1.part.mat = MS.T(Gx - 62, 125 - c1.tot, -4.5); c2.part.mat = MS.T(Gx + 62, 125 - c2.tot, -4.5);
+    tr.part.mat = MS.T(Gx, 205 - tr.tot, 0); c1.part.mat = MS.T(Gx - 60, 125 - c1.tot, -4.5); c2.part.mat = MS.T(Gx + 60, 125 - c2.tot, -4.5);
     parts.push(tr.part, c1.part, c2.part);
     if (!showStand) showStand = MS.stand({ w: 190, d: 90, h: 80, tp: 42, s: 20, f: 10, tex: 'diamond', ps: 26, cr: 10, res: 1.0, col: 'white' }).parts;
     showStand.forEach(function (q) { var c = {}; for (var k in q) c[k] = q[k]; c.mat = MS.T(0, 0, 0); parts.push(c); });
@@ -2030,7 +2032,7 @@ var MS = (function () {
     var spin = [], k0;
     function real(key, c, x) { var d = dec(key), cx = (d.min[0] + d.max[0]) / 2, cz = (d.min[2] + d.max[2]) / 2; return { pos: d.pos, idx: d.idx, col: c, spec: 0.3, mat: MS.T(x - cx, -d.min[1], -cz) }; }
     if (id === 'show') { showcase(parts); return; }
-    if (id === 'tray' || id === 'cup') { var rr0 = MS.stretch(dec(id === 'cup' ? 'cupB' : 'trayC'), id === 'cup' ? { hx: 22.8, m: 11, fl: 3, mb: 9, mf: 6 } : { hx: 42.8, m: 11, fl: 2.5, mb: 9, mf: 6 }, DEFAULTS[id].w, DEFAULTS[id].d, DEFAULTS[id].h, id === 'cup' ? tan : col); parts.push(rr0.part); spin.push({ i: [parts.length - 1], w: 0.7 }); }
+    if (id === 'tray' || id === 'cup') { var rr0 = MS.stretch(dec(id === 'cup' ? 'cupB' : 'trayC'), id === 'cup' ? CUPCFG : TRAYCFG, DEFAULTS[id].w, DEFAULTS[id].d, DEFAULTS[id].h, id === 'cup' ? tan : col); parts.push(rr0.part); spin.push({ i: [parts.length - 1], w: 0.7 }); }
     else if (id === 'traycup') { [['trayC', col, -95], ['cupA', tan, 5], ['cupB', MS.COLS.grey, 85]].forEach(function (r, n) { parts.push(real(r[0], r[1], r[2])); spin.push({ i: [parts.length - 1], w: 0.7 - n * 0.12 }); }); }
     else if (id === 'stand') { var S = MS.stand({ w: 85, d: 45, h: 80, tp: 45, s: 20, f: 10, tex: 'reed', ps: 22, cr: 8, res: 0.8, col: 'white' }); k0 = parts.length; parts = parts.concat(S.parts); spin.push({ i: [k0], w: 0.6 }); }
     else if (id === 'raiser') { var RR = MS.raiser({ w: 150, d: 75, h: 75, cr: 10, col: 'white' }); k0 = parts.length; parts = parts.concat(RR.parts); spin.push({ i: [k0], w: 0.6 }); }
