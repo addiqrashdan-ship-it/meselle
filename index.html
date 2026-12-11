@@ -309,6 +309,7 @@ a.wa.big{min-height:48px;font-size:15px;text-align:center;padding:0 18px}
 <header class="uh" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 28px 40px">
 <span style="font-family: Montserrat, sans-serif; font-weight: 800; font-size: 28px; letter-spacing: -0.02em">meselle</span>
 <a class="wa" href="https://wa.me/60179016630" target="_blank" rel="noopener" aria-label="Order on WhatsApp"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.96L2 22l5.2-1.5A9.93 9.93 0 1 0 12.04 2zm0 1.8a8.13 8.13 0 1 1-4.2 15.1l-.3-.18-3.1.9.9-3-.2-.3A8.13 8.13 0 0 1 12.04 3.8zM8.6 7.5c-.2 0-.5.1-.7.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.200 5 4.400 2.500 1 3 .8 3.500.7.600-.1 1.800-.7 2-1.400.3-.7.3-1.300.2-1.400l-.5-.3-1.800-.9c-.2-.1-.4-.1-.6.100l-.8 1c-.1.200-.3.200-.5.100-.3-.1-1.100-.4-2.100-1.300-.8-.7-1.300-1.500-1.500-1.800-.1-.3 0-.4.100-.5l.4-.5.3-.4c.1-.2.100-.3 0-.5l-.9-2.100c-.2-.5-.4-.5-.6-.5z"/></svg><span class="hide-m">Order on WhatsApp</span></a>
+<button class="hide-m" id="toCustomTop" type="button" style="pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border-radius: 999px; border: 1px solid #D9B48C; background: transparent; color: #D9B48C; font-weight: 600; font-size: 15px; cursor: pointer; font-family: inherit">Custom product</button>
 <a class="cream" href="https://shopee.com.my/addiq_rashdan" target="_blank" rel="noopener" style="pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border-radius: 999px; background: #F5F1EB; color: #252525; font-weight: 600; font-size: 14px; text-decoration: none; box-sizing: border-box">Visit our Shopee shop</a>
 </header>
 <div class="htext" style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 22px; padding: 24px 40px 96px; max-width: 620px; box-sizing: border-box">
@@ -2207,8 +2208,8 @@ var MS = (function () {
 
   // ---------- "in use" popup: a laptop slides into two stands, shown now and then on the front page ----------
   var pop = document.createElement('div'); pop.id = 'usePop'; pop.hidden = true;
-  pop.innerHTML = '<style>#usePop{position:fixed;right:22px;bottom:22px;width:360px;max-width:calc(100vw - 24px);z-index:60;border-radius:22px;overflow:hidden;background:#17171a;color:#F5F1EB;border:1px solid rgba(245,241,235,.22);box-shadow:0 24px 60px rgba(0,0,0,.55);transform:translateY(24px);opacity:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s}#usePop.on{transform:none;opacity:1}#usePop .uv{position:relative;height:210px;background:radial-gradient(120% 90% at 50% 20%,#3a352e,#141416)}#usePop canvas{width:100%;height:100%;display:block;touch-action:pan-y}#usePop .uv:before,#usePop .uv:after{content:"";position:absolute;left:0;right:0;height:9%;background:#000;z-index:1;pointer-events:none}#usePop .uv:before{top:0}#usePop .uv:after{bottom:0}#usePop .ux{position:absolute;top:10px;right:10px;z-index:2;width:30px;height:30px;border-radius:50%;border:1px solid rgba(245,241,235,.4);background:rgba(0,0,0,.45);color:#F5F1EB;font-size:16px;line-height:1;cursor:pointer}#usePop .ub{padding:14px 18px 18px}#usePop h3{margin:0 0 4px;font-size:18px;line-height:1.25}#usePop p{margin:0 0 12px;font-size:13px;line-height:1.45;color:rgba(245,241,235,.78)}#usePop .ur{display:flex;gap:8px}#usePop .ur button{flex:1;min-height:40px;border-radius:999px;font:600 13px/1 inherit;cursor:pointer;border:1px solid rgba(245,241,235,.4);background:transparent;color:#F5F1EB}#usePop .ur button.go{background:#F5F1EB;color:#17171a;border-color:#F5F1EB}@media (max-width:900px){#usePop{right:12px;left:12px;bottom:12px;width:auto}#usePop .uv{height:180px}}</style>' +
-    '<div class="uv" id="useVp"><button class="ux" type="button" aria-label="Close">×</button></div>' +
+  pop.innerHTML = '<style>#usePop{position:fixed;right:22px;bottom:22px;width:420px;max-width:calc(100vw - 24px);z-index:60;border-radius:22px;overflow:hidden;background:#17171a;color:#F5F1EB;border:1px solid rgba(245,241,235,.22);box-shadow:0 24px 60px rgba(0,0,0,.55);transform:translateY(24px);opacity:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s}#usePop.on{transform:none;opacity:1}#usePop .uv{position:relative;height:262px;overflow:hidden;background:radial-gradient(ellipse 40% 55% at 80% 16%,rgba(255,206,140,.62),transparent 70%),radial-gradient(circle at 12% 30%,rgba(255,190,110,.35) 0 9px,transparent 10px),radial-gradient(circle at 20% 22%,rgba(255,214,160,.28) 0 14px,transparent 15px),radial-gradient(circle at 31% 36%,rgba(255,180,100,.22) 0 7px,transparent 8px),radial-gradient(circle at 64% 28%,rgba(255,220,170,.22) 0 11px,transparent 12px),linear-gradient(180deg,#2c2621 0%,#3d342b 46%,#1b1714 100%)}#usePop .vg{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 100% at 50% 45%,transparent 55%,rgba(0,0,0,.62) 100%)}#usePop .gr{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.16;mix-blend-mode:overlay;background-image:url(data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%22160%22%20height=%22160%22%3E%3Cfilter%20id=%22n%22%3E%3CfeTurbulence%20type=%22fractalNoise%22%20baseFrequency=%22.9%22%20numOctaves=%222%22/%3E%3C/filter%3E%3Crect%20width=%22160%22%20height=%22160%22%20filter=%22url(%2523n)%22/%3E%3C/svg%3E);animation:grn .6s steps(3) infinite}@keyframes grn{0%{background-position:0 0}33%{background-position:-40px 30px}66%{background-position:25px -35px}100%{background-position:0 0}}#usePop .fl{position:absolute;top:-20%;bottom:-20%;width:26%;left:-40%;z-index:1;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,226,180,.16),transparent);transform:skewX(-18deg);animation:flr 7s ease-in-out infinite}@keyframes flr{0%,20%{left:-40%}70%,100%{left:120%}}#usePop .lt{position:absolute;left:14px;bottom:calc(9% + 8px);z-index:2;pointer-events:none;font:800 15px/1 Montserrat,sans-serif;letter-spacing:-.01em;color:#F5F1EB;text-shadow:0 1px 8px rgba(0,0,0,.7)}#usePop .lt small{display:block;margin-top:4px;font:500 10px/1 Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#D9B48C}#usePop canvas{width:100%;height:100%;display:block;touch-action:pan-y}#usePop .uv:before,#usePop .uv:after{content:"";position:absolute;left:0;right:0;height:9%;background:#000;z-index:1;pointer-events:none}#usePop .uv:before{top:0}#usePop .uv:after{bottom:0}#usePop .ux{position:absolute;top:10px;right:10px;z-index:2;width:30px;height:30px;border-radius:50%;border:1px solid rgba(245,241,235,.4);background:rgba(0,0,0,.45);color:#F5F1EB;font-size:16px;line-height:1;cursor:pointer}#usePop .ub{padding:14px 18px 18px}#usePop h3{margin:0 0 4px;font-size:18px;line-height:1.25}#usePop p{margin:0 0 12px;font-size:13px;line-height:1.45;color:rgba(245,241,235,.78)}#usePop .ur{display:flex;gap:8px}#usePop .ur button{flex:1;min-height:40px;border-radius:999px;font:600 13px/1 inherit;cursor:pointer;border:1px solid rgba(245,241,235,.4);background:transparent;color:#F5F1EB}#usePop .ur button.go{background:#F5F1EB;color:#17171a;border-color:#F5F1EB}@media (max-width:900px){#usePop{right:12px;left:12px;bottom:12px;width:auto}#usePop .uv{height:200px}}</style>' +
+    '<div class="uv" id="useVp"><div class="vg"></div><div class="fl"></div><div class="gr"></div><div class="lt">meselle<small>Multipurpose stand</small></div><button class="ux" type="button" aria-label="Close">×</button></div>' +
     '<div class="ub"><h3>Your laptop, standing upright</h3><p>One stand holds a MacBook-size laptop upright on its edge. Frees your desk and keeps it ready to grab. Made in the size you choose.</p><div class="ur"><button type="button" class="go">Design your stand</button><button type="button" class="no">Not now</button></div></div>';
   document.body.appendChild(pop);
   var pv = null, popOpen = false, popNext = Date.now() + 8000, popT0 = 0;
@@ -2222,19 +2223,45 @@ var MS = (function () {
   }
   function popBuild() {
     var cv = document.createElement('canvas'); $('useVp').insertBefore(cv, $('useVp').firstChild);
-    try { pv = new GLV.Viewer(cv, { yaw: 0.6, pitch: 0.2, dist: 560, auto: 0, noPan: true, minD: 350, maxD: 800, fov: 0.6, t: [0, 95, 0] }); } catch (e) { pv = null; }
+    try { pv = new GLV.Viewer(cv, { yaw: 0.6, pitch: 0.2, dist: 640, auto: 0, noPan: true, minD: 350, maxD: 900, fov: 0.6, t: [0, 100, 0] }); } catch (e) { pv = null; }
     if (!pv || !pv.ok) { pv = null; return; }
-    var parts = [MS.floor(300)], i;
+    var parts = [], i;
+    // wooden desk
+    var wc = document.createElement('canvas'); wc.width = 1024; wc.height = 512; var wx = wc.getContext('2d'), wi;
+    for (wi = 0; wi < 150; wi++) { var wy = Math.random() * 512, wl = 200 + Math.random() * 700, w0 = Math.random() * 1024; wx.strokeStyle = 'rgba(255,255,255,' + (0.18 + Math.random() * 0.6) + ')'; wx.lineWidth = 0.6 + Math.random() * 2.4; wx.beginPath(); wx.moveTo(w0, wy); wx.bezierCurveTo(w0 + wl * 0.3, wy + (Math.random() - 0.5) * 8, w0 + wl * 0.6, wy + (Math.random() - 0.5) * 8, w0 + wl, wy + (Math.random() - 0.5) * 6); wx.stroke(); }
+    var wood = [0.58, 0.40, 0.25], dsk = new GLV.MB(), dtop = new GLV.MB(), DW = 330, DD = 190;
+    dsk.box(-DW, -16, -DD, DW, 0, DD);
+    dtop.q([-DW, 0.05, DD], [DW, 0.05, DD], [DW, 0.05, -DD], [-DW, 0.05, -DD], function (q) { return [(q[0] + DW) / (2 * DW), (DD - q[2]) / (2 * DD)]; });
+    var dtp = MS.part(dtop, wood, { spec: 0.35, bump: 0.5 }); dtp.tex = wc; dtp.texCol = [0.33, 0.2, 0.11];
+    parts.push(MS.part(dsk, [wood[0] * 0.8, wood[1] * 0.8, wood[2] * 0.8], { spec: 0.25 }), dtp);
+    // stand
     var st1 = MS.stand({ w: 190, d: 90, h: 80, tp: 42, s: 20, f: 10, tex: 'diamond', ps: 26, cr: 10, res: 0.9, col: 'white' }).parts;
     st1.forEach(function (q) { var c = {}; for (var k in q) c[k] = q[k]; c.mat = MS.T(0, 0, 0); parts.push(c); });
-    var lap = popBox(304, 212, 16, [0.74, 0.75, 0.77], 0.7); parts.push(lap);
+    // props: mug and notebook
+    var mg = new GLV.MB(), mc = new GLV.MB(), MR = 21, MH = 44, mk, mx = 215, mz = 70;
+    var mt = [], mb2 = [];
+    for (mk = 0; mk < 28; mk++) { var ma = mk / 28 * Math.PI * 2, mb1 = (mk + 1) / 28 * Math.PI * 2; mg.q([mx + Math.cos(ma) * MR, 0, mz + Math.sin(ma) * MR], [mx + Math.cos(mb1) * MR, 0, mz + Math.sin(mb1) * MR], [mx + Math.cos(mb1) * MR, MH, mz + Math.sin(mb1) * MR], [mx + Math.cos(ma) * MR, MH, mz + Math.sin(ma) * MR]); }
+    var cc = mc.v(mx, MH - 4, mz); for (mk = 0; mk < 28; mk++) { var mc1 = mc.v(mx + Math.cos(mk / 28 * Math.PI * 2) * (MR - 2), MH - 4, mz + Math.sin(mk / 28 * Math.PI * 2) * (MR - 2)), mc2 = mc.v(mx + Math.cos((mk + 1) / 28 * Math.PI * 2) * (MR - 2), MH - 4, mz + Math.sin((mk + 1) / 28 * Math.PI * 2) * (MR - 2)); mc.tri(cc, mc2, mc1); }
+    mg.box(mx + MR - 2, 12, mz - 4, mx + MR + 9, 34, mz + 4);
+    parts.push(MS.part(mg, [0.93, 0.9, 0.84], { spec: 0.6 }), MS.part(mc, [0.16, 0.09, 0.05], { spec: 0.5 }));
+    var nb = new GLV.MB(); nb.box(-14, 0, -14, 14, 9, 14);
+    var nbp = MS.part(new GLV.MB().box(-62, 0, -44, 62, 9, 44), [0.15, 0.15, 0.17], { spec: 0.35, mat: MS.mul(MS.T(-215, 0, 85), MS.RY(0.35)) });
+    parts.push(nbp);
+    // laptop: silver body with the meselle wordmark on the lid
+    var lapb = new GLV.MB(); lapb.box(-152, 0, -8, 152, 212, 8);
+    var lap = MS.part(lapb, [0.78, 0.79, 0.81], { spec: 0.95 }); parts.push(lap);
+    var lc = document.createElement('canvas'); lc.width = 1024; lc.height = 724; var lx = lc.getContext('2d');
+    lx.fillStyle = '#fff'; lx.textAlign = 'center'; lx.textBaseline = 'middle'; lx.font = '800 150px Montserrat, "Helvetica Neue", Arial, sans-serif'; lx.fillText('meselle', 512, 372);
+    lx.fillRect(488, 240, 48, 6);
+    var lgm = new GLV.MB(); lgm.q([-152, 0, 8.08], [152, 0, 8.08], [152, 212, 8.08], [-152, 212, 8.08], function (q) { return [(q[0] + 152) / 304, 1 - q[1] / 212]; });
+    var logo = MS.part(lgm, [0.78, 0.79, 0.81], { spec: 0.95, bump: 0.25 }); logo.tex = lc; logo.texCol = [0.17, 0.17, 0.19]; parts.push(logo);
     pv.setParts(parts);
-    var li = parts.length - 1, ease = function (t) { return 1 - Math.pow(1 - t, 3); };
+    var li = parts.length - 2, ease = function (t) { return 1 - Math.pow(1 - t, 3); };
     pv.tick = function (now) {
       var t = ((now - popT0) / 1000) % 10, y;
       if (t < 1) y = 200; else if (t < 3.2) y = 10 + 190 * (1 - ease((t - 1) / 2.2)); else if (t < 7.2) y = 10; else if (t < 9.2) { var u = (t - 7.2) / 2; y = 10 + 190 * u * u * (3 - 2 * u); } else y = 200;
-      pv.parts[li].mat = MS.T(0, y, 0);
-      pv.cam.yaw = 0.62 + 0.42 * Math.sin(t * Math.PI / 5); pv.cam.pitch = 0.2 + 0.05 * Math.sin(t * Math.PI / 5 + 1);
+      pv.parts[li].mat = MS.T(0, y, 0); pv.parts[li + 1].mat = MS.T(0, y, 0);
+      pv.cam.yaw = 0.5 + 0.38 * Math.sin(t * Math.PI / 5); pv.cam.pitch = 0.17 + 0.05 * Math.sin(t * Math.PI / 5 + 1); pv.cam.dist = 640 - 70 * (t / 10);
       pv.dirty = true;
     };
   }
@@ -2315,6 +2342,7 @@ var MS = (function () {
 
   // ---------- buttons ----------
   $('toCustom').addEventListener('click', function () { go('pick'); });
+  $('toCustomTop').addEventListener('click', function () { go('pick'); });
   $('adBadge').addEventListener('click', function () { made.shape = 'stand'; Object.keys(DEFAULTS.stand).forEach(function (k) { made[k] = DEFAULTS.stand[k]; }); madeCam = true; go('made'); });
   $('toShop').addEventListener('click', function () { go('shop'); });
   $('toHome').addEventListener('click', function () { go('home'); });
