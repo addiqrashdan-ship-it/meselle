@@ -1033,7 +1033,8 @@ var MS = (function () {
     // hooks sit on the pegboard's hole columns (20 mm apart, centred on 0): wider trays use wider holes
     var hh = Math.max(c.h0, 20 * Math.floor((W / 2 - 14) / 20)); W = Math.max(W, 2 * (hh + 14)); D = Math.max(D, c.mb + c.mf + 4); H = Math.max(H, c.fl + 3);
     var hc2 = hh - (c.h0 - c.hc);
-    var kx = [-a, -(a - c.m), -(c.hc + c.w), -(c.hc - c.w), c.hc - c.w, c.hc + c.w, a - c.m, a], ox = [-W / 2, -(W / 2 - c.m), -(hc2 + c.w), -(hc2 - c.w), hc2 - c.w, hc2 + c.w, W / 2 - c.m, W / 2];
+    var mm = Math.min(c.m, a - (c.hc + c.w) - 0.3);
+    var kx = [-a, -(a - mm), -(c.hc + c.w), -(c.hc - c.w), c.hc - c.w, c.hc + c.w, a - mm, a], ox = [-W / 2, -(W / 2 - mm), -(hc2 + c.w), -(hc2 - c.w), hc2 - c.w, hc2 + c.w, W / 2 - mm, W / 2];
     var ky = [y0, y0 + c.fl, top], oy = [0, c.fl, H];
     var kz = [z0, z0 + c.mb, z1 - c.mf, z1], oz = [-D / 2, -D / 2 + c.mb, D / 2 - c.mf, D / 2];
     var o = new Float32Array(p.length);

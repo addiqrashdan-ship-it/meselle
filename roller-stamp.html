@@ -421,8 +421,9 @@ const HandleEngine = (() => {
     spigot: 1.5,                      // tube seating recess depth in each arm
     tubeFit: 0.5,                     // roller bore minus tube OD (diametral running clearance)
     tubeSeat: 0.2,                    // spigot recess minus tube OD (diametral)
-    flat: 10.5,                       // grip is cut flat at +-this in X (soft pebble sides, prints stable)
-    gripLen: 88,
+    flatK: 0.7,                       // hub tip is cut flat at y = -flatK*Rh: the hub circle then ends at a 45 deg tangent, so the round tip prints without supports
+    chamfer: 1.2,                     // 45 deg chamfer round the grip foot (the face that sits on the bed): no elephant-foot flare
+    gripLen: 92,
     knobT: 13, knobPocket: 10.0,
     standoff: 0.3,                    // knob face floats this far off the knob-side arm so the barrel, not the arm, takes the clamp
   };
@@ -433,7 +434,7 @@ const HandleEngine = (() => {
     const G = o.W + 2 * K.side, zi = G / 2, zo = zi + K.arm;
     const Rh = clamp(Ro - 2.0, 7.0, 9.5);
     const Yc = (o.RoCrown || Ro) + 4.0, Hc = 9.0, yc = Yc + Hc / 2;   // RoCrown: size the crown for the biggest roller the handle must fit
-    const ytop = yc + K.gripLen;
+    const ytop = yc + K.gripLen, xf = K.flatK * Rh;
     const Rko = clamp(Ro - 2.2, 8.5, 13);
     // bolt length: smallest standard length that leaves >= 0.8 mm of thread past the nut,
     // while the tip stays >= 0.8 mm below the knob face
@@ -447,7 +448,7 @@ const HandleEngine = (() => {
     if (!boltL || boltL > hi) { boltL = Math.ceil(lo); cutToLength = true; }
     const need = lo, tip = seat + boltL;
     const barrelL = knobIn + zi + K.spigot;               // knob inner face -> barrel tip (seated in the recess of the bolt-side arm)
-    return { Ro, tubeOD, G, zi, zo, Rh, Yc, Hc, yc, ytop, Rko, seat, nutTop, need, boltL, cutToLength, tip, knobIn, knobFace, barrelL, tipRecess: knobFace - tip };
+    return { Ro, tubeOD, G, zi, zo, Rh, xf, Yc, Hc, yc, ytop, Rko, seat, nutTop, need, boltL, cutToLength, tip, knobIn, knobFace, barrelL, tipRecess: knobFace - tip };
   }
   function check(o) {
     const msgs = [];
@@ -467,6 +468,12 @@ const HandleEngine = (() => {
     px -= clamp(px, -kz * r, kz * r); py -= r;
     return Math.hypot(px, py) * (py < 0 ? -1 : 1);
   }
+  function sdTear(px, pu, r, tear) {     // hole that prints without supports; pu points 'up' on the print bed
+    const c = Math.hypot(px, pu) - r;
+    if (tear) return Math.min(c, Math.max((pu + Math.abs(px)) * 0.70710678 - r, r * 0.70710678 - pu));   // teardrop: 45 deg roof
+    const bx = Math.abs(px) - 0.70710678 * r, by = Math.abs(pu - r / 2) - r / 2;                         // flat roof, 1.4 r wide: a short bridge, keeps more wall
+    return Math.min(c, Math.hypot(Math.max(bx, 0), Math.max(by, 0)) + Math.min(Math.max(bx, by), 0));
+  }
   function sdUneven(px, py, r1, r2, h) { // vertical capsule from (0,0,r1) to (0,h,r2)
     px = Math.abs(px);
     const b = (r1 - r2) / h, a = Math.sqrt(1 - b * b), k = px * -b + py * a;
@@ -477,7 +484,10 @@ const HandleEngine = (() => {
 
   // ---- grip profile table (semi-axes along X and Z) ------------------------------------
   function gripTable(Lg) {
-    const kn = [[0, 7.5, 10.5], [0.22, 8.0, 11.8], [0.48, 9.6, 14.2], [0.74, 11.8, 16.8], [0.9, 12.7, 17.6], [1, 12.7, 17.6]];
+    // semi-axes of the grip section along X (front-back) and Z (left-right), from the crown (0) to the palm dome (1).
+    // Waist section ~ 28 mm across, a ~ 95 mm perimeter: the comfortable power-grip circumference for most hands.
+    // Palm swell ~ 30 x 42 mm: wide enough to spread the pressing load over the palm.
+    const kn = [[0, 9.5, 17.0], [0.14, 10.5, 15.6], [0.38, 11.4, 14.4], [0.62, 12.8, 16.2], [0.84, 14.4, 19.4], [1, 15.0, 21.0]];
     const step = 0.25, n = Math.ceil(Lg / step) + 2, ax = new Float32Array(n), az = new Float32Array(n);
     const cr = (p0, p1, p2, p3, t) => 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t * t * t);
     for (let i = 0; i < n; i++) {
@@ -492,12 +502,12 @@ const HandleEngine = (() => {
 
   // ---- yoke signed distance (negative inside) ------------------------------------------
   function makeYoke(o) {
-    const d = dims(o), g = gripTable(K.gripLen), { zi, zo, Rh, Yc, Hc, yc, Ro } = d;
+    const d = dims(o), g = gripTable(K.gripLen), { zi, zo, Rh, Yc, Hc, yc, Ro, xf } = d;
     const armT = K.arm, armC = zi + armT / 2, rb = 6.5, hArm = yc, armR = 2.0;
     const crX = 8.5, crR = 3.5, hy = Hc / 2;
     const holeA = K.holeD / 2, holeB = d.tubeOD / 2 + 0.2, recR = d.tubeOD / 2 + K.tubeSeat / 2, hexA = K.hexAF / 2;
-    const sdome = K.gripLen * 0.8, yh = d.ytop - 11;
-    const Lg = K.gripLen;
+    const Lg = K.gripLen, sdome = 0.74 * Lg, Ld = sdome + (Lg - sdome) / 0.694;   // dome closes to 72 % at the foot, which is then cut flat
+    const yh = yc + Lg - 15;
     return function (x, y, z) {
       const za = Math.abs(z), ax0 = Math.abs(x);
       // arm blades (both arms, mirrored)
@@ -507,27 +517,26 @@ const HandleEngine = (() => {
       // crown bar over the roller
       const qx = ax0 - (crX - crR), qy = Math.abs(y - yc) - (hy - crR), qz = za - (zo - crR);
       const crown = Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - crR;
-      let f = smin(arm, crown, 5);
-      // grip (superellipse section, flares to a palm bulb, domed end)
+      let f = smin(arm, crown, 8);
+      // grip: symmetric rounded-oval section, hourglass waist for the fingers, palm swell, domed end
       const s = y - yc;
       if (s < Lg + 6 && s > -8) {
-        const sc = clamp(s, 0, Lg), i = sc / g.step, i0 = Math.floor(i), t = i - i0;
-        let ax = g.ax[i0] * (1 - t) + g.ax[i0 + 1] * t, az = g.az[i0] * (1 - t) + g.az[i0 + 1] * t;
-        if (sc > sdome) { const q = (sc - sdome) / (Lg - sdome), kk = Math.sqrt(Math.max(1 - q * q, 0.0004)); ax *= kk; az *= kk; }
-        const u = ax0 / ax, v = za / az;
-        const fs = Math.cbrt(u * u * u + v * v * v) - 1;
-        let dg = fs * Math.min(ax, az) * 0.85;
-        dg = Math.max(dg, -s, s - Lg);
-        f = smin(f, dg, 7);
+        const sc = clamp(s, 0, Lg), i = sc / g.step, i0 = Math.floor(i), k = i - i0;
+        let ax = g.ax[i0] * (1 - k) + g.ax[i0 + 1] * k, az = g.az[i0] * (1 - k) + g.az[i0 + 1] * k;
+        if (sc > sdome) { const q = (sc - sdome) / (Ld - sdome), kk = Math.sqrt(Math.max(1 - q * q, 0.0004)); ax *= kk; az *= kk; }
+        const fs = Math.pow(Math.pow(ax0 / ax, 2.6) + Math.pow(za / az, 2.6), 1 / 2.6) - 1;
+        const dg = Math.max(fs * Math.min(ax, az) * 0.85, -s);
+        f = smin(f, dg, 10);
       }
-      // soft flats on both X sides
-      f = smax(f, ax0 - K.flat, 2.5);
-      // --- machined features (hard edges) ---
-      const rxy = Math.hypot(x, y);
-      f = Math.max(f, (z < 0 ? holeA : holeB) - rxy);                           // bolt hole (arm A) / barrel slip hole (arm B)
-      if (z < 0) f = Math.max(f, -Math.max(sdHex(x, y, hexA), z - (-zo + K.headPocket))); // bolt-head pocket (arm A)
-      if (z < 0) f = Math.max(f, -Math.max(rxy - recR, za - (zi + K.spigot)));   // barrel tip seat in arm A
-      f = smax(f, 3.0 - Math.hypot(x, y - yh), 0.9);                             // hang hole through the palm bulb (soft rim)
+      // grip foot: hard flat at s = Lg (sits on the bed when printed) with a 45 deg chamfer all round it
+      f = Math.max(f, s - Lg, f + K.chamfer - (Lg - s));
+      // hub tip: cut flat so the round hub ends on a 45 deg tangent (prints without supports, also clears the paper)
+      f = Math.max(f, -(y + xf));
+      // --- machined features (hard edges); 'up' on the print bed is -Y, so roofs point towards -Y ---
+      f = Math.max(f, -sdTear(x, -y, z < 0 ? holeA : holeB, z < 0));            // bolt hole (arm A) teardrop / barrel slip hole (arm B) flat roof
+      if (z < 0) f = Math.max(f, -Math.max(sdHex(x, y, hexA), z - (-zo + K.headPocket))); // bolt-head pocket (arm A): flat roof
+      if (z < 0) f = Math.max(f, -Math.max(sdTear(x, -y, recR, false), za - (zi + K.spigot)));   // barrel tip seat in arm A
+      f = smax(f, -sdTear(x, -(y - yh), 3.2, true), 0.9);                        // hang hole through the palm dome (soft rim)
       return f;
     };
   }
@@ -613,7 +622,7 @@ const HandleEngine = (() => {
   // ---- build all parts ----------------------------------------------------------------------
   function bounds(o, which) {
     const d = dims(o), pad = 3.2;
-    if (which === 'yoke') return { x0: -K.flat - pad, x1: K.flat + pad, y0: -d.Rh - pad, y1: d.ytop + pad, z0: -d.zo - pad, z1: d.zo + pad };
+    if (which === 'yoke') return { x0: -16.5, x1: 16.5, y0: -d.xf - 1.5, y1: d.ytop + 1.5, z0: -(Math.max(d.zo, 21) + pad), z1: Math.max(d.zo, 21) + pad };
     return { x0: -d.Rko - pad, x1: d.Rko + pad, y0: -d.Rko - pad, y1: d.Rko + pad, z0: -d.barrelL - pad, z1: K.knobT + pad };
   }
   function solid(fn, b, h) {            // surface nets, retried on a shifted grid if the mesh is not watertight
@@ -638,12 +647,12 @@ const HandleEngine = (() => {
     return transform(m, (x, y, z) => [x - mx + ox, y - my + oy, z - mz]);
   }
   function plate(parts) {
-    // yoke printed on its side: (x,y,z) -> (y,z,x) keeps handedness; every layer is a full U shape
-    const y = moveToPlate(transform(parts.yoke, (x, yy, z) => [yy, z, x]), 0, 0);
+    // yoke stands on its flat grip foot, hub tip up: (x,y,z) -> (x,z,-y) keeps handedness
+    const y = moveToPlate(transform(parts.yoke, (x, yy, z) => [x, z, -yy]), 0, 0);
     // knob printed outer face down, barrel pointing up: rotate 180 deg about X
     const kn = transform(parts.knob, (x, yy, z) => [x, -yy, -z]);
-    let yd = 0; const v = y.verts; for (let i = 0; i < v.length; i += 3) yd = Math.max(yd, v[i + 1]);
-    return [{ name: 'yoke', mesh: y }, { name: 'axle-knob', mesh: moveToPlate(kn, 14, yd + 18) }];
+    let xd = 0; const v = y.verts; for (let i = 0; i < v.length; i += 3) xd = Math.max(xd, v[i]);
+    return [{ name: 'yoke', mesh: y }, { name: 'axle-knob', mesh: moveToPlate(kn, xd + 14, 0) }];
   }
 
   return { K, dims, check, build, makeYoke, makeKnob, surfaceNets, volume, watertight, plate, sdHex, bounds, orient };
