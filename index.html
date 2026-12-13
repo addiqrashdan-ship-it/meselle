@@ -1031,14 +1031,16 @@ var MS = (function () {
     var p = d.pos, n = p.length / 5, i, top = -1e9, y0 = d.min[1], a = d.max[0], z0 = d.min[2], z1 = d.max[2];
     for (i = 0; i < n; i++) { var x = p[i * 5], y = p[i * 5 + 1]; if (Math.abs(x) > c.hx + 1 && y > top) top = y; }
     // hooks sit on the pegboard's hole columns (20 mm apart, centred on 0): wider trays use wider holes
-    var hh = Math.max(c.h0, 20 * Math.floor((W / 2 - 14) / 20)); W = Math.max(W, 2 * (hh + 14)); D = Math.max(D, c.mb + c.mf + 4); H = Math.max(H, c.fl + 3);
+    var hh = Math.max(c.h0, 20 * Math.floor((W / 2 - 14) / 20)); W = Math.max(W, 2 * (hh + 14)); D = Math.max(D, c.mb + c.mf + 4); H = Math.max(H, c.fl + c.Lh + 2);
     var hc2 = hh - (c.h0 - c.hc);
     var mm = Math.min(c.m, a - (c.hc + c.w) - 0.3);
     var kx = [-a, -(a - mm), -(c.hc + c.w), -(c.hc - c.w), c.hc - c.w, c.hc + c.w, a - mm, a], ox = [-W / 2, -(W / 2 - mm), -(hc2 + c.w), -(hc2 - c.w), hc2 - c.w, hc2 + c.w, W / 2 - mm, W / 2];
     var ky = [y0, y0 + c.fl, top], oy = [0, c.fl, H];
+    // the hook's lower leg keeps its real length: inside the hook zone the top Lh mm is moved rigidly
+    var ky2 = [y0, y0 + c.fl, top - c.Lh, top], oy2 = [0, c.fl, H - c.Lh, H];
     var kz = [z0, z0 + c.mb, z1 - c.mf, z1], oz = [-D / 2, -D / 2 + c.mb, D / 2 - c.mf, D / 2];
     var o = new Float32Array(p.length);
-    for (i = 0; i < n; i++) { var j = i * 5; o[j] = pw(p[j], kx, ox); o[j + 1] = pw(p[j + 1], ky, oy); o[j + 2] = pw(p[j + 2], kz, oz); o[j + 3] = p[j + 3]; o[j + 4] = p[j + 4]; }
+    for (i = 0; i < n; i++) { var j = i * 5; o[j] = pw(p[j], kx, ox); var axx = Math.abs(p[j]), inz = axx >= c.hc - c.w - 0.2 && axx <= c.hc + c.w + 0.2 && p[j + 2] < z0 + c.mb; o[j + 1] = inz ? pw(p[j + 1], ky2, oy2) : pw(p[j + 1], ky, oy); o[j + 2] = pw(p[j + 2], kz, oz); o[j + 3] = p[j + 3]; o[j + 4] = p[j + 4]; }
     return { part: { pos: o, idx: d.idx, col: col, spec: 0.3, pat: 0 }, W: W, D: D, H: H, tot: H + (d.max[1] - top), gap: 2 * hh };
   }
 
@@ -1774,7 +1776,7 @@ var MS = (function () {
   // ---------- made-to-order designer ----------
   var made = { peg: 1, shape: 'stand', w: 85, d: 45, h: 80, tp: 45, s: 20, f: 10, t: 6, div: 2, n: 3, tex: 'reed', ps: 22, cr: 8, peak: 'back', col: 'white', qty: 1, note: '' };
   var LIMS = {
-    stand: { w: [40, 300], d: [30, 300], h: [40, 250] }, tray: { w: [108, 400], d: [30, 300], h: [8, 200] },
+    stand: { w: [40, 300], d: [30, 300], h: [40, 250] }, tray: { w: [108, 400], d: [30, 300], h: [14, 200] },
     divided: { w: [30, 300], d: [30, 300], h: [10, 200] }, raiser: { w: [90, 400], d: [20, 300], h: [25, 250] }, cup: { w: [68, 200], d: [30, 200], h: [20, 250] }
   };
   var SHAPES = [['stand', 'Stand'], ['tray', 'Tray'], ['cup', 'Cup'], ['divided', 'Divided tray'], ['raiser', 'Cabinet raiser']];
@@ -1991,7 +1993,7 @@ var MS = (function () {
     raiser: { w: 150, d: 75, h: 75, cr: 10, col: 'white' }
   };
   var pkHover = -1;
-  var TRAYCFG = { hx: 42.8, hc: 38.1, w: 4.7, h0: 40, m: 11, fl: 2.5, mb: 9, mf: 6 }, CUPCFG = { hx: 22.8, hc: 18.1, w: 4.7, h0: 20, m: 11, fl: 3, mb: 9, mf: 6 };
+  var TRAYCFG = { hx: 42.8, hc: 38.1, w: 4.7, h0: 40, Lh: 8.6, m: 11, fl: 2.5, mb: 9, mf: 6 }, CUPCFG = { hx: 22.8, hc: 18.1, w: 4.7, h0: 20, Lh: 8.6, m: 11, fl: 3, mb: 9, mf: 6 };
   var showStand = null;
   function mkLaptop(y) {
     var lapb = new GLV.MB(); lapb.box(-152, 0, -8, 152, 212, 8);
