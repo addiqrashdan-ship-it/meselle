@@ -163,7 +163,7 @@ a.wa:hover{background:#3EE07B}
 .seg4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .seg3 .segb,.seg4 .segb{min-height:40px;font-size:13px}
 .ctl2{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.mh{grid-column:1/-1;font:800 12px Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#D9B48C;margin:10px 0 -2px}#madeUi .rng{display:none}.stp{display:flex;align-items:center;gap:6px}.stb{pointer-events:auto;width:44px;height:44px;border-radius:50%;border:1px solid rgba(245,241,235,.45);background:rgba(245,241,235,.1);color:#F5F1EB;font:600 24px/1 inherit;cursor:pointer;touch-action:manipulation;user-select:none}.stb:active{background:#D9B48C;color:#17171a}.stu{font-size:12px;opacity:.7;width:26px}.numin{width:72px;text-align:center;font-size:17px;min-height:44px;min-height:36px;box-sizing:border-box;border-radius:10px;border:1px solid rgba(245,241,235,0.35);background:rgba(245,241,235,0.08);color:#F5F1EB;font-size:15px;font-weight:600;padding:0 10px;text-align:right;font-family:inherit}
+.mh{grid-column:1/-1;font:800 12px Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#D9B48C;margin:10px 0 -2px}#madeUi .rng{display:none}.stp{display:flex;align-items:center;gap:6px}.stb{pointer-events:auto;width:44px;height:44px;border-radius:50%;border:1px solid rgba(245,241,235,.45);background:rgba(245,241,235,.1);color:#F5F1EB;font:600 24px/1 inherit;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.stp,.stp *:not(input){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}#madeUi label,#madeUi .ptag,#madeUi .mh{-webkit-user-select:none;user-select:none}.stb:active{background:#D9B48C;color:#17171a}.stu{font-size:12px;opacity:.7;width:26px}.numin{width:72px;text-align:center;font-size:17px;min-height:44px;min-height:36px;box-sizing:border-box;border-radius:10px;border:1px solid rgba(245,241,235,0.35);background:rgba(245,241,235,0.08);color:#F5F1EB;font-size:15px;font-weight:600;padding:0 10px;text-align:right;font-family:inherit}
 .txtin{min-height:40px;box-sizing:border-box;border-radius:10px;border:1px solid rgba(245,241,235,0.35);background:rgba(245,241,235,0.08);color:#F5F1EB;font-size:14px;padding:0 12px;font-family:inherit;width:100%}
 .txtin::placeholder{color:rgba(245,241,235,0.55)}
 .rng{width:100%;height:28px;accent-color:#D9B48C;margin:-4px 0 0}
@@ -555,7 +555,7 @@ a.wa.big{min-height:48px;font-size:15px;text-align:center;padding:0 18px}
 <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 24px 20px">
 <div style="display: flex; align-items: center; gap: 12px">
 <button class="arrow" id="kLeft2" type="button" aria-label="Turn left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
-<span style="font-size: 13px; color: rgba(245, 241, 235, 0.82)">Drag to turn the boards</span>
+<span style="font-size: 13px; color: rgba(245, 241, 235, 0.82)">Drag to turn the board</span>
 <button class="arrow" id="kRight2" type="button" aria-label="Turn right"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
 </div>
 <div class="vmodes" role="group" aria-label="Drag mode"><button class="segb vm on" type="button" data-mode="rotate" aria-pressed="true">Rotate</button><button class="segb vm" type="button" data-mode="move" aria-pressed="false">Move</button><button class="segb vm" type="button" data-act="reset">Reset view</button></div>
@@ -1950,8 +1950,10 @@ var MS = (function () {
         var tm = 0, iv = 0;
         function bump() { var v = parseFloat(inp.value); if (isNaN(v)) v = 0; inp.value = v + sign * sp; inp.dispatchEvent(new Event('input', { bubbles: true })); }
         function stop() { clearTimeout(tm); clearInterval(iv); }
-        b.addEventListener('pointerdown', function (e) { e.preventDefault(); bump(); tm = setTimeout(function () { iv = setInterval(bump, 90); }, 380); });
-        ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, stop); });
+        b.addEventListener('pointerdown', function (e) { e.preventDefault(); stop(); try { b.setPointerCapture(e.pointerId); } catch (x) { } bump(); tm = setTimeout(function () { iv = setInterval(bump, 90); }, 380); });
+        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { b.addEventListener(ev, stop); });
+        ['contextmenu', 'selectstart', 'dragstart', 'dblclick'].forEach(function (ev) { b.addEventListener(ev, function (e) { e.preventDefault(); }); });
+        b.addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false });
         b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bump(); } });
         return b;
       }
@@ -2160,9 +2162,9 @@ var MS = (function () {
   function kParts(sel, s) {
     var parts = [MS.floor(150)], groups = [], xs = { slim: -66, wide: 0, shield: 66 }, th = s.th, bc = MS.COLS[s.col], dim = sel ? 1 : 1;
     ['slim', 'wide', 'shield'].forEach(function (k) {
-      var on = !sel || k === sel, col = on ? bc : [bc[0] * 0.62, bc[1] * 0.62, bc[2] * 0.62], H = MS.PLATE[k].h;
-      var y = H / 2 + 8;
-      var g = []; MS.plate(k, th, col, kText(k, s), KCOL[s.tcol], xs[k], y).forEach(function (p) { g.push(parts.length); parts.push(p); }); groups.push(g);
+      if (sel && k !== sel) return;
+      var col = bc, H = MS.PLATE[k].h, y = H / 2 + 8;
+      var g = []; MS.plate(k, th, col, kText(k, s), KCOL[s.tcol], sel ? 0 : xs[k], y).forEach(function (p) { g.push(parts.length); parts.push(p); }); groups.push(g);
     });
     parts.groups = groups;
     return parts;
@@ -2170,9 +2172,9 @@ var MS = (function () {
   function sceneKey(preview) {
     if (!glPhase() || !ensureGL()) return;
     var labs = [], xs = { slim: -66, wide: 0, shield: 66 };
-    if (!preview) ['slim', 'wide', 'shield'].forEach(function (k) { var S = MS.PLATE[k]; labs.push({ k: k === ks.shape ? 'h' : '', txt: S.w + ' × ' + S.h + ' mm', p: [xs[k], 0, 0] }); });
+    if (!preview) { var S0 = MS.PLATE[ks.shape]; labs.push({ k: 'h', txt: S0.w + ' × ' + S0.h + ' mm', p: [0, 0, 0] }); }
     var parts = kParts(preview ? '' : ks.shape, preview ? { l1: 'ABC 1234', l2: 'MESELLE', font: 0, size: 100, th: 3, col: 'black', tcol: 'white' } : ks);
-    if (!preview) { var kk = ks.shape, gi = ['slim', 'wide', 'shield'].indexOf(kk), gp = parts.groups[gi].map(function (i) { return parts[i]; }); setExport({ name: 'meselle keychain board ' + kk, file: 'meselle-keychain-' + kk + '-' + ks.th + 'mm', parts: gp.map(function (q) { return { pos: q.pos, idx: q.idx }; }), flat: true, dz: ks.th / 2 }); }
+    if (!preview) { var kk = ks.shape, gi = 0, gp = parts.groups[gi].map(function (i) { return parts[i]; }); setExport({ name: 'meselle keychain board ' + kk, file: 'meselle-keychain-' + kk + '-' + ks.th + 'mm', parts: gp.map(function (q) { return { pos: q.pos, idx: q.idx }; }), flat: true, dz: ks.th / 2 }); }
     var cam = (preview || kCam) ? { yaw: 0.45, pitch: 0.12, dist: 175, t: [0, 24, 0] } : null;
     sendScene(parts, [], labs, cam, 'h', 0, parts.groups.map(function (g, n) { return { i: g, w: 0.55 + n * 0.12 }; }));
     gv.minD = 60; kCam = false;
@@ -2193,7 +2195,7 @@ var MS = (function () {
     items.forEach(function (it) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'segb'; b.textContent = it[1]; b.setAttribute('data-v', it[0]);
       if (key === 'font') b.style.fontFamily = '"' + KFONTS[it[0]][1] + '", sans-serif';
-      b.addEventListener('click', function () { ks[key] = it[0]; applyKey(); });
+      b.addEventListener('click', function () { ks[key] = it[0]; if (key === 'shape') kCam = true; applyKey(); });
       box.appendChild(b);
     });
   }
