@@ -1995,7 +1995,7 @@ var MS = (function () {
     var d = bedt(m, w, h), k;
     for (k = 0; k < d.length; k++) d[k] = m[k] ? Math.max(0, (d[k] - 0.5) * cell) : 0;
     d = bblur(bblur(d, w, h, Math.max(1, Math.round(1.6 / cell))), w, h, Math.max(1, Math.round(1.2 / cell)));
-    var dg = bblur(new Float32Array(d), w, h, Math.max(2, Math.round(3.5 / cell))), sW = Math.max(2.4, Math.min(4, LH * 0.03)), L = 1.6, Rt = Math.max(6, Math.min(15, LH * 0.11)), Hh = new Float32Array(w * h), gx, gy, gl, tx, ty, X, Y;
+    var dg = bblur(new Float32Array(d), w, h, Math.max(2, Math.round(3.5 / cell))), sW = Math.max(2.4, Math.min(4, LH * 0.03)), L = 1.6, Rt = Math.max(6, Math.min(15, LH * 0.11)), Hh = new Float32Array(w * h), WR = new Float32Array(w * h), gx, gy, gl, tx, ty, X, Y;
     // corner strength: curvature of the blurred outline (wrinkles gather at the corners, like a real foil balloon)
     var mf = new Float32Array(w * h), rb = Math.max(2, Math.round(3.2 / cell)), cs0 = new Float32Array(w * h), cs;
     for (k = 0; k < mf.length; k++) mf[k] = m[k];
@@ -2020,9 +2020,13 @@ var MS = (function () {
       var seamW = 1 - Math.min(1, Math.max(0, (dd - sW * 0.35) / (sW * 0.65))), scal = (0.5 + 0.5 * Math.sin(u / 1.7 * 6.2832 / 2)) * 0 * seamW;
       // creases: radiate from the corners toward the middle, fade away quickly
       var rn = bnoise(u / 5.5 + 11, dd / 22 + 3) * 0.7 + bnoise(u / 2.6 + 5, dd / 16) * 0.3, ridge = 1 - Math.abs(rn * 2 - 1);
-      var reach = Math.exp(-Math.max(0, dd - sW) / (LH * 0.11 + 3)), wr = Math.pow(ridge, 3) * (0.1 + 1.25 * cs[k]) * reach * Math.min(1, s / 1.5);
-      Hh[k] = Math.max(L, L + base + scal - wr * 1.15);
+      var reach = Math.exp(-Math.max(0, dd - sW) / (LH * 0.045 + 1.5)), wr = Math.pow(ridge, 3) * (1.2 * cs[k] * cs[k]) * reach * Math.min(1, s / 1.5);
+      Hh[k] = Math.max(L, L + base + scal - wr * 0.55);
+      var rn2 = bnoise(u / 3.0 + 21, dd / 11 + 9) * 0.65 + bnoise(u / 1.6 + 3, dd / 7) * 0.35, rg2 = 1 - Math.abs(rn2 * 2 - 1), gate = Math.max(0, (cs[k] - 0.12) / 0.88) * (bnoise(X / 37 + 7, Y / 37 + 2) > 0.12 ? 1 : 0);
+      WR[k] = Math.pow(rg2, 2.5) * gate * Math.exp(-Math.max(0, dd - sW) / (LH * 0.2 + 6)) * 1.0 * Math.min(1, s / 1.2);
     }
+    var Hs = bblur(bblur(bblur(Hh, w, h, 2), w, h, 2), w, h, 2);
+    for (k = 0; k < Hh.length; k++) { var tt = Math.min(1, Math.max(0, (d[k] - sW - Rt * 0.5) / (Rt * 0.7))); Hh[k] = Math.max(L, Hh[k] * (1 - tt) + Hs[k] * tt - WR[k]); }
     Hh = bblur(Hh, w, h, 1);
     var id = new Int32Array(w * h).fill(-1), pos = [], n = 0, zs = full ? 1 : 0;
     var maxZ = 0; for (k = 0; k < Hh.length; k++) if (Hh[k] > maxZ) maxZ = Hh[k];
@@ -2031,8 +2035,16 @@ var MS = (function () {
     function edgeT(k, j) { var ak = al[k], aj = al[j]; return Math.max(0, Math.min(1, (ak - 0.5) / Math.max(ak - aj, 0.02))); }
     for (y = 1; y < h - 1; y++) for (x = 1; x < w - 1; x++) { k = y * w + x; if (!m[k]) continue;
       if (!m[k + 1]) offX[k] += edgeT(k, k + 1); if (!m[k - 1]) offX[k] -= edgeT(k, k - 1); if (!m[k + w]) offY[k] += edgeT(k, k + w); if (!m[k - w]) offY[k] -= edgeT(k, k - w); }
-    var curK = 0;
-    function vtx(px, py, z, nx, ny, nz) { pos.push((px + offX[curK]) * cell - xmid, ymax - (py + offY[curK]) * cell, z, 0, 0, nx, ny, nz); return n++; }
+    var curK = 0, bX = new Float32Array(w * h), bY = new Float32Array(w * h), isB = new Uint8Array(w * h), it, jj, dx8, dy8;
+    for (y = 1; y < h - 1; y++) for (x = 1; x < w - 1; x++) { k = y * w + x; if (!m[k]) continue; bX[k] = x + offX[k]; bY[k] = y + offY[k]; isB[k] = (!m[k - 1] || !m[k + 1] || !m[k - w] || !m[k + w]) ? 1 : 0; }
+    for (it = 0; it < 8; it++) {
+      var nX = new Float32Array(bX), nY = new Float32Array(bY);
+      for (y = 1; y < h - 1; y++) for (x = 1; x < w - 1; x++) { k = y * w + x; if (!isB[k]) continue; var sx = bX[k], sy = bY[k], sn = 1;
+        for (dy8 = -1; dy8 <= 1; dy8++) for (dx8 = -1; dx8 <= 1; dx8++) { if (!dx8 && !dy8) continue; jj = k + dy8 * w + dx8; if (isB[jj]) { sx += bX[jj]; sy += bY[jj]; sn++; } }
+        nX[k] = sx / sn; nY[k] = sy / sn; }
+      bX = nX; bY = nY;
+    }
+    function vtx(px, py, z, nx, ny, nz) { pos.push(bX[curK] * cell - xmid, ymax - bY[curK] * cell, z, 0, 0, nx, ny, nz); return n++; }
     var tid = new Int32Array(w * h).fill(-1), bid = new Int32Array(w * h).fill(-1);
     for (y = 1; y < h - 1; y++) for (x = 1; x < w - 1; x++) {
       k = y * w + x; if (!m[k]) continue;
@@ -2043,21 +2055,41 @@ var MS = (function () {
     }
     var idx = [];
     function full4(k) { return m[k] && m[k + 1] && m[k + w] && m[k + w + 1]; }
+    function tri3(k) { return (m[k] + m[k + 1] + m[k + w] + m[k + w + 1]) === 3; }
+    function cellOK(k) { return full4(k) || tri3(k); }
+    var alN = bblur(bblur(al, w, h, 2), w, h, 2);
+    function wnrm(k0, fx, fy) { var gx = (alN[k0 + 1] - alN[k0 - 1]), gy = (alN[k0 + w] - alN[k0 - w]), gl = Math.sqrt(gx * gx + gy * gy); if (gl < 1e-5) return [fx, fy]; return [-gx / gl, gy / gl]; }
+    function wallQ(t0, t1, b0, b1, nx, ny, kA, kB) {
+      var p0 = t0 * 8, p1 = t1 * 8, q0 = b0 * 8, q1 = b1 * 8, w0, w1, w2, w3, nA = wnrm(kA, nx, ny), nB = wnrm(kB, nx, ny);
+      w0 = n++; pos.push(pos[p0], pos[p0 + 1], pos[p0 + 2], 0, 0, nA[0], nA[1], 0); w1 = n++; pos.push(pos[p1], pos[p1 + 1], pos[p1 + 2], 0, 0, nB[0], nB[1], 0);
+      w2 = n++; pos.push(pos[q0], pos[q0 + 1], pos[q0 + 2], 0, 0, nA[0], nA[1], 0); w3 = n++; pos.push(pos[q1], pos[q1 + 1], pos[q1 + 2], 0, 0, nB[0], nB[1], 0);
+      var ex0 = pos[p1] - pos[p0], dz0 = pos[q0 + 2] - pos[p0 + 2], dir = (pos[p1 + 1] - pos[p0 + 1]) * dz0 * nx + (0 - ex0 * dz0) * ny;
+      if (dir >= 0) idx.push(w0, w1, w2, w1, w3, w2); else idx.push(w0, w2, w1, w1, w2, w3);
+    }
     for (y = 1; y < h - 2; y++) for (x = 1; x < w - 2; x++) {
       k = y * w + x; if (!full4(k)) continue;
       var a = tid[k], b = tid[k + 1], c = tid[k + w], e = tid[k + w + 1], a2 = bid[k], b2 = bid[k + 1], c2 = bid[k + w], e2 = bid[k + w + 1];
       idx.push(a, c, b, b, c, e); idx.push(a2, b2, c2, b2, e2, c2);
       var sides = [[-1, 0, k, k + w, tid[k], tid[k + w], bid[k], bid[k + w], -1, 0], [1, 0, k + 1, k + w + 1, tid[k + 1], tid[k + w + 1], bid[k + 1], bid[k + w + 1], 1, 0], [0, -1, k, k + 1, tid[k], tid[k + 1], bid[k], bid[k + 1], 0, 1], [0, 1, k + w, k + w + 1, tid[k + w], tid[k + w + 1], bid[k + w], bid[k + w + 1], 0, -1]];
-      var nb = [full4(k - 1), full4(k + 1), full4(k - w), full4(k + w)], si;
+      var nb = [cellOK(k - 1), cellOK(k + 1), cellOK(k - w), cellOK(k + w)], si;
       for (si = 0; si < 4; si++) {
         if (nb[si]) continue; var S = sides[si], t0 = S[4], t1 = S[5], b0 = S[6], b1 = S[7], nx = S[0], ny = -S[1];
-        var p0 = t0 * 8, p1 = t1 * 8, q0 = b0 * 8, q1 = b1 * 8, w0, w1, w2, w3;
-        w0 = n++; pos.push(pos[p0], pos[p0 + 1], pos[p0 + 2], 0, 0, nx, ny, 0); w1 = n++; pos.push(pos[p1], pos[p1 + 1], pos[p1 + 2], 0, 0, nx, ny, 0);
-        w2 = n++; pos.push(pos[q0], pos[q0 + 1], pos[q0 + 2], 0, 0, nx, ny, 0); w3 = n++; pos.push(pos[q1], pos[q1 + 1], pos[q1 + 2], 0, 0, nx, ny, 0);
-        // winding so that the face looks outwards: decide by cross product with the outward normal
-        var ex0 = pos[p1] - pos[p0], ey0 = pos[p1 + 1] - pos[p0 + 1], cz = ex0 * 0 - 0, crx = ey0 * (pos[q0 + 2] - pos[p0 + 2]) - 0, cry = 0 - ex0 * (pos[q0 + 2] - pos[p0 + 2]), dir = crx * nx + cry * ny;
-        if (dir >= 0) idx.push(w0, w1, w2, w1, w3, w2); else idx.push(w0, w2, w1, w1, w2, w3);
+        wallQ(t0, t1, b0, b1, nx, ny, S[2], S[3]);
       }
+    }
+    for (y = 1; y < h - 2; y++) for (x = 1; x < w - 2; x++) {
+      k = y * w + x; if (!tri3(k)) continue;
+      var ca = m[k], cb = m[k + 1], cc = m[k + w], ce = m[k + w + 1], A = tid[k], B = tid[k + 1], C = tid[k + w], E = tid[k + w + 1], A2 = bid[k], B2 = bid[k + 1], C2 = bid[k + w], E2 = bid[k + w + 1], hx, hy, hp, hq, hp2, hq2, hk1, hk2;
+      if (!ce) { idx.push(A, C, B); idx.push(A2, B2, C2); hp = B; hq = C; hp2 = B2; hq2 = C2; hx = 1; hy = 1; hk1 = k + 1; hk2 = k + w; }
+      else if (!ca) { idx.push(B, C, E); idx.push(B2, E2, C2); hp = B; hq = C; hp2 = B2; hq2 = C2; hx = -1; hy = -1; hk1 = k + 1; hk2 = k + w; }
+      else if (!cb) { idx.push(A, C, E); idx.push(A2, E2, C2); hp = A; hq = E; hp2 = A2; hq2 = E2; hx = 1; hy = -1; hk1 = k; hk2 = k + w + 1; }
+      else { idx.push(A, E, B); idx.push(A2, B2, E2); hp = A; hq = E; hp2 = A2; hq2 = E2; hx = -1; hy = 1; hk1 = k; hk2 = k + w + 1; }
+      wallQ(hp, hq, hp2, hq2, hx * 0.7071, -hy * 0.7071, hk1, hk2);
+      // grid-aligned legs next to cells without a surface
+      if (ca && cc && !cellOK(k - 1)) wallQ(A, C, A2, C2, -1, 0, k, k + w);
+      if (cb && ce && !cellOK(k + 1)) wallQ(B, E, B2, E2, 1, 0, k + 1, k + w + 1);
+      if (ca && cb && !cellOK(k - w)) wallQ(A, B, A2, B2, 0, 1, k, k + 1);
+      if (cc && ce && !cellOK(k + w)) wallQ(C, E, C2, E2, 0, -1, k + w, k + w + 1);
     }
     return { pos: new Float32Array(pos), idx: n > 65535 ? new Uint32Array(idx) : new Uint16Array(idx), W: (w - 4) * cell, H: (h - 4) * cell, zmax: maxZ, tris: idx.length / 3, txt: txt };
   }
@@ -2070,7 +2102,7 @@ var MS = (function () {
     var balloon = m.shape === 'balloon';
     if (balloon) {
       var bk = [m.txt, m.h, m.d, m.bs].join('|');
-      if (!balCache || balCache.k !== bk) { var est = (m.txt || 'HI').length * m.h * 0.95, cl = Math.max(0.8, Math.sqrt(est * m.h * 1.3 / 90000)); balCache = { k: bk, g: balloonGeo(m.txt, m.h, m.d, m.bs === 'full', cl) }; }
+      if (!balCache || balCache.k !== bk) { var est = (m.txt || 'HI').length * m.h * 0.95, cl = Math.max(0.55, Math.sqrt(est * m.h * 1.3 / 160000)); balCache = { k: bk, g: balloonGeo(m.txt, m.h, m.d, m.bs === 'full', cl) }; }
       var BG = balCache.g; W = Math.round(BG.W); H = Math.round(BG.H); D = Math.max(6, Math.round(BG.zmax * (m.bs === 'full' ? 2 : 1)));
       var bp = { stride: 8, pos: BG.pos, idx: BG.idx, col: col, pat: 0, spec: 0.95, bump: 0 }; parts.push(bp); cy = H / 2;
     } else if (raiser) {
