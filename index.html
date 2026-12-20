@@ -722,7 +722,7 @@ var GLV = (function () {
     return [(x * 0.5 + 0.5) * this.cv.clientWidth, (0.5 - y * 0.5) * this.cv.clientHeight];
   };
   // reference marks (labels, bank card) hide while they sit in front of the product
-  Viewer.prototype.inFront = function (pt) {
+  Viewer.prototype.inFront = function (pt, any) {
     var b = this.refBox; if (!b) return false;
     var mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9, i, s;
     for (i = 0; i < 8; i++) { s = this.project([i & 1 ? b[3] : b[0], i & 2 ? b[4] : b[1], i & 4 ? b[5] : b[2]]); if (!s) return false; if (s[0] < mnx) mnx = s[0]; if (s[0] > mxx) mxx = s[0]; if (s[1] < mny) mny = s[1]; if (s[1] > mxy) mxy = s[1]; }
@@ -730,7 +730,7 @@ var GLV = (function () {
     var px = (mxx - mnx) * 0.08, py = (mxy - mny) * 0.08;
     if (sp[0] < mnx + px || sp[0] > mxx - px || sp[1] < mny + py || sp[1] > mxy - py) return false;
     var e = this.eye(), c = [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2];
-    return Math.hypot(e[0] - pt[0], e[1] - pt[1], e[2] - pt[2]) < Math.hypot(e[0] - c[0], e[1] - c[1], e[2] - c[2]);
+    return any || Math.hypot(e[0] - pt[0], e[1] - pt[1], e[2] - pt[2]) < Math.hypot(e[0] - c[0], e[1] - c[1], e[2] - c[2]);
   };
   Viewer.prototype.eye = function () {
     var c = this.cam, cp = Math.cos(c.pitch);
@@ -757,7 +757,7 @@ var GLV = (function () {
     gl.useProgram(this.pr); gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform3f(u.uEye, e[0], e[1], e[2]);
     var aP = gl.getAttribLocation(this.pr, 'aP'), aUV = gl.getAttribLocation(this.pr, 'aUV'), aN = gl.getAttribLocation(this.pr, 'aN');
     this.parts.forEach(function (p, pi) {
-      if (self.refIdx === pi && self.refCard && self.inFront(self.refCard)) return;
+      if (self.refIdx === pi && self.refCard && self.inFront(self.refCard, self.refAny)) return;
       gl.bindBuffer(gl.ARRAY_BUFFER, p.vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, p.ib);
       sx = p.sx; gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, sx, 0);
       gl.enableVertexAttribArray(aUV); gl.vertexAttribPointer(aUV, 2, gl.FLOAT, false, sx, 12);
@@ -779,7 +779,7 @@ var GLV = (function () {
     }
     this.labels.forEach(function (lb) {
       var s = self.project(lb.p);
-      if (lb.ref && self.inFront(lb.p)) { lb.el.style.visibility = 'hidden'; return; }
+      if (lb.ref && self.inFront(lb.p, self.refAny)) { lb.el.style.visibility = 'hidden'; return; }
       if (!s || s[0] < -40 || s[0] > w + 40 || s[1] < -20 || s[1] > h + 20) { lb.el.style.visibility = 'hidden'; return; }
       lb.el.style.visibility = 'visible'; lb.el.style.transform = 'translate(' + s[0].toFixed(1) + 'px,' + s[1].toFixed(1) + 'px) translate(-50%,-50%)';
     });
@@ -2143,7 +2143,7 @@ var MS = (function () {
     if (!stand && !raiser && !realm && m.peg) expParts = [parts[parts.length - 3], parts[parts.length - 2]];
     setExport({ name: 'meselle ' + m.shape, file: 'meselle-' + m.shape + '-' + m.w + 'x' + m.d + 'x' + m.h, parts: expParts });
     }
-    var cpart = MS.cardPart(-W / 2 - 80, -D / 2 + 50); cpart.nohit = true; parts.push(cpart);
+    var cpart = MS.cardPart(-W / 2 - 80, -D / 2 + 50); cpart.nohit = true; if (!balloon) parts.push(cpart);
     var y0 = lift, ls = [
       ['w', [-W / 2, y0, D / 2 + 12], [W / 2, y0, D / 2 + 12], [0, 0, 4]],
       ['h', [-W / 2 - 12, y0, D / 2], [-W / 2 - 12, y0 + H, D / 2], [4, 0, 0]]
@@ -2159,11 +2159,11 @@ var MS = (function () {
       ls.push(['s', [W / 2 + 6, H, -S.S / 2], [W / 2 + 6, H, S.S / 2], [4, 0, 0]]);
       labs.push({ k: 's', txt: 'slot ' + S.S + ' mm', p: [W / 2 + 6, H + 14, 0] });
     }
-    labs.push({ k: 'c', txt: 'bank card', p: [-W / 2 - 80, 5, -D / 2 + 50] });
+    if (!balloon) labs.push({ k: 'c', txt: 'bank card', p: [-W / 2 - 80, 5, -D / 2 + 50] });
     lines = [MS.grid(200, 20)].concat(MS.lineSet(ls, act));
     labs.forEach(function (L) { L.ref = true; });
     sendScene(parts, lines, labs, madeCam ? fit(W, D, H, cy, ex) : null, act, 0);
-    gv.refBox = [-W / 2, lift, -D / 2, W / 2, lift + H, D / 2]; gv.refIdx = parts.length - 1; gv.refCard = [-W / 2 - 80, 5, -D / 2 + 50]; gv.dirty = true;
+    gv.refBox = [-W / 2, lift, -D / 2, W / 2, lift + H, D / 2]; gv.refIdx = balloon ? -1 : parts.length - 1; gv.refCard = [-W / 2 - 80, 5, -D / 2 + 50]; gv.refAny = !!balloon; gv.dirty = true;
     madeCam = false;
   }
   function renderPanelState() {
