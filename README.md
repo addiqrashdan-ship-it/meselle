@@ -8,8 +8,8 @@ core/
   registry.js         the "door" that new products plug into (do not edit)
   app.js              the shop: pages, the designer panel, the picker, the WhatsApp messages
 data/
-  models.js           YOUR real 3MF meshes (trays, cups, pegboard panel, wrap around)
-  spheres.js          the sphere pictures
+  models-*.js         YOUR real 3MF meshes (trays and cups, pegboard panel, wrap arounds), in small pieces
+  sphere-*.js         the sphere pictures, one file per sphere
   outlines.js         the keychain board outlines
 products/
   pegboard-addons.js  hook / hook rack / shelf  (uses your real hooks)
