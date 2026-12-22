@@ -1,22 +1,20 @@
-/* Fishing rod holster: five real designs from fishing_rod_holster.3mf (data/models-rods.js).
+/* Fishing rod holster: three real designs from fishing_rod_holster.3mf (data/models-rods.js).
    Fixed designs: the customer picks the design and the colour. Also provides the pop-up ad (one holster standing up and spinning). */
 (function () {
   // R = the turn your 3MF uses when it lays the part on the plate, so the owner export prints the way you set it up
   var D = {
     rh: { key: 'rodSpin', n: 'Rod holster, right hand', R: [[0, 1, 0], [0, 0, -1], [-1, 0, 0]] },
-    lh: { key: 'rodLH', n: 'Rod holster, left hand', R: [[-0.99876, 0.04983, 0], [0, 0, -1], [-0.04983, -0.99876, 0]] },
-    cast: { key: 'rodCast', n: 'Caster holster, right hand', R: [[0, -1, 0], [0, 0, -1], [1, 0, 0]] },
-    clipR: { key: 'clipR', n: 'Clip, right', R: [[0, 0, -1], [-1, 0, 0], [0, 1, 0]] },
-    clipL: { key: 'clipL', n: 'Clip, left', R: [[0.42262, 0.00001, 0.90631], [-0.90631, 0, 0.42262], [0, -1, 0.00001]] }
+    lh: { key: 'rodLH', n: 'Caster holster, left hand', R: [[-0.99876, 0.04983, 0], [0, 0, -1], [-0.04983, -0.99876, 0]] },
+    cast: { key: 'rodCast', n: 'Caster holster, right hand', R: [[0, -1, 0], [0, 0, -1], [1, 0, 0]] }
   };
   function size(g) { return { W: g.max[0] - g.min[0], H: g.max[1] - g.min[1], D: g.max[2] - g.min[2] }; }
   MZ.register({
     id: 'rod', name: 'Fishing rod holster', pickName: 'Fishing rod holster',
-    desc: 'Holds your fishing rod upright. Right hand, left hand and caster holsters, plus clips.',
+    desc: 'Holds your fishing rod upright. Right hand holster, and caster holsters for left and right hand.',
     defaults: { design: 'rh', col: 'white', peg: 0 },
     colors: 'basic', peg: false, askPrice: true, use: { w: false, d: false, h: false },
     controls: [{ key: 'design', type: 'seg', label: 'Which one?', recam: true,
-      options: [['rh', 'Holster (right hand)'], ['lh', 'Holster (left hand)'], ['cast', 'Caster holster (right hand)'], ['clipR', 'Clip (right)'], ['clipL', 'Clip (left)']] }],
+      options: [['rh', 'Holster (right hand)'], ['lh', 'Caster holster (left hand)'], ['cast', 'Caster holster (right hand)']] }],
     limits: function () { return { w: [1, 1], d: [1, 1], h: [1, 1] }; },
     labels: function () { return { w: 'Width', d: 'Depth', h: 'Height' }; },
     title: function (m) { return (D[m.design] || D.rh).n.toLowerCase(); },
@@ -47,7 +45,7 @@
     // pop-up ad: one holster stands up like a stick and turns slowly
     ad: {
       title: 'Your rod, always in reach',
-      text: 'A holster that keeps your fishing rod upright and your hands free. Right hand, left hand and caster designs.',
+      text: 'A holster that keeps your fishing rod upright and your hands free. Right hand and caster designs.',
       go: 'See the holsters', tag: 'Fishing rod holster', dist: 570, t: [0, 104, 0],
       build: function (core) {
         var MS = core.MS, g = core.dec('rodSpin'), cx = (g.min[0] + g.max[0]) / 2, cz = (g.min[2] + g.max[2]) / 2, H = g.max[1] - g.min[1];
