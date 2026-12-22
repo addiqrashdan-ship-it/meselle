@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>meselle things | Home improvement, every day essentials</title>
+<meta name="description" content="meselle essentials: pegboard organisers, charger stands, kitchen helpers and fishing gear. Shop on Shopee Malaysia.">
+<meta name="theme-color" content="#111110">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Montserrat:wght@700;800&amp;family=Oswald:wght@500;700&amp;family=Bebas+Neue&amp;family=Russo+One&amp;family=Orbitron:wght@700&amp;family=Teko:wght@600&amp;family=Black+Ops+One&amp;family=Fredoka:wght@600&amp;family=Pacifico&amp;family=Lobster&amp;family=Chewy&amp;family=Shrikhand&amp;family=Sniglet:wght@800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<div style="min-height: 100vh">
+<section class="hero" id="hero" style="position: relative; margin: 16px; border-radius: 32px; overflow: hidden; min-height: max(680px, calc(100vh - 32px)); background: radial-gradient(ellipse at 68% 46%, #3B3733 0%, #1C1B19 52%, #111110 100%); color: #F5F1EB">
+
+<div class="stage" id="stage">
+<div class="grp in" id="homeGrp"><div class="anchorH"><div class="hsc" aria-hidden="true"><div class="drag" id="homeDrag"><div class="spin" id="homeSpin"></div></div></div></div></div>
+<div class="grp far hid" id="shopGrp"><div class="anchorS"><div class="ssc"><div class="cylpos" id="cylpos"><div class="drag anim" id="shopDrag">
+<div class="sfloor" id="sfloor"></div>
+<div class="lring" id="sLetters"></div>
+<div class="lring" id="sWrap"></div>
+<div class="lring" id="cards"></div>
+</div></div></div></div></div>
+<div class="grp far hid" id="trayGrp"><div class="anchorT"><div class="tsc"><div class="drag" id="trayDrag"></div></div></div></div>
+<div class="grp far hid" id="pickGrp"></div>
+<div class="grp far hid" id="wrapGrp"></div>
+<div class="grp far hid" id="keyGrp"></div>
+<div class="grp far hid" id="madeGrp"></div>
+</div>
+
+<div class="glc" id="glBox"><canvas id="glc" aria-label="3D preview. Drag to rotate, scroll or pinch to zoom."></canvas><div class="gll" id="glLab"></div><div class="spi" id="spImgs"></div><p class="glno" id="glNo" hidden>Your browser can't show the 3D preview. You can still send your sizes on WhatsApp.</p></div>
+<div class="adbox" id="adBox"><canvas id="adGl" aria-label="meselle wrap around, in 3D. Drag to turn."></canvas></div>
+<div class="ui" id="homeUi">
+<header class="uh" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 28px 40px">
+<span style="font-family: Montserrat, sans-serif; font-weight: 800; font-size: 28px; letter-spacing: -0.02em">meselle</span>
+<a class="wa" href="https://wa.me/60179016630" target="_blank" rel="noopener" aria-label="Order on WhatsApp"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.96L2 22l5.2-1.5A9.93 9.93 0 1 0 12.04 2zm0 1.8a8.13 8.13 0 1 1-4.2 15.1l-.3-.18-3.1.9.9-3-.2-.3A8.13 8.13 0 0 1 12.04 3.8zM8.6 7.5c-.2 0-.5.1-.7.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.200 5 4.400 2.500 1 3 .8 3.500.7.600-.1 1.800-.7 2-1.400.3-.7.3-1.300.2-1.400l-.5-.3-1.800-.9c-.2-.1-.4-.1-.6.100l-.8 1c-.1.200-.3.200-.5.100-.3-.1-1.100-.4-2.100-1.300-.8-.7-1.300-1.500-1.500-1.800-.1-.3 0-.4.100-.5l.4-.5.3-.4c.1-.2.100-.3 0-.5l-.9-2.100c-.2-.5-.4-.5-.6-.5z"/></svg><span class="hide-m">Order on WhatsApp</span></a>
+<button class="hide-m" id="toCustomTop" type="button" style="pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border-radius: 999px; border: 1px solid #D9B48C; background: transparent; color: #D9B48C; font-weight: 600; font-size: 15px; cursor: pointer; font-family: inherit">Custom product</button>
+<button class="hide-m" id="toSphereTop" type="button" style="pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border-radius: 999px; border: 1px solid #D9B48C; background: transparent; color: #D9B48C; font-weight: 600; font-size: 15px; cursor: pointer; font-family: inherit">Sphere collection</button>
+<a class="cream" href="https://shopee.com.my/addiq_rashdan" target="_blank" rel="noopener" style="pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border-radius: 999px; background: #F5F1EB; color: #252525; font-weight: 600; font-size: 14px; text-decoration: none; box-sizing: border-box">Visit our Shopee shop</a>
+</header>
+<div class="htext" style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 22px; padding: 24px 40px 96px; max-width: 620px; box-sizing: border-box">
+<button class="adb" id="adBadge" type="button"><b>NEW</b><span>Custom multipurpose stand: design yours</span><i aria-hidden="true">→</i></button>
+<button class="adb" id="adBadgeK" type="button"><b>NEW</b><span>Plate number keychain: only RM5</span><i aria-hidden="true">→</i></button>
+<button class="adb adb3" id="adBadgeB" type="button"><b>NEW</b><span>Balloon letters: type yours, printed puffy</span><i aria-hidden="true">→</i></button>
+<button class="adb adb2" id="adBadge2" type="button"><b>NEW</b><span>meselle wrap around: see it in 3D</span><i aria-hidden="true">→</i></button>
+<h1 style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 800; font-size: clamp(44px, 7vw, 88px); line-height: 0.98; letter-spacing: -0.03em">meselle essentials</h1>
+<p style="margin: 0; font-family: Montserrat, sans-serif; font-weight: 700; font-size: clamp(20px, 2.4vw, 28px); line-height: 1.25; color: #D9B48C">Home improvement, every day essentials.</p>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: rgba(245, 241, 235, 0.82); max-width: 46ch">Pegboard organisers, charger stands, kitchen helpers and fishing gear. Step into the product space, or head straight to Shopee Malaysia.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<button class="cream" id="toShop" type="button" style="pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 26px; border-radius: 999px; border: 0; background: #F5F1EB; color: #252525; font-weight: 600; font-size: 15px; cursor: pointer">View product list</button>
+<a class="ghd" href="https://shopee.com.my/addiq_rashdan" target="_blank" rel="noopener" style="pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 26px; border-radius: 999px; border: 1px solid rgba(245, 241, 235, 0.45); color: #F5F1EB; font-weight: 600; font-size: 15px; text-decoration: none; box-sizing: border-box">Open Shopee shop</a>
+<button class="ghd" id="toCustom" type="button" style="pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 26px; border-radius: 999px; border: 1px solid #D9B48C; background: transparent; color: #D9B48C; font-weight: 600; font-size: 15px; cursor: pointer">Custom product</button>
+<button class="ghd" id="toSphere" type="button" style="pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 26px; border-radius: 999px; border: 1px solid #D9B48C; background: transparent; color: #D9B48C; font-weight: 600; font-size: 15px; cursor: pointer">Sphere collection</button>
+</div>
+<a class="mailus" href="mailto:addiqrashdan@icloud.com?subject=Business%20inquiry%20-%20meselle" style="pointer-events: auto; color: rgba(245,241,235,.82); font-size: 13px; text-decoration: underline; text-underline-offset: 3px">Business inquiries: addiqrashdan@icloud.com</a>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 20px; display: flex; justify-content: center; align-items: center; gap: 12px">
+<button class="arrow" id="hLeft" type="button" aria-label="Rotate showcase left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<span style="font-size: 13px; color: rgba(245, 241, 235, 0.82)">Drag an object to move it · drag the background to turn</span>
+<button class="arrow" id="hRight" type="button" aria-label="Rotate showcase right"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+<button class="ghd" id="hReset" type="button" style="pointer-events: auto; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(245,241,235,.4); background: transparent; color: #F5F1EB; font-size: 12px; font-weight: 600; cursor: pointer">Reset objects</button>
+</div>
+</div>
+
+<div class="ui off" id="shopUi">
+<header class="uh" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 28px 40px">
+<span style="font-family: Montserrat, sans-serif; font-weight: 800; font-size: 28px; letter-spacing: -0.02em">meselle</span>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+<button class="ghd" id="toHome" type="button" style="pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid rgba(245, 241, 235, 0.45); background: transparent; color: #F5F1EB; font-weight: 600; font-size: 14px; cursor: pointer">Back to front page</button>
+<button class="ghd cust" type="button" data-go="pick">Custom product</button><button class="ghd cust sphb" type="button" data-go="pick">Sphere collection</button>
+<a class="wa" href="https://wa.me/60179016630" target="_blank" rel="noopener" aria-label="Order on WhatsApp"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.96L2 22l5.2-1.5A9.93 9.93 0 1 0 12.04 2zm0 1.8a8.13 8.13 0 1 1-4.2 15.1l-.3-.18-3.1.9.9-3-.2-.3A8.13 8.13 0 0 1 12.04 3.8zM8.6 7.5c-.2 0-.5.1-.7.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.200 5 4.400 2.500 1 3 .8 3.500.7.600-.1 1.800-.7 2-1.400.3-.7.3-1.300.2-1.400l-.5-.3-1.800-.9c-.2-.1-.4-.1-.6.100l-.8 1c-.1.200-.3.200-.5.100-.3-.1-1.100-.4-2.100-1.300-.8-.7-1.300-1.500-1.500-1.800-.1-.3 0-.4.100-.5l.4-.5.3-.4c.1-.2.100-.3 0-.5l-.9-2.100c-.2-.5-.4-.5-.6-.5z"/></svg><span class="hide-m">Order on WhatsApp</span></a>
+<a class="cream hide-m" href="https://shopee.com.my/addiq_rashdan" target="_blank" rel="noopener" style="pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border-radius: 999px; background: #F5F1EB; color: #252525; font-weight: 600; font-size: 14px; text-decoration: none; box-sizing: border-box">Visit our Shopee shop</a>
+</div>
+</header>
+<div class="shopmid">
+<div class="panel">
+<span class="ptag" id="pTag"></span>
+<h2 class="ptitle" id="pName"></h2>
+<span class="pprice" id="pPrice"></span>
+<button class="pbuy" id="pCustom" type="button" hidden>Design your own tray &amp; cup in 3D</button>
+<button class="pbuy" id="pMade" type="button" hidden>Design your own in 3D</button>
+<button class="pbuy" id="pWrap" type="button" hidden>See it in 3D</button>
+<button class="pbuy" id="pKey" type="button" hidden>Design yours in 3D</button>
+<button class="pbuy" id="pRoller" type="button" hidden>Open the stamp maker</button>
+<a class="pbuy" id="pBuy" href="#" target="_blank" rel="noopener">Buy on Shopee</a>
+<a class="wa2 keep" id="pWa" href="#" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.96L2 22l5.2-1.5A9.93 9.93 0 1 0 12.04 2zm0 1.8a8.13 8.13 0 1 1-4.2 15.1l-.3-.18-3.1.9.9-3-.2-.3A8.13 8.13 0 0 1 12.04 3.8zM8.6 7.5c-.2 0-.5.1-.7.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.200 5 4.400 2.500 1 3 .8 3.500.7.600-.1 1.800-.7 2-1.400.3-.7.3-1.300.2-1.400l-.5-.3-1.800-.9c-.2-.1-.4-.1-.6.100l-.8 1c-.1.200-.3.200-.5.100-.3-.1-1.100-.4-2.100-1.300-.8-.7-1.300-1.500-1.500-1.800-.1-.3 0-.4.100-.5l.4-.5.3-.4c.1-.2.100-.3 0-.5l-.9-2.100c-.2-.5-.4-.5-.6-.5z"/></svg><span>Order on WhatsApp</span></a>
+<span class="ptag" id="pPick" hidden>Or pick a standard size on Shopee</span>
+<div class="pchips" id="pChips" hidden></div>
+</div>
+</div>
+<div class="shopbottom" style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 24px 20px">
+<a class="mailus" href="mailto:addiqrashdan@icloud.com?subject=Business%20inquiry%20-%20meselle" style="pointer-events: auto; color: rgba(245,241,235,.82); font-size: 13px; text-decoration: underline; text-underline-offset: 3px">Business inquiries: addiqrashdan@icloud.com</a>
+<div id="cats" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px"></div>
+<div style="display: flex; align-items: center; gap: 12px">
+<button class="arrow" id="sLeft" type="button" aria-label="Previous product"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<span style="font-size: 13px; color: rgba(245, 241, 235, 0.82)">Drag or use the arrows to browse</span>
+<button class="arrow" id="sRight" type="button" aria-label="Next product"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+</div>
+</div>
+
+<div class="ui off" id="trayUi">
+<header class="uh" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 28px 40px">
+<span style="font-family: Montserrat, sans-serif; font-weight: 800; font-size: 28px; letter-spacing: -0.02em">meselle</span>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+<button class="ghd" id="tBackBtn" type="button" style="pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid rgba(245, 241, 235, 0.45); background: transparent; color: #F5F1EB; font-weight: 600; font-size: 14px; cursor: pointer">Back to products</button>
+<button class="ghd cust" type="button" data-go="pick">Custom product</button>
+<a class="wa" href="https://wa.me/60179016630" target="_blank" rel="noopener" aria-label="Order on WhatsApp"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.96L2 22l5.2-1.5A9.93 9.93 0 1 0 12.04 2zm0 1.8a8.13 8.13 0 1 1-4.2 15.1l-.3-.18-3.1.9.9-3-.2-.3A8.13 8.13 0 0 1 12.04 3.8zM8.6 7.5c-.2 0-.5.1-.7.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.200 5 4.400 2.500 1 3 .8 3.500.7.600-.1 1.800-.7 2-1.400.3-.7.3-1.300.2-1.400l-.5-.3-1.800-.9c-.2-.1-.4-.1-.6.100l-.8 1c-.1.200-.3.200-.5.100-.3-.1-1.100-.4-2.100-1.300-.8-.7-1.300-1.500-1.500-1.800-.1-.3 0-.4.100-.5l.4-.5.3-.4c.1-.2.100-.3 0-.5l-.9-2.100c-.2-.5-.4-.5-.6-.5z"/></svg><span class="hide-m">Order on WhatsApp</span></a>
+<a class="cream hide-m" href="https://shopee.com.my/addiq_rashdan" target="_blank" rel="noopener" style="pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border-radius: 999px; background: #F5F1EB; color: #252525; font-weight: 600; font-size: 14px; text-decoration: none; box-sizing: border-box">Visit our Shopee shop</a>
+</div>
+</header>
+<div class="shopmid">
+<div class="panel">
+<button class="ptoggle" type="button" aria-expanded="true">Hide options</button>
+<span class="ptag">Custom size tray &amp; cup</span>
+<h2 class="ptitle">Design yours</h2>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span class="ptag">Height <b id="tHv"></b></span>
+<div class="seg" id="tHeights" role="group" aria-label="Height in millimetres"></div>
+</div>
+<label class="ctl"><span class="ptag">Width <b id="tWv"></b></span><input type="range" id="tW" min="0" max="7" step="1" value="0"></label>
+<label class="ctl"><span class="ptag">Depth <b id="tDv"></b></span><input type="range" id="tD" min="0" max="9" step="1" value="0"></label>
+<span class="pprice" id="tPrice"></span>
+<span class="tnote" id="tVar"></span>
+<a class="pbuy keep" id="tBuy" href="#" target="_blank" rel="noopener">Order on Shopee</a>
+<a class="wa2 keep" id="tWa" href="#" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.96L2 22l5.2-1.5A9.93 9.93 0 1 0 12.04 2zm0 1.8a8.13 8.13 0 1 1-4.2 15.1l-.3-.18-3.1.9.9-3-.2-.3A8.13 8.13 0 0 1 12.04 3.8zM8.6 7.5c-.2 0-.5.1-.7.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.200 5 4.400 2.500 1 3 .8 3.500.7.600-.1 1.800-.7 2-1.400.3-.7.3-1.300.2-1.400l-.5-.3-1.800-.9c-.2-.1-.4-.1-.6.100l-.8 1c-.1.200-.3.200-.5.100-.3-.1-1.100-.4-2.100-1.300-.8-.7-1.300-1.500-1.500-1.800-.1-.3 0-.4.100-.5l.4-.5.3-.4c.1-.2.100-.3 0-.5l-.9-2.100c-.2-.5-.4-.5-.6-.5z"/></svg><span>Order on WhatsApp</span></a>
+<span class="tnote">Pegboard panel shown at 24 × 24 cm. Preview is for illustration only. Please allow 1–2 mm clearance and check the size you need.</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 24px 20px">
+<div style="display: flex; align-items: center; gap: 12px">
+<button class="arrow" id="tLeft2" type="button" aria-label="Rotate tray left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<span style="font-size: 13px; color: rgba(245, 241, 235, 0.82)">Drag the product to move it · drag empty space to turn</span>
+<button class="arrow" id="tRight2" type="button" aria-label="Rotate tray right"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+<div class="vmodes" role="group" aria-label="Drag mode"><button class="segb vm on" type="button" data-mode="rotate" aria-pressed="true">Rotate</button><button class="segb vm" type="button" data-mode="move" aria-pressed="false">Move</button><button class="segb vm" type="button" data-act="reset">Reset view</button></div>
+
+</div>
+</div>
+
+<div class="ui off" id="pickUi">
+<header class="uh" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 28px 40px">
+<span style="font-family: Montserrat, sans-serif; font-weight: 800; font-size: 28px; letter-spacing: -0.02em">meselle</span>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+<button class="ghd cust" type="button" data-go="shop">Back to products</button>
+<a class="wa" href="https://wa.me/60179016630" target="_blank" rel="noopener" aria-label="Order on WhatsApp"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.96L2 22l5.2-1.5A9.93 9.93 0 1 0 12.04 2zm0 1.8a8.13 8.13 0 1 1-4.2 15.1l-.3-.18-3.1.9.9-3-.2-.3A8.13 8.13 0 0 1 12.04 3.8zM8.6 7.5c-.2 0-.5.1-.7.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.200 5 4.400 2.500 1 3 .8 3.500.7.600-.1 1.800-.7 2-1.400.3-.7.3-1.300.2-1.400l-.5-.3-1.800-.9c-.2-.1-.4-.1-.6.100l-.8 1c-.1.200-.3.200-.5.100-.3-.1-1.100-.4-2.100-1.300-.8-.7-1.300-1.500-1.500-1.800-.1-.3 0-.4.100-.5l.4-.5.3-.4c.1-.2.100-.3 0-.5l-.9-2.100c-.2-.5-.4-.5-.6-.5z"/></svg><span class="hide-m">Order on WhatsApp</span></a>
+</div>
+</header>
+<div class="shopmid">
+<div class="panel" id="pickPanel">
+<span class="ptag">Custom product</span>
+<h2 class="ptitle">What should we make?</h2>
+<div class="pklist" id="pkList" role="group" aria-label="Choose a product"></div>
+<div id="spBox" hidden><span class="ptag" style="margin-top:6px">Colour</span><div class="seg4" id="spCols" role="group" aria-label="Colour"></div><p class="tnote" id="spNote"></p><a class="wa2 keep" id="spWa" href="#" target="_blank" rel="noopener"><span>Ask the price on WhatsApp</span></a></div>
+<button class="ghd pkstd" id="pkSwap" type="button">Sphere collection</button>
+<button class="pbuy" id="pkGo" type="button" hidden>Customize sizes</button>
+<a class="wa2 keep" id="pkWa" href="#" target="_blank" rel="noopener" hidden><span>Tell us on WhatsApp</span></a>
+<a class="ghd pkstd" id="pkStd" href="https://shopee.com.my/addiq_rashdan" target="_blank" rel="noopener">Order standard tray &amp; cup on Shopee</a>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 24px 20px">
+<div style="display: flex; align-items: center; gap: 12px">
+<button class="arrow" id="pkPrev" type="button" aria-label="Previous product"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<span style="font-size: 13px; color: rgba(245, 241, 235, 0.82)">Tap a product to design it · drag to look around</span>
+<button class="arrow" id="pkNext" type="button" aria-label="Next product"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+</div>
+</div>
+
+<div class="ui off" id="madeUi">
+<header class="uh" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 28px 40px">
+<span style="font-family: Montserrat, sans-serif; font-weight: 800; font-size: 28px; letter-spacing: -0.02em">meselle</span>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+<button class="ghd" id="mBackBtn" type="button" style="pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid rgba(245, 241, 235, 0.45); background: transparent; color: #F5F1EB; font-weight: 600; font-size: 14px; cursor: pointer">Change product</button>
+<button class="ghd cust" type="button" data-go="shop">Back to products</button>
+<a class="wa" href="https://wa.me/60179016630" target="_blank" rel="noopener" aria-label="Order on WhatsApp"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.96L2 22l5.2-1.5A9.93 9.93 0 1 0 12.04 2zm0 1.8a8.13 8.13 0 1 1-4.2 15.1l-.3-.18-3.1.9.9-3-.2-.3A8.13 8.13 0 0 1 12.04 3.8zM8.6 7.5c-.2 0-.5.1-.7.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.200 5 4.400 2.500 1 3 .8 3.500.7.600-.1 1.800-.7 2-1.400.3-.7.3-1.300.2-1.400l-.5-.3-1.800-.9c-.2-.1-.4-.1-.6.100l-.8 1c-.1.200-.3.200-.5.100-.3-.1-1.100-.4-2.100-1.300-.8-.7-1.300-1.500-1.500-1.800-.1-.3 0-.4.100-.5l.4-.5.3-.4c.1-.2.100-.3 0-.5l-.9-2.100c-.2-.5-.4-.5-.6-.5z"/></svg><span class="hide-m">Order on WhatsApp</span></a>
+</div>
+</header>
+<div class="shopmid">
+<div class="panel">
+<button class="ptoggle" type="button" aria-expanded="true">Hide options</button>
+<span class="ptag">Made to order</span>
+<h2 class="ptitle">Design your own</h2>
+<div class="seg3" id="mShapes" role="group" aria-label="Shape"></div>
+<div id="mPlug" style="display:contents"></div>
+<div id="mBalRow" hidden style="display:flex;flex-direction:column;gap:8px"><label class="ptag" for="mBTxt">Your letters</label><input class="txtin" type="text" id="mBTxt" maxlength="10" autocomplete="off" autocapitalize="characters" placeholder="Type letters, e.g. HAPPY" aria-label="Letters"></div>
+<div class="ctl2" id="mWctl"><label class="ptag" for="mWn" id="mWl">Width (mm)</label><input class="numin" type="number" id="mWn" inputmode="numeric"></div>
+<input type="range" class="rng" id="mW" aria-label="Width">
+<div id="mDrow"><div class="ctl2"><label class="ptag" for="mDn" id="mDl">Depth (mm)</label><input class="numin" type="number" id="mDn" inputmode="numeric"></div>
+<input type="range" class="rng" id="mD" aria-label="Depth"></div>
+<div class="ctl2"><label class="ptag" for="mHn" id="mHl">Height (up)</label><input class="numin" type="number" id="mHn" inputmode="numeric"></div>
+<input type="range" class="rng" id="mH" aria-label="Height">
+<div id="mSlotRow" hidden><div class="ctl2"><label class="ptag" for="mSn">Slot width (where the laptop goes)</label><input class="numin" type="number" id="mSn" inputmode="numeric"></div>
+<input type="range" class="rng" id="mS" aria-label="Inner slot size"></div>
+<div id="mTopRow" hidden><div class="ctl2"><label class="ptag" for="mTpn">Top thickness (side view)</label><input class="numin" type="number" id="mTpn" inputmode="numeric"></div>
+<input type="range" class="rng" id="mTp" aria-label="Top size"></div>
+<div id="mFloorRow" hidden><div class="ctl2"><label class="ptag" for="mFn">Slot floor height (from the bottom)</label><input class="numin" type="number" id="mFn" inputmode="numeric"></div>
+<input type="range" class="rng" id="mF" aria-label="Slot floor height"></div>
+<span class="tnote" id="mSlotInfo" hidden></span>
+<div id="mCrRow" hidden><div class="ctl2"><label class="ptag" for="mCrn">Corner roundness</label><input class="numin" type="number" id="mCrn" inputmode="numeric"></div>
+<input type="range" class="rng" id="mCr" aria-label="Corner radius"></div>
+<div id="mPsRow" style="display:flex;flex-direction:column;gap:6px" hidden><span class="ptag">Pattern size</span><div class="seg4" id="mPs" role="group" aria-label="Pattern size"></div></div>
+<div id="mTexRow" style="display:flex;flex-direction:column;gap:6px" hidden><span class="ptag">Pattern style</span><div class="seg3" id="mTex" role="group" aria-label="Outer surface texture"></div></div>
+<div id="mWallRow" style="display:flex;flex-direction:column;gap:6px"><span class="ptag" id="mWallL">Wall thickness (mm)</span><div class="seg4" id="mWalls" role="group" aria-label="Wall thickness"></div><div class="seg4" id="mWallsS" role="group" aria-label="Fin thickness" hidden></div></div>
+<div id="mDivRow" style="display:flex;flex-direction:column;gap:6px"><span class="ptag">Dividers</span><div class="seg4" id="mDivs" role="group" aria-label="Number of dividers"></div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span class="ptag">Colour</span><div class="seg4" id="mCol" role="group" aria-label="Colour"></div></div>
+<div id="mPegRow" style="display:flex;flex-direction:column;gap:6px"><span class="ptag">Pegboard panel (24 × 24 cm)</span><div class="seg4 two" id="mPeg" role="group" aria-label="Pegboard panel"></div></div>
+<div id="mLockRow" style="display:flex;flex-direction:column;gap:6px"><span class="ptag">Snap lock (for tall cups and trays)</span><div class="seg4 two" id="mLock" role="group" aria-label="Snap lock"></div><span class="tnote" id="mLockNote"></span></div>
+<div class="ctl2"><label class="ptag" for="mQty">Quantity</label><input class="numin" type="number" id="mQty" min="1" max="999" value="1" inputmode="numeric"></div>
+<input class="txtin" type="text" id="mNote" maxlength="120" placeholder="Note (optional): what it will hold, special request…" aria-label="Note">
+<span class="tnote" id="mSum"></span>
+<a class="wa big keep" id="mSend" href="https://wa.me/60179016630" target="_blank" rel="noopener" aria-label="Order on WhatsApp"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.96L2 22l5.2-1.5A9.93 9.93 0 1 0 12.04 2zm0 1.8a8.13 8.13 0 1 1-4.2 15.1l-.3-.18-3.1.9.9-3-.2-.3A8.13 8.13 0 0 1 12.04 3.8zM8.6 7.5c-.2 0-.5.1-.7.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.200 5 4.400 2.500 1 3 .8 3.500.7.600-.1 1.800-.7 2-1.400.3-.7.3-1.300.2-1.400l-.5-.3-1.800-.9c-.2-.1-.4-.1-.6.100l-.8 1c-.1.200-.3.200-.5.100-.3-.1-1.100-.4-2.100-1.300-.8-.7-1.300-1.500-1.500-1.800-.1-.3 0-.4.100-.5l.4-.5.3-.4c.1-.2.100-.3 0-.5l-.9-2.100c-.2-.5-.4-.5-.6-.5z"/></svg><span >Order on WhatsApp</span></a>
+<span class="tnote">Price is quoted on WhatsApp. Preview is for illustration. Allow 1–2 mm clearance for what it holds.</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 24px 20px">
+<div style="display: flex; align-items: center; gap: 12px">
+<button class="arrow" id="mLeft2" type="button" aria-label="Rotate left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<span style="font-size: 13px; color: rgba(245, 241, 235, 0.82)">Drag the product to move it · drag empty space to turn</span>
+<button class="arrow" id="mRight2" type="button" aria-label="Rotate right"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+<div class="vmodes" role="group" aria-label="Drag mode"><button class="segb vm on" type="button" data-mode="rotate" aria-pressed="true">Rotate</button><button class="segb vm" type="button" data-mode="move" aria-pressed="false">Move</button><button class="segb vm" type="button" data-act="reset">Reset view</button><button class="segb vm" type="button" data-act="ruler" aria-pressed="false">&#128207; Ruler</button></div>
+
+</div>
+</div>
+
+<div class="ui off" id="wrapUi">
+<header class="uh" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 28px 40px">
+<span style="font-family: Montserrat, sans-serif; font-weight: 800; font-size: 28px; letter-spacing: -0.02em">meselle</span>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+<button class="ghd" id="wBackBtn" type="button" style="pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid rgba(245, 241, 235, 0.45); background: transparent; color: #F5F1EB; font-weight: 600; font-size: 14px; cursor: pointer">Back to products</button>
+<button class="ghd cust" type="button" data-go="pick">Custom product</button>
+<a class="wa" href="https://wa.me/60179016630" target="_blank" rel="noopener" aria-label="Order on WhatsApp"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.96L2 22l5.2-1.5A9.93 9.93 0 1 0 12.04 2zm0 1.8a8.13 8.13 0 1 1-4.2 15.1l-.3-.18-3.1.9.9-3-.2-.3A8.13 8.13 0 0 1 12.04 3.8zM8.6 7.5c-.2 0-.5.1-.7.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.200 5 4.400 2.500 1 3 .8 3.500.7.600-.1 1.800-.7 2-1.400.3-.7.3-1.300.2-1.400l-.5-.3-1.800-.9c-.2-.1-.4-.1-.6.100l-.8 1c-.1.200-.3.200-.5.100-.3-.1-1.100-.4-2.100-1.300-.8-.7-1.300-1.500-1.500-1.800-.1-.3 0-.4.100-.5l.4-.5.3-.4c.1-.2.100-.3 0-.5l-.9-2.100c-.2-.5-.4-.5-.6-.5z"/></svg><span class="hide-m">Order on WhatsApp</span></a>
+</div>
+</header>
+<div class="shopmid">
+<div class="panel">
+<button class="ptoggle" type="button" aria-expanded="true">Hide options</button>
+<span class="ptag">New · Chargers &amp; cables</span>
+<h2 class="ptitle">meselle wrap around</h2>
+<span class="tnote">A matte 3D printed cover sleeve for your charger or cable. Pick a pattern and a colour, then turn it around in 3D.</span>
+<div style="display:flex;flex-direction:column;gap:6px"><span class="ptag">Pattern</span><div class="seg3" id="wDes" role="group" aria-label="Pattern"></div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span class="ptag">Colour</span><div class="seg4" id="wCol" role="group" aria-label="Colour"></div></div>
+<div class="ctl2"><label class="ptag" for="wQty">Quantity</label><input class="numin" type="number" id="wQty" min="1" max="999" value="1" inputmode="numeric"></div>
+<span class="tnote" id="wSum"></span>
+<a class="wa big keep" id="wSend" href="https://wa.me/60179016630" target="_blank" rel="noopener" aria-label="Order on WhatsApp"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.96L2 22l5.2-1.5A9.93 9.93 0 1 0 12.04 2zm0 1.8a8.13 8.13 0 1 1-4.2 15.1l-.3-.18-3.1.9.9-3-.2-.3A8.13 8.13 0 0 1 12.04 3.8zM8.6 7.5c-.2 0-.5.1-.7.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.200 5 4.400 2.500 1 3 .8 3.500.7.600-.1 1.800-.7 2-1.400.3-.7.3-1.300.2-1.400l-.5-.3-1.800-.9c-.2-.1-.4-.1-.6.100l-.8 1c-.1.200-.3.200-.5.100-.3-.1-1.100-.4-2.100-1.300-.8-.7-1.300-1.500-1.500-1.800-.1-.3 0-.4.100-.5l.4-.5.3-.4c.1-.2.100-.3 0-.5l-.9-2.100c-.2-.5-.4-.5-.6-.5z"/></svg><span>Order on WhatsApp</span></a>
+<span class="tnote">Price is quoted on WhatsApp. Drag to turn it, scroll or pinch to zoom.</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 24px 20px">
+<div style="display: flex; align-items: center; gap: 12px">
+<button class="arrow" id="wLeft2" type="button" aria-label="Turn left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<span style="font-size: 13px; color: rgba(245, 241, 235, 0.82)">Drag to turn it around</span>
+<button class="arrow" id="wRight2" type="button" aria-label="Turn right"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+<div class="vmodes" role="group" aria-label="Drag mode"><button class="segb vm on" type="button" data-mode="rotate" aria-pressed="true">Rotate</button><button class="segb vm" type="button" data-mode="move" aria-pressed="false">Move</button><button class="segb vm" type="button" data-act="reset">Reset view</button></div>
+</div>
+</div>
+
+<div class="ui off" id="keyUi">
+<header class="uh" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 28px 40px">
+<span style="font-family: Montserrat, sans-serif; font-weight: 800; font-size: 28px; letter-spacing: -0.02em">meselle</span>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+<button class="ghd" id="kBackBtn" type="button" style="pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid rgba(245, 241, 235, 0.45); background: transparent; color: #F5F1EB; font-weight: 600; font-size: 14px; cursor: pointer">Change product</button>
+<button class="ghd cust" type="button" data-go="shop">Back to products</button>
+<a class="wa" href="https://wa.me/60179016630" target="_blank" rel="noopener" aria-label="Order on WhatsApp"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.96L2 22l5.2-1.5A9.93 9.93 0 1 0 12.04 2zm0 1.8a8.13 8.13 0 1 1-4.2 15.1l-.3-.18-3.1.9.9-3-.2-.3A8.13 8.13 0 0 1 12.04 3.8zM8.6 7.5c-.2 0-.5.1-.7.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.200 5 4.400 2.500 1 3 .8 3.500.7.600-.1 1.800-.7 2-1.400.3-.7.3-1.300.2-1.400l-.5-.3-1.800-.9c-.2-.1-.4-.1-.6.100l-.8 1c-.1.200-.3.200-.5.100-.3-.1-1.100-.4-2.100-1.300-.8-.7-1.300-1.500-1.500-1.800-.1-.3 0-.4.100-.5l.4-.5.3-.4c.1-.2.100-.3 0-.5l-.9-2.100c-.2-.5-.4-.5-.6-.5z"/></svg><span class="hide-m">Order on WhatsApp</span></a>
+</div>
+</header>
+<div class="shopmid">
+<div class="panel">
+<button class="ptoggle" type="button" aria-expanded="true">Hide options</button>
+<span class="ptag">New · only RM5 each</span>
+<h2 class="ptitle">Plate number keychain</h2>
+<div style="display:flex;flex-direction:column;gap:6px"><span class="ptag">Board shape</span><div class="seg3" id="kShape" role="group" aria-label="Board shape"></div></div>
+<label class="ctl"><span class="ptag">Plate number</span><input class="txtin" type="text" id="kL1" maxlength="12" value="ABC 1234" autocomplete="off" autocapitalize="characters" aria-label="Plate number"></label>
+<label class="ctl" id="kL2row"><span class="ptag">Second line (optional)</span><input class="txtin" type="text" id="kL2" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="e.g. your name" aria-label="Second line"></label>
+<div style="display:flex;flex-direction:column;gap:6px"><span class="ptag">Font</span><div class="seg3" id="kFont" role="group" aria-label="Font"></div></div>
+<label class="ctl"><span class="ptag">Text size <b id="kSizeV"></b></span><input type="range" id="kSize" min="40" max="100" step="1" value="100"></label>
+<label class="ctl"><span class="ptag">Thickness <b id="kThV"></b></span><input type="range" id="kTh" min="2" max="6" step="0.5" value="3"></label>
+<div style="display:flex;flex-direction:column;gap:6px"><span class="ptag">Board colour</span><div class="seg4" id="kCol" role="group" aria-label="Board colour"></div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span class="ptag">Text colour</span><div class="seg3" id="kTcol" role="group" aria-label="Text colour"></div></div>
+<div class="ctl2"><label class="ptag" for="kQty">Quantity</label><input class="numin" type="number" id="kQty" min="1" max="999" value="1" inputmode="numeric"></div>
+<span class="tnote" id="kSum" style="font-weight:700;color:#D9B48C;font-size:15px"></span>
+<a class="wa big keep" id="kSend" href="https://wa.me/60179016630" target="_blank" rel="noopener" aria-label="Order on WhatsApp"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.96L2 22l5.2-1.5A9.93 9.93 0 1 0 12.04 2zm0 1.8a8.13 8.13 0 1 1-4.2 15.1l-.3-.18-3.1.9.9-3-.2-.3A8.13 8.13 0 0 1 12.04 3.8zM8.6 7.5c-.2 0-.5.1-.7.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.200 5 4.400 2.500 1 3 .8 3.500.7.600-.1 1.800-.7 2-1.400.3-.7.3-1.300.2-1.400l-.5-.3-1.800-.9c-.2-.1-.4-.1-.6.100l-.8 1c-.1.200-.3.200-.5.100-.3-.1-1.100-.4-2.100-1.300-.8-.7-1.300-1.500-1.500-1.800-.1-.3 0-.4.100-.5l.4-.5.3-.4c.1-.2.100-.3 0-.5l-.9-2.100c-.2-.5-.4-.5-.6-.5z"/></svg><span>Order on WhatsApp</span></a>
+<span class="tnote">Board sizes are fixed. Preview is for illustration; fonts may differ slightly. Drag to turn it, scroll or pinch to zoom.</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 24px 20px">
+<div style="display: flex; align-items: center; gap: 12px">
+<button class="arrow" id="kLeft2" type="button" aria-label="Turn left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+<span style="font-size: 13px; color: rgba(245, 241, 235, 0.82)">Drag to turn the board</span>
+<button class="arrow" id="kRight2" type="button" aria-label="Turn right"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+</div>
+<div class="vmodes" role="group" aria-label="Drag mode"><button class="segb vm on" type="button" data-mode="rotate" aria-pressed="true">Rotate</button><button class="segb vm" type="button" data-mode="move" aria-pressed="false">Move</button><button class="segb vm" type="button" data-act="reset">Reset view</button></div>
+</div>
+</div>
+
+<div class="veil" id="veil"></div>
+</section>
+</div>
+<noscript><p style="padding:24px;text-align:center">meselle things is on Shopee Malaysia: <a href="https://shopee.com.my/addiq_rashdan">shopee.com.my/addiq_rashdan</a></p></noscript>
+
+<!-- core -->
+<script src="core/viewer.js"></script>
+<!-- data: your real 3MF meshes, keychain outlines, sphere pictures -->
+<script src="data/outlines.js"></script>
+<script src="data/models.js"></script>
+<script src="data/spheres.js"></script>
+<script src="core/registry.js"></script>
+<!-- products: one file per made-to-order product. To add a product, add its file and one line here. -->
+<script src="products/pegboard-addons.js"></script>
+<script src="products/cake-topper.js"></script>
+<script src="core/app.js"></script>
+</body>
+</html>
+<link rel="stylesheet" href="css/extra.css">
