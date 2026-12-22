@@ -27,7 +27,7 @@
       var cx = (g.min[0] + g.max[0]) / 2, cz = (g.min[2] + g.max[2]) / 2;
       var part = { pos: g.pos, idx: g.idx, col: col, pat: 0, spec: 0.4, mat: MS.T(-cx, -g.min[1], -cz) };
       return { parts: [part], W: s.W, D: s.D, H: s.H, lift: 0, cy: s.H / 2,
-        exp: { name: 'meselle ' + d.n.toLowerCase(), file: 'meselle-rod-' + m.design, flat: true, dz: 0, parts: [],
+        exp: { pub: true, name: 'meselle ' + d.n.toLowerCase(), file: 'meselle-rod-' + m.design, flat: true, dz: 0, parts: [],
           lazy: function () {
             var gg = core.dec(d.key), n = gg.pos.length / 5, out = new Float32Array(n * 5), R = d.R, mnz = 1e9, i, x, y, z, c;
             for (i = 0; i < n; i++) {

@@ -635,7 +635,11 @@
     a.href = URL.createObjectURL(blob); a.download = expData.file + '.3mf'; document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   });
-  function setExport(ex) { expData = ex; ownBtn.hidden = !(OWNER && ex); }
+  function setExport(ex) {
+    expData = ex; var pub = !!(ex && ex.pub);
+    ownBtn.hidden = !(ex && (OWNER || pub));
+    ownBtn.textContent = pub ? 'Download 3MF' : 'Download 3MF (owner)';
+  }
 
   function pbox(ps) {
     var mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
