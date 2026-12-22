@@ -1035,6 +1035,8 @@
     var bal = isBalS(made.shape), PL = MZ.get(made.shape), plu = (PL && PL.use) || {}, silk = bal || !!(PL && PL.colors === 'silk');
     syncPlug(PL);
     $('mBalRow').hidden = !bal; $('mBalRow').style.display = bal ? 'flex' : 'none'; $('mWctl').style.display = (bal || plu.w === false) ? 'none' : ''; $('mW').style.display = (bal || plu.w === false) ? 'none' : '';
+    $('mHn').parentNode.style.display = plu.h === false ? 'none' : ''; $('mH').style.display = plu.h === false ? 'none' : '';
+    $('mhSize').style.display = PL && plu.w === false && plu.d === false && plu.h === false ? 'none' : '';
     $('mHl').textContent = PL ? PL.labels(made).h : bal ? 'Letter height (mm)' : 'Height (up)';
     $('mBTxt').maxLength = 10; if (document.activeElement !== $('mBTxt')) $('mBTxt').value = made.txt || '';
     if (colMode !== (silk ? 'silk' : 'basic')) { colMode = silk ? 'silk' : 'basic'; $('mCol').innerHTML = ''; mkSeg($('mCol'), silk ? SILK : BASIC, 'col'); if (!COLN[made.col] || (silk && !SILK.some(function (c) { return c[0] === made.col; })) || (!silk && !BASIC.some(function (c) { return c[0] === made.col; }))) made.col = silk ? 'gold' : 'white'; }
@@ -1133,7 +1135,7 @@
       var mm = document.createElement('span'); mm.className = 'stu'; mm.textContent = inp.id === 'mQty' ? 'pcs' : 'mm';
       row.appendChild(grp); grp.appendChild(mk(-1)); grp.appendChild(inp); grp.appendChild(mk(1)); grp.appendChild(mm);
     });
-    var first = document.querySelector('#madeUi .ctl2'); heading(first, 'Size');
+    var first = document.querySelector('#madeUi .ctl2'); heading(first, 'Size').id = 'mhSize';
     var pat = $('mTexRow'); heading(pat, 'Look').id = 'mhLook';
     heading($('mCol').parentNode, 'Colour');
   })();
@@ -1582,6 +1584,7 @@
     if (g === 'wrap') { wrapCam = true; go('wrap'); }
     else if (g === 'key') { kCam = true; go('key'); }
     else if (g === 'balloon') { made.shape = 'balloon'; Object.keys(DEFAULTS.balloon).forEach(function (k) { made[k] = DEFAULTS.balloon[k]; }); madeCam = true; go('made'); }
+    else if (MZ.get(g)) { made.shape = g; Object.keys(MZ.get(g).defaults).forEach(function (k) { made[k] = MZ.get(g).defaults[k]; }); madeCam = true; go('made'); }
     else if (g === 'stand') { made.shape = 'stand'; Object.keys(DEFAULTS.stand).forEach(function (k) { made[k] = DEFAULTS.stand[k]; }); madeCam = true; go('made'); }
     else { made.shape = 'tray'; Object.keys(DEFAULTS.tray).forEach(function (k) { made[k] = DEFAULTS.tray[k]; }); madeCam = true; go('made'); }
   }
@@ -1686,6 +1689,18 @@
     };
   }
 
+  // pop-up ads that live in product files (product.ad): one canvas each, built the first time it is shown
+  var popAds = {};
+  function popPlugBuild(PL) {
+    if (popAds[PL.id] !== undefined) return popAds[PL.id];
+    var cv = document.createElement('canvas'), v = null, b;
+    cv.className = 'psc'; $('useVp').insertBefore(cv, $('useVp').firstChild);
+    try { v = new GLV.Viewer(cv, { yaw: 0.0, pitch: 0.1, dist: PL.ad.dist || 520, auto: 0, noPan: true, minD: 100, maxD: 1000, fov: 0.6, t: PL.ad.t || [0, 100, 0] }); } catch (e) { v = null; }
+    if (!v || !v.ok) { cv.parentNode.removeChild(cv); popAds[PL.id] = null; return null; }
+    b = PL.ad.build(MZ.core); v.setParts(b.parts);
+    v.tick = function (now) { b.tick(v, (now - popT0) / 1000); v.dirty = true; };
+    popAds[PL.id] = { v: v, cv: cv }; return popAds[PL.id];
+  }
   var psc = null, psCur = -1, PSORD = [['facets', 'white'], ['dimples', 'black'], ['waffle', 'white'], ['ripples', 'black'], ['spiral', 'white'], ['watch', 'black']], PSNAME = ['Facets', 'Dimples', 'Waffle', 'Ripples', 'Spiral', 'Apple Watch'];
   function popSpriteBuild() {
     if (psc) return; var cv = document.createElement('canvas'); cv.className = 'psp'; cv.width = cv.height = 560; $('useVp').insertBefore(cv, $('useVp').firstChild); psc = cv;
@@ -1701,8 +1716,14 @@
   }
   function popShow() {
     if (popOpen) return;
-    popKind = 'sphere';
+    var kinds = MZ.products.filter(function (q) { return q.ad; }).map(function (q) { return q.id; }).concat(['sphere']);
+    popKind = kinds[popRound++ % kinds.length];
     if (!popDefs) popDefs = { h: pop.querySelector('h3').textContent, p: pop.querySelector('.ub p').textContent, g: pop.querySelector('.go').textContent, c: pop.querySelector('.lt small').textContent };
+    if (MZ.get(popKind) && MZ.get(popKind).ad) {
+      var AD = MZ.get(popKind).ad;
+      if (popPlugBuild(MZ.get(popKind))) { pop.querySelector('h3').textContent = AD.title; pop.querySelector('.ub p').textContent = AD.text; pop.querySelector('.go').textContent = AD.go; pop.querySelector('.lt small').textContent = AD.tag; }
+      else popKind = 'sphere';
+    }
     if (popKind === 'sphere') {
       pop.querySelector('h3').textContent = "Charge like it's floating"; pop.querySelector('.ub p').textContent = 'Snap your phone on by magnet and it floats at a comfortable angle, charging. Five textures plus an Apple Watch sphere. Pick yours.'; pop.querySelector('.go').textContent = 'See the spheres'; pop.querySelector('.lt small').textContent = 'Sphere collection';
       popSpriteBuild(); psCur = -1;
@@ -1712,7 +1733,7 @@
       popBalloonBuild(); if (!pb) popKind = 'laptop';
     }
     if (popKind === 'laptop') { pop.querySelector('h3').textContent = popDefs.h; pop.querySelector('.ub p').textContent = popDefs.p; pop.querySelector('.go').textContent = popDefs.g; if (!popImgs.length) popBuild(); }
-    popImgs.forEach(function (im) { im.style.display = popKind === 'laptop' ? '' : 'none'; }); if (psc) psc.style.display = popKind === 'sphere' ? 'block' : 'none'; if (pv) pv.cv.style.display = 'none'; if (pb) pb.cv.style.display = popKind === 'balloon' ? 'block' : 'none';
+    popImgs.forEach(function (im) { im.style.display = popKind === 'laptop' ? '' : 'none'; }); if (psc) psc.style.display = popKind === 'sphere' ? 'block' : 'none'; if (pv) pv.cv.style.display = 'none'; if (pb) pb.cv.style.display = popKind === 'balloon' ? 'block' : 'none'; Object.keys(popAds).forEach(function (id) { if (popAds[id]) popAds[id].cv.style.display = id === popKind ? 'block' : 'none'; });
     popOpen = true; popT0 = performance.now(); pop.hidden = false; popSlide = 0; clearInterval(popTm); if (popKind === 'laptop') { popCycle(); popTm = setInterval(popCycle, 4800); } requestAnimationFrame(function () { pop.classList.add('on'); });
   }
   function popHide(count) {
@@ -1722,7 +1743,7 @@
   }
   pop.querySelector('.ux').addEventListener('click', function () { popHide(true); });
   pop.querySelector('.no').addEventListener('click', function () { popHide(true); });
-  pop.querySelector('.go').addEventListener('click', function () { popHide(false); popNext = Infinity; if (popKind === 'sphere') { setRoom('sphere'); go('pick'); } else if (popKind === 'balloon') openHome('balloon'); else openHome('stand'); });
+  pop.querySelector('.go').addEventListener('click', function () { popHide(false); popNext = Infinity; if (popKind === 'sphere') { setRoom('sphere'); go('pick'); } else if (popKind === 'balloon') openHome('balloon'); else if (MZ.get(popKind)) openHome(popKind); else openHome('stand'); });
   setInterval(function () {
     if (popOpen) { if (st.phase !== 'home' && st.phase !== 'shop') popHide(false); return; }
     if (Date.now() >= popNext && (st.phase === 'home' || st.phase === 'shop') && popDismissed() < 2) popShow();
@@ -1732,6 +1753,7 @@
     var ph = st.phase;
     if (popOpen && popKind === 'sphere' && psc) popSpriteDraw(now);
     if (popOpen && popKind === 'balloon' && pb) pb.frame(now);
+    if (popOpen && popAds[popKind]) popAds[popKind].v.frame(now);
     if ((ph === 'made' || ph === 'pick' || ph === 'wrap' || ph === 'key') && gv) gv.frame(now);
     else if (ph === 'home') { var a = ensureAd(); if (a) a.frame(now); }
     requestAnimationFrame(loop);

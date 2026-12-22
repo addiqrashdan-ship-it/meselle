@@ -301,17 +301,48 @@
 </div>
 <noscript><p style="padding:24px;text-align:center">meselle things is on Shopee Malaysia: <a href="https://shopee.com.my/addiq_rashdan">shopee.com.my/addiq_rashdan</a></p></noscript>
 
+<script>window.MZMISS=[];window.mzMiss=function(f){window.MZMISS.push(f)};
+/* if core/registry.js is missing the shop still opens, without the new products */
+window.MZ_FALLBACK = { products: [], core: null, register: function () {}, get: function () { return null; } };</script>
 <!-- core -->
-<script src="core/viewer.js"></script>
+<script src="core/viewer.js" onerror="window.mzMiss('core/viewer.js')"></script>
 <!-- data: your real 3MF meshes, keychain outlines, sphere pictures -->
-<script src="data/outlines.js"></script>
-<script src="data/models.js"></script>
-<script src="data/spheres.js"></script>
-<script src="core/registry.js"></script>
+<script src="data/outlines.js" onerror="window.mzMiss('data/outlines.js')"></script>
+<script src="data/models-wraps-1.js" onerror="window.mzMiss('data/models-wraps-1.js')"></script>
+<script src="data/models-wraps-2.js" onerror="window.mzMiss('data/models-wraps-2.js')"></script>
+<script src="data/models-wraps-3.js" onerror="window.mzMiss('data/models-wraps-3.js')"></script>
+<script src="data/models-wraps-4.js" onerror="window.mzMiss('data/models-wraps-4.js')"></script>
+<script src="data/models-wraps-5.js" onerror="window.mzMiss('data/models-wraps-5.js')"></script>
+<script src="data/models-pegboard-panel.js" onerror="window.mzMiss('data/models-pegboard-panel.js')"></script>
+<script src="data/models-trays-cups.js" onerror="window.mzMiss('data/models-trays-cups.js')"></script>
+<script src="data/models-rods.js" onerror="window.mzMiss('data/models-rods.js')"></script>
+<script src="data/sphere-facets.js" onerror="window.mzMiss('data/sphere-facets.js')"></script>
+<script src="data/sphere-dimples.js" onerror="window.mzMiss('data/sphere-dimples.js')"></script>
+<script src="data/sphere-waffle.js" onerror="window.mzMiss('data/sphere-waffle.js')"></script>
+<script src="data/sphere-ripples.js" onerror="window.mzMiss('data/sphere-ripples.js')"></script>
+<script src="data/sphere-spiral.js" onerror="window.mzMiss('data/sphere-spiral.js')"></script>
+<script src="data/sphere-watch.js" onerror="window.mzMiss('data/sphere-watch.js')"></script>
+<script src="core/registry.js" onerror="window.mzMiss('core/registry.js')"></script>
+<script>if (!window.MZ) window.MZ = window.MZ_FALLBACK;</script>
 <!-- products: one file per made-to-order product. To add a product, add its file and one line here. -->
-<script src="products/pegboard-addons.js"></script>
-<script src="products/cake-topper.js"></script>
-<script src="core/app.js"></script>
+<script src="products/pegboard-addons.js" onerror="window.mzMiss('products/pegboard-addons.js')"></script>
+<script src="products/cake-topper.js" onerror="window.mzMiss('products/cake-topper.js')"></script>
+<script src="products/fishing-rod-holster.js" onerror="window.mzMiss('products/fishing-rod-holster.js')"></script>
+<script>
+/* safety net: if an upload was not finished, keep the buttons working and say which files are missing */
+if (typeof MODELS === 'undefined') window.MODELS = {};
+if (typeof OUTL === 'undefined') window.OUTL = {};
+if (typeof SPR === 'undefined') window.SPR = {};
+if (typeof SPH === 'undefined') window.SPH = {};
+window.addEventListener('load', function () {
+  if (!window.MZMISS.length) return;
+  var d = document.createElement('div');
+  d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;pointer-events:none;background:#b3261e;color:#fff;font:600 13px/1.4 system-ui,sans-serif;padding:10px 14px;text-align:center';
+  d.textContent = 'Upload not finished. Missing files: ' + window.MZMISS.join(', ');
+  document.body.appendChild(d);
+});
+</script>
+<script src="core/app.js" onerror="window.mzMiss('core/app.js')"></script>
 </body>
 </html>
 <link rel="stylesheet" href="css/extra.css">
