@@ -34,10 +34,10 @@ MZ.register({
 });
 ```
 
-Look at `pegboard-addons.js` (uses your real hooks) and `cake-topper.js` (text to flat letters) as working examples.
+Look at `cake-topper.js` (text to flat letters) as working examples.
 Your real meshes are in `data/models-*.js`: `cupB`, `trayC`, `trayD`, `panel` ...
 
 
 ## Products already here
-- `pegboard-addons.js`, `cake-topper.js`, `fishing-rod-holster.js`, `concrete-roller.js` (paint-roller sleeve that presses textures into concrete; also shows how to animate the preview with `anim` and `pickAnim`)
+- `cake-topper.js`, `fishing-rod-holster.js`, `concrete-roller.js` (paint-roller sleeve that presses textures into concrete; also shows how to animate the preview with `anim` and `pickAnim`)
 - `roller-stamp-preview.js` is not a product: it draws the complete roller stamp for the picker card.

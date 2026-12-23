@@ -12,7 +12,6 @@ data/
   sphere-*.js         the sphere pictures, one file per sphere
   outlines.js         the keychain board outlines
 products/
-  pegboard-addons.js  hook / hook rack / shelf  (uses your real hooks)
   cake-topper.js      flat cute-font cake topper
   README.md           how to add the next product
 roller-stamp.html     (separate page, unchanged)
@@ -22,7 +21,7 @@ roller-stamp.html     (separate page, unchanged)
 Upload everything in this folder (keep the folder names). Files with the same name are replaced.
 
 ## Add a new product
-1. Make a new file in `products/` (copy `pegboard-addons.js` and change it).
+1. Make a new file in `products/` (copy `cake-topper.js` and change it).
 2. Add ONE line to `index.html`, next to the other product lines:
    `<script src="products/your-product.js"></script>`
 3. Upload the new file and `index.html`. Nothing else changes.
