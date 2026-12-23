@@ -1000,11 +1000,13 @@
     labs.push({ k: 'w', txt: (r.wTxt || 'Width ') + W + ' mm', p: [0, y0 + 2, D / 2 + 30] });
     labs.push({ k: 'h', txt: H + ' mm', p: [-W / 2 - 34, y0 + H / 2, D / 2] });
     labs.push({ k: 'd', txt: D + ' mm', p: [W / 2 + 36, y0 + 2, 0] });
+    if (r.noDims) { labs = []; ls = []; }
     (r.labs || []).forEach(function (L) { labs.push(L); }); (r.ls || []).forEach(function (L) { ls.push(L); });
     if (!r.noCard) labs.push({ k: 'c', txt: 'bank card', p: [-W / 2 - 80, 5, -D / 2 + 50] });
     labs.forEach(function (L) { L.ref = true; });
     sendScene(parts, [MS.grid(200, 20)].concat(MS.lineSet(ls, act)), labs, madeCam ? Object.assign(fit(W, D, r.fitH || H, r.cy != null ? r.cy : lift + H / 2, r.ex || 0), r.cam || {}) : null, act, 0);
     gv.refBox = [-W / 2, lift, -D / 2, W / 2, lift + H, D / 2]; gv.refIdx = r.noCard ? -1 : parts.length - 1; gv.refCard = [-W / 2 - 80, 5, -D / 2 + 50]; gv.refAny = false; gv.dirty = true;
+    if (r.anim) { var an0 = null; gv.tick = function (now) { if (an0 == null) an0 = now; r.anim(gv, (now - an0) / 1000, 1); gv.dirty = true; }; }
     madeCam = false;
   }
   var plugFor = null, plugT = 0;
@@ -1221,10 +1223,13 @@
     var spin = [], k0;
     function real(key, c, x) { var d = dec(key), cx = (d.min[0] + d.max[0]) / 2, cz = (d.min[2] + d.max[2]) / 2; return { pos: d.pos, idx: d.idx, col: c, spec: 0.3, mat: MS.T(x - cx, -d.min[1], -cz) }; }
     if (id === 'show') { showcase(parts); return; }
-    if (id === 'tray' || id === 'cup') { var rr0 = MS.stretch(dec(id === 'cup' ? 'cupB' : 'trayC'), id === 'cup' ? CUPCFG : TRAYCFG, DEFAULTS[id].w, DEFAULTS[id].d, DEFAULTS[id].h, id === 'cup' ? tan : col); parts.push(rr0.part); spin.push({ i: [parts.length - 1], w: 0.7 }); }
+    var pkAnim = null, pkOff = 0;
+    if (id === 'roller' && MZ.stampHero) { pkAnim = MZ.stampHero(MZ.core); parts = pkAnim.parts.slice(); }
+    else if (id === 'tray' || id === 'cup') { var rr0 = MS.stretch(dec(id === 'cup' ? 'cupB' : 'trayC'), id === 'cup' ? CUPCFG : TRAYCFG, DEFAULTS[id].w, DEFAULTS[id].d, DEFAULTS[id].h, id === 'cup' ? tan : col); parts.push(rr0.part); spin.push({ i: [parts.length - 1], w: 0.7 }); }
     else if (id === 'traycup') { [['trayC', col, -95], ['cupA', tan, 5], ['cupB', MS.COLS.grey, 85]].forEach(function (r, n) { parts.push(real(r[0], r[1], r[2])); spin.push({ i: [parts.length - 1], w: 0.7 - n * 0.12 }); }); }
     else if (id === 'stand') { var S = MS.stand({ w: 85, d: 45, h: 80, tp: 45, s: 20, f: 10, tex: 'reed', ps: 22, cr: 8, res: 0.8, col: 'white' }); k0 = parts.length; parts = parts.concat(S.parts); spin.push({ i: [k0], w: 0.6 }); }
     else if (id === 'balloon') { var bgp = balloonGeo('HI!', 60, 12, false, 0.9); k0 = parts.length; parts.push({ stride: 8, pos: bgp.pos, idx: bgp.idx, col: MS.COLS.gold, pat: 0, spec: 0.95, bump: 0, mat: MS.T(0, 0, 0) }); spin.push({ i: [k0], w: 0.6 }); }
+    else if (MZ.get(id) && MZ.get(id).pickAnim) { pkAnim = MZ.get(id).pickAnim(MZ.core); pkOff = parts.length; pkAnim.parts.forEach(function (q) { parts.push(q); }); }
     else if (MZ.get(id)) { var PR = MZ.get(id).preview(MZ.core); k0 = parts.length; PR.forEach(function (q) { parts.push(q); }); spin.push({ i: PR.map(function (q, n) { return k0 + n; }), w: 0.6 }); }
     else if (id === 'raiser') { var RR = MS.raiser({ w: 150, d: 75, h: 75, cr: 10, col: 'white' }); k0 = parts.length; parts = parts.concat(RR.parts); spin.push({ i: [k0], w: 0.6 }); }
     else if (id === 'roller') {
@@ -1241,7 +1246,8 @@
     else {
       [[-85, 60], [0, 100], [85, 40]].forEach(function (p) { var mb = new GLV.MB(); mb.box(-28, 0, -28, 28, p[1], 28); parts.push(MS.part(mb, tan, { mat: MS.T(p[0], 0, 0), spec: 0.2 })); spin.push({ i: [parts.length - 1], w: 0.6 }); });
     }
-    sendScene(parts, id === 'key' ? [] : [MS.grid(200, 20)], [], id === 'key' ? { yaw: 0.45, pitch: 0.12, dist: 160, t: [0, 24, 0] } : id === 'roller' ? { yaw: 0.7, pitch: 0.3, dist: 190, t: [0, 28, 0] } : { yaw: 0.7, pitch: 0.38, dist: 380, t: [0, 55, 0] }, '', 0, spin);
+    sendScene(parts, id === 'key' ? [] : [MS.grid(200, 20)], [], id === 'key' ? { yaw: 0.45, pitch: 0.12, dist: 160, t: [0, 24, 0] } : pkAnim && pkAnim.cam ? pkAnim.cam : id === 'roller' ? { yaw: 0.7, pitch: 0.3, dist: 190, t: [0, 28, 0] } : { yaw: 0.7, pitch: 0.38, dist: 380, t: [0, 55, 0] }, '', 0, spin);
+    if (pkAnim) { var pkv = ensureGL(), pk0 = null; if (pkv) pkv.tick = function (now) { if (pk0 == null) pk0 = now; pkAnim.tick(pkv, (now - pk0) / 1000, pkOff); }; }
   }
   var pkKey = -1;
   function applyPick() {
