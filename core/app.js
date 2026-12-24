@@ -1607,7 +1607,7 @@
   // ---------- "in use" popup: a laptop slides into two stands, shown now and then on the front page ----------
   var pop = document.createElement('div'); pop.id = 'usePop'; pop.hidden = true;
   pop.innerHTML = '<style>#usePop{position:fixed;right:22px;bottom:22px;width:420px;max-width:calc(100vw - 24px);z-index:60;border-radius:22px;overflow:hidden;background:#17171a;color:#F5F1EB;border:1px solid rgba(245,241,235,.22);box-shadow:0 24px 60px rgba(0,0,0,.55);transform:translateY(24px);opacity:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s}#usePop.on{transform:none;opacity:1}#usePop .uv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}#usePop .uv img.on{opacity:1;animation:kbz 6.5s ease-out forwards}@keyframes kbz{from{transform:scale(1)}to{transform:scale(1.035)}}#usePop .uv{position:relative;height:262px;overflow:hidden;background:radial-gradient(ellipse 40% 55% at 80% 16%,rgba(255,206,140,.62),transparent 70%),radial-gradient(circle at 12% 30%,rgba(255,190,110,.35) 0 9px,transparent 10px),radial-gradient(circle at 20% 22%,rgba(255,214,160,.28) 0 14px,transparent 15px),radial-gradient(circle at 31% 36%,rgba(255,180,100,.22) 0 7px,transparent 8px),radial-gradient(circle at 64% 28%,rgba(255,220,170,.22) 0 11px,transparent 12px),linear-gradient(180deg,#2c2621 0%,#3d342b 46%,#1b1714 100%)}#usePop .vg{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 100% at 50% 45%,transparent 55%,rgba(0,0,0,.62) 100%)}#usePop .gr{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.16;mix-blend-mode:overlay;background-image:url(data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%22160%22%20height=%22160%22%3E%3Cfilter%20id=%22n%22%3E%3CfeTurbulence%20type=%22fractalNoise%22%20baseFrequency=%22.9%22%20numOctaves=%222%22/%3E%3C/filter%3E%3Crect%20width=%22160%22%20height=%22160%22%20filter=%22url(%2523n)%22/%3E%3C/svg%3E);animation:grn .6s steps(3) infinite}@keyframes grn{0%{background-position:0 0}33%{background-position:-40px 30px}66%{background-position:25px -35px}100%{background-position:0 0}}#usePop .fl{position:absolute;top:-20%;bottom:-20%;width:26%;left:-40%;z-index:1;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,226,180,.16),transparent);transform:skewX(-18deg);animation:flr 7s ease-in-out infinite}@keyframes flr{0%,20%{left:-40%}70%,100%{left:120%}}#usePop .lt{position:absolute;left:14px;bottom:calc(9% + 8px);z-index:2;pointer-events:none;font:800 15px/1 Montserrat,sans-serif;letter-spacing:-.01em;color:#F5F1EB;text-shadow:0 1px 8px rgba(0,0,0,.7)}#usePop .lt small{display:block;margin-top:4px;font:500 10px/1 Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#D9B48C}#usePop canvas{width:100%;height:100%;display:block;touch-action:pan-y}#usePop .uv:before,#usePop .uv:after{content:"";position:absolute;left:0;right:0;height:9%;background:#000;z-index:1;pointer-events:none}#usePop .uv:before{top:0}#usePop .uv:after{bottom:0}#usePop .ux{position:absolute;top:10px;right:10px;z-index:2;width:30px;height:30px;border-radius:50%;border:1px solid rgba(245,241,235,.4);background:rgba(0,0,0,.45);color:#F5F1EB;font-size:16px;line-height:1;cursor:pointer}#usePop .ub{padding:14px 18px 18px}#usePop h3{margin:0 0 4px;font-size:18px;line-height:1.25}#usePop p{margin:0 0 12px;font-size:13px;line-height:1.45;color:rgba(245,241,235,.78)}#usePop .ur{display:flex;gap:8px}#usePop .ur button{flex:1;min-height:40px;border-radius:999px;font:600 13px/1 inherit;cursor:pointer;border:1px solid rgba(245,241,235,.4);background:transparent;color:#F5F1EB}#usePop .ur button.go{background:#F5F1EB;color:#17171a;border-color:#F5F1EB}@media (max-width:900px){#usePop{right:12px;left:12px;bottom:12px;width:auto}#usePop .uv{height:200px}}</style>' +
-    '<div class="uv" id="useVp"><div class="vg"></div><div class="fl"></div><div class="gr"></div><div class="lt">meselle<small>Multipurpose stand</small></div><button class="ux" type="button" aria-label="Close">×</button></div>' +
+    '<div class="uv" id="useVp"><img class="poster" alt="" hidden><div class="vg"></div><div class="fl"></div><div class="gr"></div><div class="lt">meselle<small>Multipurpose stand</small></div><button class="ux" type="button" aria-label="Close">×</button></div>' +
     '<div class="ub"><h3>Your laptop, standing upright</h3><p>Real meselle stands, real MacBooks. Each stand holds your laptop upright on its edge, frees your desk and keeps it ready to grab. Made in the size you choose.</p><div class="ur"><button type="button" class="go">Design your stand</button><button type="button" class="no">Not now</button></div></div>';
   document.body.appendChild(pop);
   var popOpen = false, popNext = Date.now() + 8000, popT0 = 0;
@@ -1728,15 +1728,17 @@
     if (popOpen) return;
     var kinds = MZ.products.filter(function (q) { return q.ad; }).map(function (q) { return q.id; }).concat(['sphere']);
     popKind = kinds[popRound++ % kinds.length];
+    var POSTER = { sphere: ['data/ad-sphere.jpg', 'Sphere MagSafe charger stand'], rod: ['data/ad-rod.jpg', 'Belt clip fishing rod holder'] }, poImg = pop.querySelector('.poster'), poUv = pop.querySelector('.uv');
     if (!popDefs) popDefs = { h: pop.querySelector('h3').textContent, p: pop.querySelector('.ub p').textContent, g: pop.querySelector('.go').textContent, c: pop.querySelector('.lt small').textContent };
     if (MZ.get(popKind) && MZ.get(popKind).ad) {
       var AD = MZ.get(popKind).ad;
-      if (popPlugBuild(MZ.get(popKind))) { pop.querySelector('h3').textContent = AD.title; pop.querySelector('.ub p').textContent = AD.text; pop.querySelector('.go').textContent = AD.go; pop.querySelector('.lt small').textContent = AD.tag; }
+      if (POSTER[popKind] || popPlugBuild(MZ.get(popKind))) { pop.querySelector('h3').textContent = AD.title; pop.querySelector('.ub p').textContent = AD.text; pop.querySelector('.go').textContent = AD.go; pop.querySelector('.lt small').textContent = AD.tag; }
       else popKind = 'sphere';
     }
     if (popKind === 'sphere') {
+      /* the poster replaces the little 3D sprite */
       pop.querySelector('h3').textContent = "Charge like it's floating"; pop.querySelector('.ub p').textContent = 'Snap your phone on by magnet and it floats at a comfortable angle, charging. Five textures plus an Apple Watch sphere. Pick yours.'; pop.querySelector('.go').textContent = 'See the spheres'; pop.querySelector('.lt small').textContent = 'Sphere collection';
-      popSpriteBuild(); psCur = -1;
+      if (!POSTER.sphere) { popSpriteBuild(); psCur = -1; }
     }
     if (popKind === 'balloon') {
       pop.querySelector('h3').textContent = 'Print your own balloon letters'; pop.querySelector('.ub p').textContent = 'Type any letters. They print puffed up like real balloons, with wrinkles and shine. Best in silk filament.'; pop.querySelector('.go').textContent = 'Make my letters'; pop.querySelector('.lt small').textContent = 'Balloon letters';
@@ -1744,8 +1746,11 @@
     }
     if (popKind === 'laptop') { pop.querySelector('h3').textContent = popDefs.h; pop.querySelector('.ub p').textContent = popDefs.p; pop.querySelector('.go').textContent = popDefs.g; if (!popImgs.length) popBuild(); }
     popImgs.forEach(function (im) { im.style.display = popKind === 'laptop' ? '' : 'none'; }); if (psc) psc.style.display = popKind === 'sphere' ? 'block' : 'none'; if (pv) pv.cv.style.display = 'none'; if (pb) pb.cv.style.display = popKind === 'balloon' ? 'block' : 'none'; Object.keys(popAds).forEach(function (id) { if (popAds[id]) popAds[id].cv.style.display = id === popKind ? 'block' : 'none'; });
+    var po = POSTER[popKind]; if (po) { poImg.src = po[0]; poImg.alt = po[1]; poImg.hidden = false; popImgs.forEach(function (im) { im.style.display = 'none'; }); if (psc) psc.style.display = 'none'; if (pb) pb.cv.style.display = 'none'; Object.keys(popAds).forEach(function (id) { if (popAds[id]) popAds[id].cv.style.display = 'none'; }); } else poImg.hidden = true;
+    poUv.classList.toggle('po', !!po);
     popOpen = true; popT0 = performance.now(); pop.hidden = false; popSlide = 0; clearInterval(popTm); if (popKind === 'laptop') { popCycle(); popTm = setInterval(popCycle, 4800); } requestAnimationFrame(function () { pop.classList.add('on'); });
   }
+  function POSTER_ON() { var im = pop.querySelector('.poster'); return !!(im && !im.hidden); }
   function popHide(count) {
     popOpen = false; clearInterval(popTm); pop.classList.remove('on'); setTimeout(function () { if (!popOpen) pop.hidden = true; }, 520);
     popNext = Date.now() + 90000;
@@ -1761,7 +1766,7 @@
 
   function loop(now) {
     var ph = st.phase;
-    if (popOpen && popKind === 'sphere' && psc) popSpriteDraw(now);
+    if (popOpen && popKind === 'sphere' && psc && !POSTER_ON()) popSpriteDraw(now);
     if (popOpen && popKind === 'balloon' && pb) pb.frame(now);
     if (popOpen && popAds[popKind]) popAds[popKind].v.frame(now);
     if ((ph === 'made' || ph === 'pick' || ph === 'wrap' || ph === 'key') && gv) gv.frame(now);

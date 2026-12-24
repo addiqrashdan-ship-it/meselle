@@ -120,7 +120,7 @@ var GLV = (function () {
       }
       q.vb = mk(gl, p.pos, gl.ARRAY_BUFFER); q.ib = mk(gl, p.idx, gl.ELEMENT_ARRAY_BUFFER); return q;
     });
-    this.dirty = true;
+    this.occ = null; this.dirty = true;
   };
   Viewer.prototype.setLines = function (lines) {
     if (!this.ok) return; var gl = this.gl;
@@ -144,6 +144,51 @@ var GLV = (function () {
     if (sp[0] < mnx + px || sp[0] > mxx - px || sp[1] < mny + py || sp[1] > mxy - py) return false;
     var e = this.eye(), c = [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2];
     return any || Math.hypot(e[0] - pt[0], e[1] - pt[1], e[2] - pt[2]) < Math.hypot(e[0] - c[0], e[1] - c[1], e[2] - c[2]);
+  };
+
+  // real occlusion for the measurement labels: the product's surface is marked into a coarse grid once,
+  // then a label hides whenever the line from the camera to it passes through the product (the label is "behind" it)
+  Viewer.prototype.occSig = function () {
+    var sig = 0, self = this; this.parts.forEach(function (p, i) { if (i < (self.occFrom || 1) || i === self.refIdx) return; for (var k = 0; k < 16; k++) sig += p.mat[k] * (k + 1) * (i + 1); sig += p.n * 1e-6; });
+    return sig;
+  };
+  Viewer.prototype.buildOcc = function () {
+    var self = this, from = this.occFrom || 1, P = [], mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9], i, k;
+    this.parts.forEach(function (p, pi) { if (pi < from || pi === self.refIdx || p.alpha < 0.5 || !p.cp) return; P.push(p); });
+    this.occ = { sig: this.occSig(), g: null };
+    if (!P.length) return;
+    function tv(p, vi, o) { var m = p.mat, s = p.cs, x = p.cp[vi * s], y = p.cp[vi * s + 1], z = p.cp[vi * s + 2]; o[0] = m[0] * x + m[4] * y + m[8] * z + m[12]; o[1] = m[1] * x + m[5] * y + m[9] * z + m[13]; o[2] = m[2] * x + m[6] * y + m[10] * z + m[14]; }
+    var a = [0, 0, 0];
+    P.forEach(function (p) { var n = p.cp.length / p.cs; for (i = 0; i < n; i += 3) { tv(p, i, a); for (k = 0; k < 3; k++) { if (a[k] < mn[k]) mn[k] = a[k]; if (a[k] > mx[k]) mx[k] = a[k]; } } });
+    var ext = Math.max(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]); if (!(ext > 0)) return;
+    var cell = ext / 64, nx = Math.ceil((mx[0] - mn[0]) / cell) + 3, ny = Math.ceil((mx[1] - mn[1]) / cell) + 3, nz = Math.ceil((mx[2] - mn[2]) / cell) + 3, g = new Uint8Array(nx * ny * nz);
+    var A = [0, 0, 0], B = [0, 0, 0], C = [0, 0, 0], j, u, w, q, nn, x, y, z;
+    P.forEach(function (p) {
+      var ci = p.ci;
+      for (i = 0; i < ci.length; i += 3) {
+        tv(p, ci[i], A); tv(p, ci[i + 1], B); tv(p, ci[i + 2], C);
+        var e = Math.max(Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]), Math.hypot(C[0] - A[0], C[1] - A[1], C[2] - A[2]), Math.hypot(C[0] - B[0], C[1] - B[1], C[2] - B[2]));
+        nn = Math.min(160, Math.max(1, Math.ceil(e / (cell * 0.5))));
+        for (j = 0; j <= nn; j++) for (q = 0; q <= nn - j; q++) {
+          u = j / nn; w = q / nn; x = A[0] + (B[0] - A[0]) * u + (C[0] - A[0]) * w; y = A[1] + (B[1] - A[1]) * u + (C[1] - A[1]) * w; z = A[2] + (B[2] - A[2]) * u + (C[2] - A[2]) * w;
+          g[(Math.floor((z - mn[2]) / cell) + 1) * nx * ny + (Math.floor((y - mn[1]) / cell) + 1) * nx + Math.floor((x - mn[0]) / cell) + 1] = 1;
+        }
+      }
+    });
+    this.occ = { sig: this.occ.sig, g: g, mn: mn, mx: mx, cell: cell, nx: nx, ny: ny, nz: nz };
+  };
+  Viewer.prototype.occluded = function (pt) {
+    if (this.tick) return false;
+    if (!this.occ || this.occ.sig !== this.occSig()) this.buildOcc();
+    var o = this.occ; if (!o || !o.g) return false;
+    var e = this.eye(), dx = pt[0] - e[0], dy = pt[1] - e[1], dz = pt[2] - e[2], len = Math.hypot(dx, dy, dz), step = o.cell * 0.4, n = Math.floor((len - o.cell * 3) / step), i, x, y, z, ix, iy, iz;
+    for (i = 0; i < n; i++) {
+      x = e[0] + dx * (i * step / len); y = e[1] + dy * (i * step / len); z = e[2] + dz * (i * step / len);
+      if (x < o.mn[0] - o.cell || y < o.mn[1] - o.cell || z < o.mn[2] - o.cell || x > o.mx[0] + o.cell || y > o.mx[1] + o.cell || z > o.mx[2] + o.cell) continue;
+      ix = Math.floor((x - o.mn[0]) / o.cell) + 1; iy = Math.floor((y - o.mn[1]) / o.cell) + 1; iz = Math.floor((z - o.mn[2]) / o.cell) + 1;
+      if (ix >= 0 && iy >= 0 && iz >= 0 && ix < o.nx && iy < o.ny && iz < o.nz && o.g[iz * o.nx * o.ny + iy * o.nx + ix]) return true;
+    }
+    return false;
   };
   Viewer.prototype.eye = function () {
     var c = this.cam, cp = Math.cos(c.pitch);
@@ -192,7 +237,7 @@ var GLV = (function () {
     }
     this.labels.forEach(function (lb) {
       var s = self.project(lb.p);
-      if (lb.ref && self.inFront(lb.p, self.refAny)) { lb.el.style.visibility = 'hidden'; return; }
+      if (lb.ref && self.occluded(lb.p)) { lb.el.style.visibility = 'hidden'; return; }
       if (!s || s[0] < -40 || s[0] > w + 40 || s[1] < -20 || s[1] > h + 20) { lb.el.style.visibility = 'hidden'; return; }
       lb.el.style.visibility = 'visible'; lb.el.style.transform = 'translate(' + s[0].toFixed(1) + 'px,' + s[1].toFixed(1) + 'px) translate(-50%,-50%)';
     });

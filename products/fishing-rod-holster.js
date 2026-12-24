@@ -44,8 +44,8 @@
     },
     // pop-up ad: one holster stands up like a stick and turns slowly
     ad: {
-      title: 'Your rod, always in reach',
-      text: 'A holster that keeps your fishing rod upright and your hands free. Right hand and caster designs.',
+      title: 'Clip it to your clothes and you will see yourself',
+      text: 'A belt clip holster that keeps your fishing rod within reach and your hands free. Sturdy, light, easy to carry.',
       go: 'See the holsters', tag: 'Fishing rod holster', dist: 570, t: [0, 104, 0],
       build: function (core) {
         var MS = core.MS, g = core.dec('rodSpin'), cx = (g.min[0] + g.max[0]) / 2, cz = (g.min[2] + g.max[2]) / 2, H = g.max[1] - g.min[1];

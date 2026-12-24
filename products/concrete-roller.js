@@ -1,4 +1,4 @@
-/* Concrete texture roller: a printed sleeve that slides onto the cage of an ordinary paint roller (you keep the handle and the roller shaft).
+/* Concrete texture roller: a printed sleeve that slides onto the thin rod of an ordinary paint roller (you keep the handle and the rod).
    Rolled over wet concrete it presses a pattern in. The raised part of the sleeve makes the groove in the concrete.
    Prints standing up, no supports needed. */
 (function () {
@@ -6,7 +6,7 @@
     brick: 'Brick', cobble: 'Cobblestone', wood: 'Wood planks', basket: 'Basket weave', hex: 'Hex tiles', wave: 'Waves', diamond: 'Diamonds', rock: 'Natural rock'
   };
   var SCALE = { s: ['Fine', 14], m: ['Medium', 22], l: ['Large', 34] };
-  var BORE = { '25': 'Small 25 mm', '32': 'Medium 32 mm', '38': 'Standard 38 mm (9 inch roller)' };
+  var BORE = { '5': '5 mm rod', '6': '6 mm rod' };
 
   function sm(a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
   function mod(a, n) { return ((a % n) + n) % n; }
@@ -86,7 +86,7 @@
   }
 
   function geo(m, quick) {
-    var Ro = m.d / 2, depth = m.h, Rb = Ro - depth, L = m.w, bore = (+m.bore || 38) / 2, C = 2 * Math.PI * Ro;
+    var Ro = m.d / 2, depth = m.h, Rb = Ro - depth, L = m.w, C = 2 * Math.PI * Ro;
     var tc = texCtx(m), ctx = tc.ctx, N = ctx.N, fn = tc.fn;
     var step = Math.max(0.5, Math.min(0.9, Math.sqrt(C * L / 170000))) * (quick ? 1.6 : 1), nt = Math.max(120, Math.ceil(C / step)), nz = Math.max(8, Math.ceil(L / step));
     var nO = nt * (nz + 1), i, j, k, th, v, u, g, r, cs = new Float64Array(nt), sn = new Float64Array(nt);
@@ -99,15 +99,12 @@
         k = (j * nt + i) * 3; P[k] = r * cs[i]; P[k + 1] = v; P[k + 2] = r * sn[i];
       }
     }
-    // ribs inside the hole grip the cage
-    var nr = 6, ribH = 0.5, rin = new Float64Array(nt);
-    for (i = 0; i < nt; i++) {
-      th = 2 * Math.PI * i / nt; var rb = 0, q, dd;
-      for (q = 0; q < nr; q++) { dd = Math.abs(mod(th - 2 * Math.PI * q / nr + Math.PI, 2 * Math.PI) - Math.PI); rb = Math.max(rb, 1 - sm(0.035, 0.085, dd)); }
-      rin[i] = bore - ribH * rb;
-    }
-    var nV = nO + 2 * nt + 2 * nt + 2 * nt, pos = new Float32Array(nV * 8), idx = new Uint32Array((nz * nt * 2 + nt * 2 * 2 + nt * 2) * 3);
-    var vi = 0, ti = 0;
+    // hollow drum: a 3 mm shell, and at each end a 45 degree wedge plate that centres the sleeve on the rod.
+    // The wedges grow outward as they go up, so the print needs no supports.
+    var bR = (+m.bore + 0.4) / 2, tp = 3, Rin = Rb - 3, Rh = Math.max(bR + 4.5, 9), zfh = Math.max(tp + 2, Math.min(tp + (Rin - Rh), L / 2 - 4));
+    var nV = nO + 4 * nt + 7 * 2 * nt, pos = new Float32Array(nV * 8), idx = new Uint32Array((nz * nt * 2 + 4 * nt + 7 * 2 * nt) * 3);
+    var vi = 0, ti = 0, rin = new Float64Array(nt);
+    for (i = 0; i < nt; i++) rin[i] = bR;
     function put(x, y, z, nx, ny, nz2) { var o = vi * 8; pos[o] = x; pos[o + 1] = y; pos[o + 2] = z; pos[o + 5] = nx; pos[o + 6] = ny; pos[o + 7] = nz2; return vi++; }
     function tri(a, b, c) { idx[ti++] = a; idx[ti++] = b; idx[ti++] = c; }
     // outer surface with smooth normals from the neighbouring points
@@ -122,7 +119,7 @@
       var a = j * nt + i, b = j * nt + (i + 1) % nt, c2 = (j + 1) * nt + i, d = (j + 1) * nt + (i + 1) % nt;
       tri(a, c2, b); tri(b, c2, d);
     }
-    // end rings (flat) and the hole
+    // the two flat ends: from the textured rim in to the rod hole
     function ring(yv, outerRow, ny) {
       var o0 = vi, i0 = vi + nt;
       for (var q = 0; q < nt; q++) { var kk = (outerRow * nt + q) * 3; put(P[kk], yv, P[kk + 2], 0, ny, 0); }
@@ -135,9 +132,24 @@
       tri(top[0] + q2, top[1] + q2, top[0] + n2); tri(top[0] + n2, top[1] + q2, top[1] + n2);
       tri(bot[0] + q2, bot[0] + n2, bot[1] + q2); tri(bot[0] + n2, bot[1] + n2, bot[1] + q2);
     }
-    var h0 = vi; for (q2 = 0; q2 < nt; q2++) put(rin[q2] * cs[q2], 0, rin[q2] * sn[q2], -cs[q2], 0, -sn[q2]);
-    var h1 = vi; for (q2 = 0; q2 < nt; q2++) put(rin[q2] * cs[q2], L, rin[q2] * sn[q2], -cs[q2], 0, -sn[q2]);
-    for (q2 = 0; q2 < nt; q2++) { var n3 = (q2 + 1) % nt; tri(h0 + q2, h0 + n3, h1 + q2); tri(h0 + n3, h1 + n3, h1 + q2); }
+    // a strip of the inside, turned around the axis, from (r0,z0) to (r1,z1); normal (nr,nz) points into the empty space
+    function strip(r0, z0, r1, z1, nr, nzv) {
+      var A = vi, B, q, l = Math.hypot(nr, nzv);
+      for (q = 0; q < nt; q++) put(r0 * cs[q], z0, r0 * sn[q], nr / l * cs[q], nzv / l, nr / l * sn[q]);
+      B = vi; for (q = 0; q < nt; q++) put(r1 * cs[q], z1, r1 * sn[q], nr / l * cs[q], nzv / l, nr / l * sn[q]);
+      // which way round puts the face towards the wanted normal
+      var ax = r0 * cs[1] - r0 * cs[0], ay = 0, az = r0 * sn[1] - r0 * sn[0], bx = r1 * cs[0] - r0 * cs[0], by = z1 - z0, bz = r1 * sn[0] - r0 * sn[0];
+      var fx = ay * bz - az * by, fy = az * bx - ax * bz, fz = ax * by - ay * bx, flip = (fx * nr * cs[0] + fy * nzv + fz * nr * sn[0]) < 0;
+      for (q = 0; q < nt; q++) { var q1 = (q + 1) % nt; if (!flip) { tri(A + q, A + q1, B + q); tri(A + q1, B + q1, B + q); } else { tri(A + q, B + q, A + q1); tri(A + q1, B + q, B + q1); } }
+    }
+    var slope = (zfh - tp) / Math.max(0.01, Rin - Rh);
+    strip(bR, 0, bR, zfh, -1, 0);                  // hole through the bottom plate
+    strip(bR, zfh, Rh, zfh, 0, 1);                 // top of the bottom plate (flat, small)
+    strip(Rh, zfh, Rin, tp, slope, 1);             // the 45 degree wedge
+    strip(Rin, tp, Rin, L - tp, -1, 0);            // inside of the shell
+    strip(Rin, L - tp, Rh, L - zfh, slope, -1);    // wedge of the top plate
+    strip(Rh, L - zfh, bR, L - zfh, 0, -1);        // underside of the top plate (flat, small)
+    strip(bR, L - zfh, bR, L, -1, 0);              // hole through the top plate
     return { pos: pos.subarray(0, vi * 8), idx: idx.subarray(0, ti), N: N };
   }
 
@@ -203,22 +215,24 @@
     var g = Gb(), W = T.W2, q = gv8(g, -W, 0.5, 0, 0, 1, 0); gv8(g, W, 0.5, 0, 0, 1, 0); gv8(g, W, 0.5, 1, 0, 1, 0); gv8(g, -W, 0.5, 1, 0, 1, 0); g.i.push(q, q + 3, q + 1, q + 1, q + 3, q + 2);
     return gOut(g);
   }
-  // cage: the wire frame of the paint roller, in the sleeve's own coordinates (axis = y, 0..L)
+  // the thin rod of the paint roller frame, running through the sleeve's hole, with a washer at each end (sleeve coordinates, axis = y)
   function cageGeo(m) {
-    var g = Gb(), L = m.w, rb = (+m.bore || 38) / 2 - 1.7, k, a, e = 5;
-    for (k = 0; k < 8; k++) { a = 6.2832 * k / 8; tube(g, [rb * Math.cos(a), -e, rb * Math.sin(a)], [rb * Math.cos(a), L + e, rb * Math.sin(a)], 1.1, 1.1, 8); }
-    var h = Gb(); tube(h, [0, -e - 3, 0], [0, -e, 0], rb + 1.2, rb + 1.2, 28); tube(h, [0, L + e, 0], [0, L + e + 3, 0], rb + 1.2, rb + 1.2, 28);
-    // flat discs on the two ends
-    [[-e - 3, -1], [L + e + 3, 1]].forEach(function (e2) {
-      var c0 = gv8(h, 0, e2[0], 0, 0, e2[1], 0), q0 = h.p.length / 8, kk; for (kk = 0; kk < 28; kk++) { var aa = 6.2832 * kk / 28; gv8(h, (rb + 1.2) * Math.cos(aa), e2[0], (rb + 1.2) * Math.sin(aa), 0, e2[1], 0); }
-      for (kk = 0; kk < 28; kk++) h.i.push(c0, q0 + kk, q0 + (kk + 1) % 28);
+    var g = Gb(), h = Gb(), L = m.w, rr = (+m.bore || 5) / 2 - 0.2, e = 8, wr = rr + 4.5;
+    tube(g, [0, -e, 0], [0, L + e, 0], rr, rr, 16);
+    [[-5, -2], [L + 2, L + 5]].forEach(function (z) {
+      tube(h, [0, z[0], 0], [0, z[1], 0], wr, wr, 28);
+      [[z[0], -1], [z[1], 1]].forEach(function (e2) {
+        var c0 = gv8(h, 0, e2[0], 0, 0, e2[1], 0), q0 = h.p.length / 8, kk;
+        for (kk = 0; kk < 28; kk++) { var aa = 6.2832 * kk / 28; gv8(h, wr * Math.cos(aa), e2[0], wr * Math.sin(aa), 0, e2[1], 0); }
+        for (kk = 0; kk < 28; kk++) h.i.push(c0, q0 + kk, q0 + (kk + 1) % 28);
+      });
     });
     return { bars: gOut(g), ends: gOut(h) };
   }
   // axle, the bent arm and the grip, relative to the middle of the roller (axis along x, roller rolls toward +z)
   function frameGeo(m) {
     var g = Gb(), grip = Gb(), band = Gb(), x1 = m.w / 2 + 18, up = [0, 0.78, -0.63], P2 = [x1, 58, -42], P3, P4, P5;
-    tube(g, [-m.w / 2 - 10, 0, 0], [x1, 0, 0], 2.4, 2.4, 12); ball(g, [x1, 0, 0], 2.4);
+    var ar = (+m.bore || 5) / 2 - 0.2; tube(g, [-m.w / 2 - 10, 0, 0], [x1, 0, 0], ar, ar, 12); ball(g, [x1, 0, 0], ar);
     tube(g, [x1, 0, 0], P2, 2.4, 2.4, 12); ball(g, P2, 2.4);
     P3 = [P2[0] + up[0] * 18, P2[1] + up[1] * 18, P2[2] + up[2] * 18]; tube(g, P2, P3, 2.4, 2.4, 12);
     P4 = [P3[0] + up[0] * 105, P3[1] + up[1] * 105, P3[2] + up[2] * 105];
@@ -251,14 +265,14 @@
   MZ.register({
     id: 'croller', name: 'Concrete texture roller', pickName: 'Concrete texture roller',
     desc: 'A printed sleeve for your own paint roller. Roll it over wet concrete to press in brick, stone, wood and more.',
-    defaults: { tex: 'brick', scale: 'm', bore: '38', w: 180, d: 60, h: 2.5, col: 'white', peg: 0 },
+    defaults: { tex: 'brick', scale: 'm', bore: '5', w: 180, d: 60, h: 2.5, col: 'white', peg: 0 },
     colors: 'basic', peg: false, askPrice: true,
     controls: [
       { key: 'tex', type: 'seg', label: 'Texture', options: Object.keys(TEX).map(function (k) { return [k, TEX[k]]; }) },
       { key: 'scale', type: 'seg', label: 'Pattern size', options: Object.keys(SCALE).map(function (k) { return [k, SCALE[k][0]]; }) },
-      { key: 'bore', type: 'seg', label: 'Hole size (fits the cage of your paint roller)', options: Object.keys(BORE).map(function (k) { return [k, BORE[k]]; }) }
+      { key: 'bore', type: 'seg', label: 'Rod size (the thin rod of your paint roller)', options: Object.keys(BORE).map(function (k) { return [k, BORE[k]]; }) }
     ],
-    limits: function (m) { return { w: [60, 240], d: [Math.max(44, Math.ceil((+m.bore || 38) + 2 * (+m.h || 2.5) + 8)), 90], h: [1, 5] }; },
+    limits: function (m) { return { w: [60, 240], d: [Math.max(44, Math.ceil((+m.bore || 5) + 2 * (+m.h || 2.5) + 30)), 90], h: [1, 5] }; },
     labels: function () { return { w: 'Roller length (mm)', d: 'Roller diameter (mm)', h: 'Texture depth (mm)' }; },
     title: function (m) { return 'concrete texture roller, ' + (TEX[m.tex] || TEX.brick).toLowerCase(); },
     dims: function (m) {
@@ -276,12 +290,12 @@
     },
     // the picker card shows the same rolling scene
     pickAnim: function (core) {
-      var tl = tool({ tex: 'brick', scale: 'm', bore: '38', w: 110, d: 60, h: 2.5, col: 'white' }, core, true);
+      var tl = tool({ tex: 'brick', scale: 'm', bore: '5', w: 110, d: 60, h: 2.5, col: 'white' }, core, true);
       tl.place(null, 0, 0);
       return { parts: tl.parts, cam: { yaw: 0.75, pitch: 0.28, dist: 580, t: [0, 55, -10] }, tick: function (v, secs, off) { rollStep(tl, v, secs, off); } };
     },
     preview: function (core) {
-      var tl = tool({ tex: 'brick', scale: 'm', bore: '38', w: 110, d: 60, h: 2.5, col: 'white' }, core, true);
+      var tl = tool({ tex: 'brick', scale: 'm', bore: '5', w: 110, d: 60, h: 2.5, col: 'white' }, core, true);
       tl.place(null, 0, tl.T.travel * 0.55);
       return tl.parts;
     }
