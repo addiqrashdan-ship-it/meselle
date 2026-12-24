@@ -205,8 +205,9 @@ var GLV = (function () {
     var cv = this.cv, dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
     if (!w || !h) return;
     if (this.auto && (!this.userT || now - this.userT > 2500) && !(this.down && 0)) { this.cam.yaw += this.auto * 0.016; this.dirty = true; }
-    if (!this.dirty) return;
     var W = Math.round(w * dpr), H = Math.round(h * dpr);
+    if (cv.width !== W || cv.height !== H) this.dirty = true; /* the box changed size (options hidden, window resized): redraw at once, or the old picture is stretched */
+    if (!this.dirty) return;
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     var gl = this.gl; gl.viewport(0, 0, W, H); gl.clearColor(this.bg[0], this.bg[1], this.bg[2], this.bg[3]); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     var e = this.eye(), view = lookAt(e, this.cam.t, [0, 1, 0]);

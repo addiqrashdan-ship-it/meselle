@@ -1775,6 +1775,18 @@
   }
   requestAnimationFrame(loop);
 
+  // ---------- product list: the details card can be folded down to a slim bar so the products behind stay visible ----------
+  (function () {
+    var pn = document.getElementById('pPanel'), fb = document.getElementById('pFold'); if (!pn || !fb) return;
+    function setFold(on, keep) {
+      pn.classList.toggle('fold', on); fb.setAttribute('aria-expanded', String(!on)); fb.setAttribute('aria-label', on ? 'Show details' : 'Hide details'); fb.title = on ? 'Show details' : 'Hide details to see the products behind';
+      if (!keep) { try { sessionStorage.setItem('meselle-fold', on ? '1' : '0'); } catch (e) {} }
+    }
+    fb.addEventListener('click', function (ev) { ev.stopPropagation(); setFold(!pn.classList.contains('fold')); });
+    var was = null; try { was = sessionStorage.getItem('meselle-fold'); } catch (e) {}
+    if (was === '1') setFold(true, true);
+  })();
+
   // ---------- view controls: rotate / move / reset, and hide the options panel ----------
   function setMode(m) {
     st.mode = m; if (gv) gv.mode = m;
