@@ -41,3 +41,6 @@ Your real meshes are in `data/models-*.js`: `cupB`, `trayC`, `trayD`, `panel` ..
 ## Products already here
 - `cake-topper.js`, `fishing-rod-holster.js`, `concrete-roller.js` (paint-roller sleeve that presses textures into concrete; also shows how to animate the preview with `anim` and `pickAnim`)
 - `roller-stamp-preview.js` is not a product: it draws the complete roller stamp for the picker card.
+
+## Custom or ready-made?
+Only products the buyer can really change (size, text, texture...) belong under **Custom product**. For a fixed design, add `custom: false` and `banner: { tag: 'READY-MADE', text: '...' }` to `MZ.register`. It is then left out of the Custom product list and gets its own button on the front page.

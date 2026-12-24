@@ -10,6 +10,7 @@
   function size(g) { return { W: g.max[0] - g.min[0], H: g.max[1] - g.min[1], D: g.max[2] - g.min[2] }; }
   MZ.register({
     id: 'rod', name: 'Fishing rod holster', pickName: 'Fishing rod holster',
+    custom: false, banner: { tag: 'READY-MADE', text: 'Fishing rod holster: see the 3 designs' },
     desc: 'Holds your fishing rod upright. Right hand holster, and caster holsters for left and right hand.',
     defaults: { design: 'rh', col: 'white', peg: 0 },
     colors: 'basic', peg: false, askPrice: true, use: { w: false, d: false, h: false },

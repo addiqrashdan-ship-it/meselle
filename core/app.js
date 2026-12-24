@@ -710,7 +710,7 @@
   var SHAPES = [['stand', 'Stand'], ['tray', 'Tray'], ['cup', 'Cup'], ['divided', 'Divided tray'], ['raiser', 'Cabinet raiser'], ['balloon', 'Balloon letters']];
   // products that live in their own files (products/*.js) register themselves in MZ; the core only talks to them through this door
   MZ.core = { dec: dec, MS: MS, GLV: GLV, MODELS: MODELS, balloonGeo: balloonGeo, refresh: function () { applyMade(); } };
-  MZ.products.forEach(function (pr) { SHAPES.push([pr.id, pr.name]); });
+  MZ.products.forEach(function (pr) { if (pr.custom !== false) SHAPES.push([pr.id, pr.name]); });
   function isBalS(s) { return s === 'balloon'; }
   var TEXN = { solid: 'Smooth', reed: 'Flute ribbed', diag: 'Diagonal gear', hex: 'Mech modern', diamond: 'Diamond', wave: 'Spiral wave' };
   var COLN = { black: 'Black', white: 'White', grey: 'Grey', tan: 'Tan', gold: 'Gold', rose: 'Rose gold', silver: 'Silver', blue: 'Blue', purple: 'Purple', red: 'Red', green: 'Green', pink: 'Pink' }, SILK = [['gold', 'Gold'], ['rose', 'Rose gold'], ['silver', 'Silver'], ['pink', 'Pink'], ['blue', 'Blue'], ['purple', 'Purple'], ['red', 'Red'], ['green', 'Green']], BASIC = [['black', 'Black'], ['white', 'White'], ['grey', 'Grey'], ['tan', 'Tan']], colMode = '';
@@ -1044,6 +1044,7 @@
     $('mHn').parentNode.style.display = plu.h === false ? 'none' : ''; $('mH').style.display = plu.h === false ? 'none' : '';
     $('mhSize').style.display = PL && plu.w === false && plu.d === false && plu.h === false ? 'none' : '';
     $('mHl').textContent = PL ? PL.labels(made).h : bal ? 'Letter height (mm)' : 'Height (up)';
+    $('mHl').parentNode.style.display = plu.h === false ? 'none' : ''; $('mHl').parentNode.hidden = plu.h === false;
     $('mBTxt').maxLength = 10; if (document.activeElement !== $('mBTxt')) $('mBTxt').value = made.txt || '';
     if (colMode !== (silk ? 'silk' : 'basic')) { colMode = silk ? 'silk' : 'basic'; $('mCol').innerHTML = ''; mkSeg($('mCol'), silk ? SILK : BASIC, 'col'); if (!COLN[made.col] || (silk && !SILK.some(function (c) { return c[0] === made.col; })) || (!silk && !BASIC.some(function (c) { return c[0] === made.col; }))) made.col = silk ? 'gold' : 'white'; }
     $('mDrow').hidden = cup || bal || plu.d === false; if (bal) made.d = 8;
@@ -1054,6 +1055,7 @@
     $('mSlotInfo').hidden = true;
     $('mWalls').hidden = stand || realm || bal || !!PL;
     $('mWallsS').hidden = !stand;
+    $('mShapes').hidden = !!(PL && PL.custom === false); $('mShapes').parentNode.querySelector('.ptag').textContent = PL && PL.custom === false ? 'Ready-made' : 'Made to order'; $('mShapes').parentNode.querySelector('.ptitle').textContent = PL && PL.custom === false ? PL.name : 'Design your own';
     $('mSend').querySelector('span').textContent = raiser || bal || !!(PL && PL.askPrice) ? 'Ask the price on WhatsApp' : 'Order on WhatsApp';
     if (raiser) { $('mTexRow').hidden = true; $('mPsRow').hidden = true; $('mWallRow').hidden = true; $('mPegRow').hidden = true; $('mWalls').hidden = true; }
     $('mWallL').textContent = stand ? 'Stand thickness at the top (mm)' : 'Wall thickness (mm)';
@@ -1169,7 +1171,8 @@
     { id: 'roller', name: 'Roller stamp maker', shape: '', desc: 'Upload a design and get a roller stamp.', href: 'roller-stamp.html' },
     { id: 'other', name: 'Something else', shape: '', desc: 'Tell us your idea on WhatsApp.', wa: true }
   ];
-  MZ.products.forEach(function (pr, n) { PICKS.splice(3 + n, 0, { id: pr.id, name: pr.pickName || pr.name, shape: pr.id, desc: pr.desc }); });
+  // only products the buyer can actually change (size, text, texture...) are listed under Custom product; ready-made ones (custom:false) get a button on the front page instead
+  MZ.products.filter(function (pr) { return pr.custom !== false; }).forEach(function (pr, n) { PICKS.splice(3 + n, 0, { id: pr.id, name: pr.pickName || pr.name, shape: pr.id, desc: pr.desc }); });
   var DEFAULTS = {
     balloon: { w: 100, d: 8, h: 90, txt: 'HELLO', bs: 'full', col: 'gold', peg: 0 },
     tray: { w: 160, d: 80, h: 30, t: 2, peg: 1, lock: 1 },
@@ -1603,6 +1606,13 @@
   $('hRight').addEventListener('click', function () { if (av) { av.cam.yaw += 0.3; av.dirty = true; } });
   $('adBadgeB').addEventListener('click', function () { openHome('balloon'); });
   $('adBadge2').addEventListener('click', function () { wrapCam = true; go('wrap'); });
+  MZ.products.forEach(function (pr) {
+    if (pr.custom !== false || !pr.banner) return;
+    var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'adb adb4'; bt.id = 'adBadge_' + pr.id;
+    bt.innerHTML = '<b></b><span></span><i aria-hidden="true">\u2192</i>'; bt.querySelector('b').textContent = pr.banner.tag || 'READY'; bt.querySelector('span').textContent = pr.banner.text;
+    $('adBadge2').parentNode.insertBefore(bt, $('adBadge2').nextSibling);
+    bt.addEventListener('click', function () { openHome(pr.id); });
+  });
 
   // ---------- "in use" popup: a laptop slides into two stands, shown now and then on the front page ----------
   var pop = document.createElement('div'); pop.id = 'usePop'; pop.hidden = true;
