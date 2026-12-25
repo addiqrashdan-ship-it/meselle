@@ -30,7 +30,7 @@
 </div>
 
 <div class="glc" id="glBox"><canvas id="glc" aria-label="3D preview. Drag to rotate, scroll or pinch to zoom."></canvas><div class="gll" id="glLab"></div><div class="spi" id="spImgs"></div><p class="glno" id="glNo" hidden>Your browser can't show the 3D preview. You can still send your sizes on WhatsApp.</p></div>
-<div class="adbox" id="adBox"><canvas id="adGl" aria-label="meselle wrap around, in 3D. Drag to turn."></canvas></div>
+<div class="adbox" id="adBox"><canvas id="adGl" aria-label="A 3D room with every meselle product in it. Tap a product to open it, drag to look around."></canvas></div>
 <div class="ui" id="homeUi">
 <header class="uh" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 28px 40px">
 <span style="font-family: Montserrat, sans-serif; font-weight: 800; font-size: 28px; letter-spacing: -0.02em">meselle</span>
@@ -57,9 +57,9 @@
 </div>
 <div style="position: absolute; left: 0; right: 0; bottom: 20px; display: flex; justify-content: center; align-items: center; gap: 12px">
 <button class="arrow" id="hLeft" type="button" aria-label="Rotate showcase left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
-<span style="font-size: 13px; color: rgba(245, 241, 235, 0.82)">Drag an object to move it · drag the background to turn</span>
+<span style="font-size: 13px; color: rgba(245, 241, 235, 0.82)">Tap a product to open it · drag to look around</span>
 <button class="arrow" id="hRight" type="button" aria-label="Rotate showcase right"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
-<button class="ghd" id="hReset" type="button" style="pointer-events: auto; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(245,241,235,.4); background: transparent; color: #F5F1EB; font-size: 12px; font-weight: 600; cursor: pointer">Reset objects</button>
+<button class="ghd" id="hReset" type="button" style="pointer-events: auto; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(245,241,235,.4); background: transparent; color: #F5F1EB; font-size: 12px; font-weight: 600; cursor: pointer">Reset view</button>
 </div>
 </div>
 
@@ -163,7 +163,7 @@
 <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 24px 20px">
 <div style="display: flex; align-items: center; gap: 12px">
 <button class="arrow" id="pkPrev" type="button" aria-label="Previous product"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
-<span style="font-size: 13px; color: rgba(245, 241, 235, 0.82)">Tap a product to design it · drag to look around</span>
+<span id="pkHintTxt" style="font-size: 13px; color: rgba(245, 241, 235, 0.82)">Tap a product to design it · drag to look around</span>
 <button class="arrow" id="pkNext" type="button" aria-label="Next product"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
 </div>
 </div>
@@ -326,9 +326,9 @@ window.MZ_FALLBACK = { products: [], core: null, register: function () {}, get: 
 <script src="core/registry.js" onerror="window.mzMiss('core/registry.js')"></script>
 <script>if (!window.MZ) window.MZ = window.MZ_FALLBACK;</script>
 <!-- products: one file per made-to-order product. To add a product, add its file and one line here. -->
-<script src="products/cake-topper.js" onerror="window.mzMiss('products/cake-topper.js')"></script>
 <script src="products/fishing-rod-holster.js" onerror="window.mzMiss('products/fishing-rod-holster.js')"></script>
 <script src="products/concrete-roller.js" onerror="window.mzMiss('products/concrete-roller.js')"></script>
+<script src="products/raiser-use.js" onerror="window.mzMiss('products/raiser-use.js')"></script>
 <script src="data/stamp-handle.js" onerror="window.mzMiss('data/stamp-handle.js')"></script>
 <script src="products/roller-stamp-preview.js" onerror="window.mzMiss('products/roller-stamp-preview.js')"></script>
 <script>
@@ -345,6 +345,7 @@ window.addEventListener('load', function () {
   document.body.appendChild(d);
 });
 </script>
+<script src="core/room.js" onerror="window.mzMiss('core/room.js')"></script>
 <script src="core/app.js" onerror="window.mzMiss('core/app.js')"></script>
 </body>
 </html>

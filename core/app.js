@@ -337,6 +337,8 @@
     t1 = setTimeout(function () {
       setStep(from, to, 'b');
       t2 = setTimeout(function () {
+        // a short window can leave the old page scrolled down (the page buttons sit low); the next page must start at the top
+        Array.prototype.forEach.call(document.querySelectorAll('section'), function (s) { s.scrollTop = 0; });
         prepare(from, to);
         setIdle(to);
       }, 60);
@@ -726,7 +728,7 @@
     return made.w + ' x ' + made.d + ' x ' + made.h + ' mm (W x D x H)' + (made.shape === 'tray' || made.shape === 'cup' || made.shape === 'divided' ? ', meselle design, hooks ' + madeGap + ' mm apart on the pegboard holes' + (madeLock ? ', with the real snap lock (' + madeLock + ' lock' + (madeLock > 1 ? 's' : '') + ' under the hooks)' : '') : ', wall ' + made.t + ' mm');
   }
   function madeExtra() {
-    var e = '', PL = MZ.get(made.shape); if (PL) return (PL.extra ? PL.extra(made) : '') + ', colour ' + COLN[made.col].toLowerCase();
+    var e = '', PL = MZ.get(made.shape); if (PL) return (PL.extra ? PL.extra(made) : '') + (PL.use && PL.use.col === false ? ', ' + (PL.matText || 'standard colour') : ', colour ' + COLN[made.col].toLowerCase());
     if (made.shape === 'divided') e += ', ' + made.div + ' divider' + (made.div > 1 ? 's' : '');
     if (made.shape === 'stand') e += ', ' + TEXN[made.tex].toLowerCase() + ' outer shape' + (made.tex === 'solid' ? '' : ' (' + ({ 8: 'small', 14: 'medium', 22: 'big', 36: 'huge' }[made.ps] || 'big') + ' pattern)') + ', corner radius ' + made.cr + ' mm';
     else if (made.shape === 'divided') e += ', your meselle tray hooks';
@@ -1048,6 +1050,7 @@
     $('mBTxt').maxLength = 10; if (document.activeElement !== $('mBTxt')) $('mBTxt').value = made.txt || '';
     if (colMode !== (silk ? 'silk' : 'basic')) { colMode = silk ? 'silk' : 'basic'; $('mCol').innerHTML = ''; mkSeg($('mCol'), silk ? SILK : BASIC, 'col'); if (!COLN[made.col] || (silk && !SILK.some(function (c) { return c[0] === made.col; })) || (!silk && !BASIC.some(function (c) { return c[0] === made.col; }))) made.col = silk ? 'gold' : 'white'; }
     $('mDrow').hidden = cup || bal || plu.d === false; if (bal) made.d = 8;
+    $('mCol').parentNode.hidden = plu.col === false; if (plu.col === false && PL.fixedCol) made.col = PL.fixedCol;
     $('mDivRow').hidden = made.shape !== 'divided';
     $('mSlotRow').hidden = !stand; $('mTopRow').hidden = !stand; $('mFloorRow').hidden = !stand; $('mWallRow').hidden = stand || realm || bal || !!PL;
     $('mTexRow').hidden = !stand; $('mCrRow').hidden = !stand && !raiser; $('mPsRow').hidden = !stand || made.tex === 'solid';
@@ -1055,7 +1058,7 @@
     $('mSlotInfo').hidden = true;
     $('mWalls').hidden = stand || realm || bal || !!PL;
     $('mWallsS').hidden = !stand;
-    $('mShapes').hidden = !!(PL && PL.custom === false); $('mShapes').parentNode.querySelector('.ptag').textContent = PL && PL.custom === false ? 'Ready-made' : 'Made to order'; $('mShapes').parentNode.querySelector('.ptitle').textContent = PL && PL.custom === false ? PL.name : 'Design your own';
+    $('mShapes').hidden = true; $('mShapes').parentNode.querySelector('.ptag').textContent = PL && PL.custom === false ? 'Ready-made' : 'Made to order'; $('mShapes').parentNode.querySelector('.ptitle').textContent = PL && PL.custom === false ? PL.name : 'Design your own';
     $('mSend').querySelector('span').textContent = raiser || bal || !!(PL && PL.askPrice) ? 'Ask the price on WhatsApp' : 'Order on WhatsApp';
     if (raiser) { $('mTexRow').hidden = true; $('mPsRow').hidden = true; $('mWallRow').hidden = true; $('mPegRow').hidden = true; $('mWalls').hidden = true; }
     $('mWallL').textContent = stand ? 'Stand thickness at the top (mm)' : 'Wall thickness (mm)';
@@ -1161,14 +1164,14 @@
 
   // ---------- custom product picker (character-select style, spinning in 3D) ----------
   var PICKS = [
-    { id: 'tray', name: 'Pegboard tray', shape: 'tray', desc: 'Hangs on your pegboard. You choose the width, depth and height.' },
-    { id: 'cup', name: 'Pegboard cup', shape: 'cup', desc: 'A cup for pens and tools that hangs on the pegboard.' },
-    { id: 'stand', name: 'Laptop & multipurpose stand', shape: 'stand', desc: 'Holds a laptop or tablet upright. Pick the size and a pattern.' },
-    { id: 'balloon', name: 'Balloon letters', shape: 'balloon', desc: 'Type your letters. They print puffed up like real balloons. Great in silk filament.' },
-    { id: 'raiser', name: 'Cabinet raiser', shape: 'raiser', desc: 'Lifts a cabinet off the floor. Price on WhatsApp.' },
-    { id: 'divided', name: 'Divided tray', shape: 'divided', desc: 'A tray with sections for small parts.' },
-    { id: 'key', name: 'Plate number keychain', shape: '', desc: 'Type your number and pick a board. Only RM5.', key: true },
-    { id: 'roller', name: 'Roller stamp maker', shape: '', desc: 'Upload a design and get a roller stamp.', href: 'roller-stamp.html' },
+    { id: 'tray', name: 'Pegboard tray', shape: 'tray', desc: 'You choose: width, depth, height, wall thickness and colour. Hangs on your pegboard.' },
+    { id: 'cup', name: 'Pegboard cup', shape: 'cup', desc: 'You choose: width, depth, height, wall thickness and colour. For pens and tools on the pegboard.' },
+    { id: 'stand', name: 'Laptop & multipurpose stand', shape: 'stand', desc: 'You choose: size, slot, pattern texture and colour. Holds a laptop or tablet upright.' },
+    { id: 'balloon', name: 'Balloon letters', shape: 'balloon', desc: 'You choose: your letters, size, base style and silk colour. They print puffed up like real balloons.' },
+    { id: 'raiser', name: 'Cabinet raiser', shape: 'raiser', desc: 'You choose: width, depth, height, corner radius and colour. Price on WhatsApp.' },
+    { id: 'divided', name: 'Divided tray', shape: 'divided', desc: 'You choose: width, depth, height, number of sections and colour. For small parts.' },
+    { id: 'key', name: 'Plate number keychain', shape: '', desc: 'You choose: your plate number, board shape and colour. Only RM5.', key: true },
+    { id: 'roller', name: 'Roller stamp maker', shape: '', desc: 'You choose: upload your own design, then the roller size.', href: 'roller-stamp.html' },
     { id: 'other', name: 'Something else', shape: '', desc: 'Tell us your idea on WhatsApp.', wa: true }
   ];
   // only products the buyer can actually change (size, text, texture...) are listed under Custom product; ready-made ones (custom:false) get a button on the front page instead
@@ -1234,7 +1237,7 @@
     else if (id === 'balloon') { var bgp = balloonGeo('HI!', 60, 12, false, 0.9); k0 = parts.length; parts.push({ stride: 8, pos: bgp.pos, idx: bgp.idx, col: MS.COLS.gold, pat: 0, spec: 0.95, bump: 0, mat: MS.T(0, 0, 0) }); spin.push({ i: [k0], w: 0.6 }); }
     else if (MZ.get(id) && MZ.get(id).pickAnim) { pkAnim = MZ.get(id).pickAnim(MZ.core); pkOff = parts.length; pkAnim.parts.forEach(function (q) { parts.push(q); }); }
     else if (MZ.get(id)) { var PR = MZ.get(id).preview(MZ.core); k0 = parts.length; PR.forEach(function (q) { parts.push(q); }); spin.push({ i: PR.map(function (q, n) { return k0 + n; }), w: 0.6 }); }
-    else if (id === 'raiser') { var RR = MS.raiser({ w: 150, d: 75, h: 75, cr: 10, col: 'white' }); k0 = parts.length; parts = parts.concat(RR.parts); spin.push({ i: [k0], w: 0.6 }); }
+    else if (id === 'raiser') { var RR = MZ.raiserUse ? MZ.raiserUse(MZ.core) : MS.raiser({ w: 150, d: 75, h: 75, cr: 10, col: 'white' }); k0 = parts.length; parts = parts.concat(RR.parts); spin.push({ i: RR.parts.map(function (q, n) { return k0 + n; }), w: 0.6 }); }
     else if (id === 'roller') {
       var rm = new GLV.MB(), rr = 22, rh = 55, ns = 56, kk, rp = [];
       var uvf = function (p) { return [Math.atan2(p[0], p[2]) * rr * 0.8, p[1] * 0.8]; };
@@ -1253,9 +1256,11 @@
     if (pkAnim) { var pkv = ensureGL(), pk0 = null; if (pkv) pkv.tick = function (now) { if (pk0 == null) pk0 = now; pkAnim.tick(pkv, (now - pk0) / 1000, pkOff); }; }
   }
   var pkKey = -1;
+  function pkRoomSphere() { return pkRoom === 'sphere'; }
   function applyPick() {
     if (pkKey !== pkHover || pkKey === -2) { pkKey = pkHover; if (st.phase === 'pick' || st.phase === 'go') scenePick(); }
     $('pkGo').hidden = true; $('pkWa').hidden = true; $('pkPrev').hidden = true; $('pkNext').hidden = true;
+    var hp = $('pkHintTxt'); if (hp) hp.textContent = pkHover >= 0 && PICKS[pkHover] && PICKS[pkHover].desc && !pkRoomSphere() ? PICKS[pkHover].name + ': ' + PICKS[pkHover].desc : 'Tap a product to design it \u00b7 drag to look around';
     $('spBox').hidden = !(pkRoom === 'sphere' && spSel >= 0);
     if (pkRoom === 'sphere' && spSel >= 0) $('spNote').textContent = SPHERE_ITEMS[spSel].name + ' \u00b7 ' + spCol + '. Price on WhatsApp.';
     waUpdate();
@@ -1543,6 +1548,8 @@
     w: { diag: [50, 100], cupA: [135, 108], panel: [222, 92], trayC: [62, -2], stand: [150, 6], hex: [228, 6], wave: [58, -104], plate: [145, -104], cupB: [225, -100], balloon: [300, -4] },
     n: { diag: [-105, 108], cupA: [0, 118], panel: [105, 105], trayC: [-100, 0], stand: [0, 8], hex: [105, 0], wave: [-105, -125], plate: [0, -125], cupB: [105, -125] }
   };
+  // handed to core/room.js (the 3D room on the front page)
+  MZ.hooks = { MS: MS, GLV: GLV, MODELS: MODELS, dec: dec, pbox: pbox, balloonGeo: balloonGeo, kParts: kParts, kText: kText, KCOL: KCOL, mkLaptop: mkLaptop, TRAYCFG: TRAYCFG, CUPCFG: CUPCFG, hDefs: hDefs, openSphere: function () { setRoom('sphere'); go('pick'); }, openStamp: function () { window.location.href = 'roller-stamp.html'; }, openHome: function (g) { openHome(g); }, core: function () { return MZ.core; } };
   function ensureAd() {
     if (glFail) return av;
     var narrow = $('adGl').clientWidth < 700;
@@ -1550,6 +1557,7 @@
     hNarrow = narrow;
     try { if (!av) av = new GLV.Viewer($('adGl'), { yaw: 0, pitch: 0.12, dist: 520, auto: 0, noPan: true, minD: 300, maxD: 900, fov: 0.6 }); } catch (e) { av = null; }
     if (!av || !av.ok) { av = null; glFail = true; $('adBox').hidden = true; return null; }
+    if (MZ.homeRoom) { try { MZ.homeRoom(av, { narrow: narrow }); av.cv.style.touchAction = 'pan-y'; return av; } catch (e) { window.__roomErr = String(e && e.stack || e); if (window.console) console.error(e); } }
     av.cam.dist = narrow ? 640 : 700;
     av.cv.style.touchAction = 'pan-y';
     var saved = {}; try { saved = (JSON.parse(localStorage.getItem(HKEY) || '{}') || {})[narrow ? 'n' : 'w'] || {}; } catch (e) {}
@@ -1598,6 +1606,7 @@
     else if (g === 'key') { kCam = true; go('key'); }
     else if (g === 'balloon') { made.shape = 'balloon'; Object.keys(DEFAULTS.balloon).forEach(function (k) { made[k] = DEFAULTS.balloon[k]; }); madeCam = true; go('made'); }
     else if (MZ.get(g)) { made.shape = g; Object.keys(MZ.get(g).defaults).forEach(function (k) { made[k] = MZ.get(g).defaults[k]; }); madeCam = true; go('made'); }
+    else if (g !== 'stand' && g !== 'tray' && DEFAULTS[g]) { made.shape = g; Object.keys(DEFAULTS[g]).forEach(function (k) { made[k] = DEFAULTS[g][k]; }); madeCam = true; go('made'); }
     else if (g === 'stand') { made.shape = 'stand'; Object.keys(DEFAULTS.stand).forEach(function (k) { made[k] = DEFAULTS.stand[k]; }); madeCam = true; go('made'); }
     else { made.shape = 'tray'; Object.keys(DEFAULTS.tray).forEach(function (k) { made[k] = DEFAULTS.tray[k]; }); madeCam = true; go('made'); }
   }
@@ -1736,9 +1745,9 @@
   }
   function popShow() {
     if (popOpen) return;
-    var kinds = MZ.products.filter(function (q) { return q.ad; }).map(function (q) { return q.id; }).concat(['sphere']);
+    var kinds = MZ.products.filter(function (q) { return q.ad; }).map(function (q) { return q.id; }).concat(['sphere', 'raiser']);
     popKind = kinds[popRound++ % kinds.length];
-    var POSTER = { sphere: ['data/ad-sphere.jpg', 'Sphere MagSafe charger stand'], rod: ['data/ad-rod.jpg', 'Belt clip fishing rod holder'] }, poImg = pop.querySelector('.poster'), poUv = pop.querySelector('.uv');
+    var POSTER = { sphere: ['data/ad-sphere.jpg', 'Sphere MagSafe charger stand'], rod: ['data/ad-rod.jpg', 'Belt clip fishing rod holder'], raiser: ['data/ad-raiser.jpg', 'Black cabinet raiser holding a food box above kitchen towels'] }, poImg = pop.querySelector('.poster'), poUv = pop.querySelector('.uv');
     if (!popDefs) popDefs = { h: pop.querySelector('h3').textContent, p: pop.querySelector('.ub p').textContent, g: pop.querySelector('.go').textContent, c: pop.querySelector('.lt small').textContent };
     if (MZ.get(popKind) && MZ.get(popKind).ad) {
       var AD = MZ.get(popKind).ad;
@@ -1749,6 +1758,9 @@
       /* the poster replaces the little 3D sprite */
       pop.querySelector('h3').textContent = "Charge like it's floating"; pop.querySelector('.ub p').textContent = 'Snap your phone on by magnet and it floats at a comfortable angle, charging. Five textures plus an Apple Watch sphere. Pick yours.'; pop.querySelector('.go').textContent = 'See the spheres'; pop.querySelector('.lt small').textContent = 'Sphere collection';
       if (!POSTER.sphere) { popSpriteBuild(); psCur = -1; }
+    }
+    if (popKind === 'raiser') {
+      pop.querySelector('h3').textContent = 'Double the space inside your cabinet'; pop.querySelector('.ub p').textContent = 'A sturdy raiser lifts the box on top and keeps your towels, bags and small things neatly underneath. Choose the width, depth, height and corner radius to fit your shelf exactly.'; pop.querySelector('.go').textContent = 'Size my cabinet raiser'; pop.querySelector('.lt small').textContent = popDefs.c;
     }
     if (popKind === 'balloon') {
       pop.querySelector('h3').textContent = 'Print your own balloon letters'; pop.querySelector('.ub p').textContent = 'Type any letters. They print puffed up like real balloons, with wrinkles and shine. Best in silk filament.'; pop.querySelector('.go').textContent = 'Make my letters'; pop.querySelector('.lt small').textContent = 'Balloon letters';
@@ -1768,7 +1780,7 @@
   }
   pop.querySelector('.ux').addEventListener('click', function () { popHide(true); });
   pop.querySelector('.no').addEventListener('click', function () { popHide(true); });
-  pop.querySelector('.go').addEventListener('click', function () { popHide(false); popNext = Infinity; if (popKind === 'sphere') { setRoom('sphere'); go('pick'); } else if (popKind === 'balloon') openHome('balloon'); else if (MZ.get(popKind)) openHome(popKind); else openHome('stand'); });
+  pop.querySelector('.go').addEventListener('click', function () { popHide(false); popNext = Infinity; if (popKind === 'sphere') { setRoom('sphere'); go('pick'); } else if (popKind === 'balloon') openHome('balloon'); else if (popKind === 'raiser') openHome('raiser'); else if (MZ.get(popKind)) openHome(popKind); else openHome('stand'); });
   setInterval(function () {
     if (popOpen) { if (st.phase !== 'home' && st.phase !== 'shop') popHide(false); return; }
     if (Date.now() >= popNext && (st.phase === 'home' || st.phase === 'shop') && popDismissed() < 2) popShow();

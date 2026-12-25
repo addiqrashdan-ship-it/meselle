@@ -7,12 +7,12 @@ core/
   viewer.js           the 3D viewer and the basic shapes
   registry.js         the "door" that new products plug into (do not edit)
   app.js              the shop: pages, the designer panel, the picker, the WhatsApp messages
+  room.js             the 3D room on the front page (walls, desk, where every product sits)
 data/
   models-*.js         YOUR real 3MF meshes (trays and cups, pegboard panel, wrap arounds), in small pieces
   sphere-*.js         the sphere pictures, one file per sphere
   outlines.js         the keychain board outlines
 products/
-  cake-topper.js      flat cute-font cake topper
   README.md           how to add the next product
 roller-stamp.html     (separate page, unchanged)
 ```
@@ -21,7 +21,7 @@ roller-stamp.html     (separate page, unchanged)
 Upload everything in this folder (keep the folder names). Files with the same name are replaced.
 
 ## Add a new product
-1. Make a new file in `products/` (copy `cake-topper.js` and change it).
+1. Make a new file in `products/` (copy `fishing-rod-holster.js` and change it).
 2. Add ONE line to `index.html`, next to the other product lines:
    `<script src="products/your-product.js"></script>`
 3. Upload the new file and `index.html`. Nothing else changes.

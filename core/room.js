@@ -1,0 +1,280 @@
+/* The front page: a small 3D room with every meselle product in it.
+   core/app.js calls MZ.homeRoom(viewer, narrow) once the viewer exists. Everything here is built from the same meshes the
+   designers use (pegboard, trays, cups, stand, wraps, raiser, balloon letters, keychain, holster, concrete roller, roller stamp).
+   Units are millimetres, x right, y up, z toward the viewer. Floor is y = 0, the back wall is the plane z = -60. */
+(function () {
+  'use strict';
+  window.MZ = window.MZ || {};
+  var H = null, MS, GLV;
+
+  var I4 = null;
+  function mulM(a, b) { return MS.mul(a, b); }
+  function cl(p, M) { var q = {}, k; for (k in p) q[k] = p[k]; q.mat = M ? mulM(M, p.mat || MS.T(0, 0, 0)) : (p.mat || MS.T(0, 0, 0)); return q; }
+  function RX(a) { var c = Math.cos(a), s = Math.sin(a); return new Float32Array([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]); }
+  function RZ(a) { var c = Math.cos(a), s = Math.sin(a); return new Float32Array([c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); }
+  function basis(x, y, z, o) { return new Float32Array([x[0], x[1], x[2], 0, y[0], y[1], y[2], 0, z[0], z[1], z[2], 0, o[0], o[1], o[2], 1]); }
+  function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+
+  // ----- small builders -----
+  function box(col, x0, y0, z0, x1, y1, z1, o) { var mb = new GLV.MB(); mb.box(x0, y0, z0, x1, y1, z1); return MS.part(mb, col, o || { spec: 0.12 }); }
+  function quad(col, a, b, c, d, o) { var mb = new GLV.MB(); mb.q(a, b, c, d); return MS.part(mb, col, o || { spec: 0.05 }); }
+  function shadow(cx, y, cz, rx, rz, a) {
+    var mb = new GLV.MB(), c = mb.v(cx, y, cz), ids = [], k, n = 28;
+    for (k = 0; k < n; k++) { var t = k / n * Math.PI * 2; ids.push(mb.v(cx + Math.cos(t) * rx, y, cz + Math.sin(t) * rz)); }
+    for (k = 0; k < n; k++) mb.tri(c, ids[k], ids[(k + 1) % n]);
+    var p = MS.part(mb, [0.02, 0.015, 0.01], { alpha: a == null ? 0.3 : a, spec: 0 }); p.nopick = true; return p;
+  }
+  function sphere(R, col) {
+    var NL = 26, NO = 64, pos = [], idx = [], i, j;
+    for (i = 0; i <= NL; i++) {
+      var la = -Math.PI / 2 + Math.PI * i / NL, cy = Math.sin(la), cr = Math.cos(la);
+      for (j = 0; j <= NO; j++) {
+        var lo = j / NO * Math.PI * 2, nx = cr * Math.cos(lo), nz = cr * Math.sin(lo);
+        pos.push(nx * R, cy * R, nz * R, lo * R * 0.8, la * R * 0.8, nx, cy, nz);
+      }
+    }
+    for (i = 0; i < NL; i++) for (j = 0; j < NO; j++) { var a = i * (NO + 1) + j, b = a + 1, c = a + NO + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
+    return { stride: 8, pos: new Float32Array(pos), idx: new Uint16Array(idx), col: col, pat: 1, bump: 0.8, spec: 0.55, mat: MS.T(0, 0, 0) };
+  }
+  function tube(pts, r, col) {
+    var N = 8, pos = [], idx = [], i, k, prev = null;
+    for (i = 0; i < pts.length; i++) {
+      var a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], t = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], tl = Math.hypot(t[0], t[1], t[2]) || 1; t = [t[0] / tl, t[1] / tl, t[2] / tl];
+      var up = Math.abs(t[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], s = cross(t, up), sl = Math.hypot(s[0], s[1], s[2]) || 1; s = [s[0] / sl, s[1] / sl, s[2] / sl]; var u = cross(s, t);
+      for (k = 0; k < N; k++) { var an = k / N * Math.PI * 2, nx = s[0] * Math.cos(an) + u[0] * Math.sin(an), ny = s[1] * Math.cos(an) + u[1] * Math.sin(an), nz = s[2] * Math.cos(an) + u[2] * Math.sin(an); pos.push(pts[i][0] + nx * r, pts[i][1] + ny * r, pts[i][2] + nz * r, 0, 0, nx, ny, nz); }
+    }
+    for (i = 0; i < pts.length - 1; i++) for (k = 0; k < N; k++) { var a0 = i * N + k, b0 = i * N + (k + 1) % N, c0 = a0 + N, d0 = b0 + N; idx.push(a0, c0, b0, b0, c0, d0); }
+    return { stride: 8, pos: new Float32Array(pos), idx: new Uint16Array(idx), col: col, pat: 0, spec: 0.2, mat: MS.T(0, 0, 0), nopick: true };
+  }
+  function bez(p0, p1, p2, p3, n) { var o = [], i; for (i = 0; i <= n; i++) { var t = i / n, u = 1 - t; o.push([0, 1, 2].map(function (k) { return u * u * u * p0[k] + 3 * u * u * t * p1[k] + 3 * u * t * t * p2[k] + t * t * t * p3[k]; })); } return o; }
+
+  // phone: rounded slab 71 x 147 x 8, screen toward +z, lock screen lettering on the glass
+  function phone(body, glow) {
+    var w = 71, h = 147, t = 8, r = 10, SEG = 6, o = [], k, i, mb = new GLV.MB(), mf = new GLV.MB(), cs = [[w / 2 - r, h / 2 - r, 0], [-w / 2 + r, h / 2 - r, 90], [-w / 2 + r, -h / 2 + r, 180], [w / 2 - r, -h / 2 + r, 270]];
+    for (k = 0; k < 4; k++) for (i = 0; i <= SEG; i++) { var a = (cs[k][2] + i / SEG * 90) * Math.PI / 180; o.push([cs[k][0] + Math.cos(a) * r, cs[k][1] + Math.sin(a) * r]); }
+    var n = o.length, z0 = -t / 2, z1 = t / 2, c0 = mb.v(0, 0, z0), ids = o.map(function (p) { return mb.v(p[0], p[1], z0); });
+    for (k = 0; k < n; k++) { var A = o[k], B = o[(k + 1) % n]; mb.q([A[0], A[1], z0], [B[0], B[1], z0], [B[0], B[1], z1], [A[0], A[1], z1]); }
+    for (k = 0; k < n; k++) mb.tri(c0, ids[(k + 1) % n], ids[k]);
+    var cf = mb.v(0, 0, z1), fi = o.map(function (p) { return mb.v(p[0], p[1], z1 - 0.05); });
+    var body_p = MS.part(mb, body, { spec: 0.5 });
+    // screen: slightly smaller rounded face, with a lock-screen alpha mask
+    var sw = w - 4, sh = h - 4, sr = 7, so = [], sc = [[sw / 2 - sr, sh / 2 - sr, 0], [-sw / 2 + sr, sh / 2 - sr, 90], [-sw / 2 + sr, -sh / 2 + sr, 180], [sw / 2 - sr, -sh / 2 + sr, 270]];
+    for (k = 0; k < 4; k++) for (i = 0; i <= SEG; i++) { var a2 = (sc[k][2] + i / SEG * 90) * Math.PI / 180; so.push([sc[k][0] + Math.cos(a2) * sr, sc[k][1] + Math.sin(a2) * sr]); }
+    var uv = function (x, y) { return [(x + sw / 2) / sw, 1 - (y + sh / 2) / sh]; }, u0 = uv(0, 0), cc = mf.v(0, 0, z1 + 0.12, u0[0], u0[1]);
+    var fids = so.map(function (p) { var u = uv(p[0], p[1]); return mf.v(p[0], p[1], z1 + 0.12, u[0], u[1]); });
+    for (k = 0; k < so.length; k++) mf.tri(cc, fids[k], fids[(k + 1) % so.length]);
+    var scr = MS.part(mf, [0.03, 0.04, 0.07], { spec: 0.9, bump: 0.1 });
+    var cv = document.createElement('canvas'); cv.width = 256; cv.height = 512; var x = cv.getContext('2d');
+    x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '300 118px Montserrat, "Helvetica Neue", Arial, sans-serif'; x.fillText('9:41', 128, 150);
+    x.font = '700 26px Montserrat, Arial, sans-serif'; x.fillStyle = glow || '#8CF0A8'; x.fillText('Charging  \u26A1', 128, 262);
+    x.fillStyle = '#fff'; x.globalAlpha = 0.9; x.fillRect(108, 470, 40, 5);
+    scr.tex = cv; scr.texCol = [0.92, 0.96, 1];
+    var cam = new GLV.MB(); cam.box(-w / 2 + 9, h / 2 - 34, z0 - 0.7, -w / 2 + 33, h / 2 - 10, z0);
+    var camp = MS.part(cam, [0.08, 0.08, 0.09], { spec: 0.7 });
+    return [body_p, scr, camp];
+  }
+
+  // lay a group (parts already positioned in its own space) into the room with a matrix M
+  function put(list, parts, M) { var s = list.length; parts.forEach(function (p) { list.push(cl(p, M)); }); return [s, list.length]; }
+
+  // bounding box of a range of parts
+  function rbox(list, r) { return H.pbox(list.slice(r[0], r[1])); }
+
+  MZ.homeRoom = function (av, opt) {
+    H = MZ.hooks; MS = H.MS; GLV = H.GLV; var C = MS.COLS, narrow = !!(opt && opt.narrow);
+    var P = [], prods = [], S = H.dec;
+    var WALL = [0.8, 0.76, 0.69], WALL2 = [0.7, 0.66, 0.6], OAK = [0.74, 0.56, 0.38], DARKOAK = [0.5, 0.37, 0.25], WHITE = [0.92, 0.9, 0.86], BLK = [0.16, 0.16, 0.18];
+    var RW = 1200, X0 = -600, X1 = 600, ZB = -60, ZF = 470, RH = 800;
+
+    // --- room shell: floor boards, back wall, left wall, skirting ---
+    var bw = 100, nb = Math.round(RW / bw), bi;
+    for (bi = 0; bi < nb; bi++) { var fc = bi % 2 ? [0.46, 0.34, 0.24] : [0.5, 0.37, 0.26]; P.push(box(fc, X0 + bi * bw + 0.8, -18, ZB, X0 + (bi + 1) * bw - 0.8, 0, ZF, { spec: 0.14 })); }
+    P.push(box([0.3, 0.22, 0.16], X0, -40, ZB, X1, -18, ZF, { spec: 0.05 }));
+    P.push(box(WALL, X0, 0, ZB - 22, X1, RH, ZB, { spec: 0.04 }));
+    P.push(box(WALL2, X0 - 22, 0, ZB - 22, X0, RH, ZF, { spec: 0.04 }));
+    P.push(box(WHITE, X0, 0, ZB, X1, 24, ZB + 7, { spec: 0.2 }));
+    P.push(box(WHITE, X0, 0, ZB, X0 + 7, 24, ZF, { spec: 0.2 }));
+    P.push(box(WHITE, X0, RH - 14, ZB, X1, RH, ZB + 12, { spec: 0.2 }));
+
+    // --- window on the left wall (z 120..420), light patch on the floor ---
+    var wz0 = 120, wz1 = 420, wy0 = 270, wy1 = 580, wx = X0 + 7;
+    P.push(quad([2.3, 2.2, 1.9], [wx, wy0, wz0], [wx, wy0, wz1], [wx, wy1, wz1], [wx, wy1, wz0], { spec: 0, bump: 0 }));
+    P.push(box(WHITE, wx, wy0 - 14, wz0 - 16, wx + 26, wy0, wz1 + 16, { spec: 0.2 }));
+    P.push(box(WHITE, wx, wy1, wz0 - 14, wx + 12, wy1 + 14, wz1 + 14, { spec: 0.2 }));
+    P.push(box(WHITE, wx, wy0, wz0 - 14, wx + 12, wy1, wz0, { spec: 0.2 }));
+    P.push(box(WHITE, wx, wy0, wz1, wx + 12, wy1, wz1 + 14, { spec: 0.2 }));
+    P.push(box(WHITE, wx, (wy0 + wy1) / 2 - 5, wz0, wx + 10, (wy0 + wy1) / 2 + 5, wz1, { spec: 0.2 }));
+    P.push(box(WHITE, wx, wy0, (wz0 + wz1) / 2 - 5, wx + 10, wy1, (wz0 + wz1) / 2 + 5, { spec: 0.2 }));
+    var lp = quad([1, 0.92, 0.7], [X0 + 8, 0.5, 180], [X0 + 8, 0.5, 400], [X0 + 330, 0.5, 520], [X0 + 330, 0.5, 300], { alpha: 0.16, spec: 0, bump: 0 }); lp.nopick = true; P.push(lp);
+
+    // --- desk against the back wall ---
+    var DX0 = -200, DX1 = 450, DZ1 = 250, DY = 330;
+    P.push(shadow((DX0 + DX1) / 2, 0.5, (ZB + DZ1) / 2 + 20, (DX1 - DX0) / 2 + 30, (DZ1 - ZB) / 2 + 30, 0.28));
+    P.push(box(OAK, DX0, DY - 22, ZB + 8, DX1, DY, DZ1, { spec: 0.2 }));
+    P.push(box(DARKOAK, DX0 + 12, DY - 70, DZ1 - 26, DX1 - 12, DY - 22, DZ1 - 14, { spec: 0.1 }));
+    [[DX0 + 14, ZB + 24], [DX1 - 44, ZB + 24], [DX0 + 14, DZ1 - 44], [DX1 - 44, DZ1 - 44]].forEach(function (q) { P.push(box(DARKOAK, q[0], 0, q[1], q[0] + 30, DY - 22, q[1] + 20, { spec: 0.12 })); });
+    // drawer-front cabinet shadow strip under the top
+    P.push(box([0.4, 0.3, 0.2], DX0 + 20, DY - 66, ZB + 8, DX1 - 20, DY - 22, ZB + 30, { spec: 0.05 }));
+
+    // --- pegboard with tray, two cups and a plate keychain (above the desk's left, real size) ---
+    var Gx = -380, PY = 250;
+    var pgrp = [], panel = MS.panelPart(H.MODELS.panel, 72, 0); panel.mat = MS.mul(MS.T(Gx, PY, 0), panel.mat); pgrp.push(panel);
+    var tr = MS.stretch(S('trayC'), H.TRAYCFG, 160, 80, 30, C.black), c1 = MS.stretch(S('cupB'), H.CUPCFG, 70, 71, 91, C.tan), c2 = MS.stretch(S('cupB'), H.CUPCFG, 70, 71, 91, C.grey);
+    tr.part.mat = MS.T(Gx, PY + 205 - tr.tot, 0); c1.part.mat = MS.T(Gx - 60, PY + 125 - c1.tot, -4.5); c2.part.mat = MS.T(Gx + 60, PY + 125 - c2.tot, -4.5);
+    pgrp.push(tr.part, c1.part, c2.part);
+    var kpl = MS.plate('wide', 3, C.black, H.kText('wide', { l1: 'ABC 1234', l2: 'MESELLE', font: 0, size: 100, th: 3, col: 'black', tcol: 'white' }), H.KCOL.white, 0, 0);
+    pgrp.push(box([0.75, 0.75, 0.78], Gx - 4, PY + 74, -46, Gx + 4, PY + 78, -20, { spec: 0.6 }), box([0.75, 0.75, 0.78], Gx - 4, PY + 62, -22, Gx + 4, PY + 78, -18, { spec: 0.6 }));
+    kpl.forEach(function (p) { pgrp.push(cl(p, MS.T(Gx, PY + 44, -14))); });
+    var r0 = put(P, pgrp, null);
+    prods.push({ id: 'peg', name: 'Pegboard organisers', go: 'made', r: [r0[0], r0[1] - 2] });
+    var k0 = P.length; // keychain plate counts as its own product
+    prods.push({ id: 'key', name: 'Plate keychains', go: 'key', r: [P.length - 2, P.length], box: [Gx - 30, PY + 22, -28, Gx + 30, PY + 70, -8] });
+
+    // --- shelf above the desk with the three wrap sleeves ---
+    var SY = 470, SX0 = -190, SX1 = 90;
+    P.push(box(OAK, SX0, SY - 14, ZB, SX1, SY, ZB + 100, { spec: 0.2 }));
+    P.push(box(DARKOAK, SX0 + 20, SY - 44, ZB, SX0 + 34, SY - 14, ZB + 70, { spec: 0.1 }), box(DARKOAK, SX1 - 34, SY - 44, ZB, SX1 - 20, SY - 14, ZB + 70, { spec: 0.1 }));
+    var ws = [['diag', C.black], ['hex', C.blue], ['wave', C.white]], wr0 = P.length;
+    ws.forEach(function (w, n) {
+      var d = S(w[0]), sc = 1.55, x = SX0 + 48 + n * 90;
+      P.push(shadow(x, SY + 0.4, ZB + 52, 38, 38, 0.3));
+      P.push({ pos: d.pos, idx: d.idx, col: w[1], pat: 0, spec: 0.3, mat: MS.mul(MS.T(x, SY + 12 * sc, ZB + 52), MS.SC(sc)) });
+    });
+    prods.push({ id: 'wrap', name: 'Wrap arounds', go: 'wrap', r: [wr0, P.length] });
+
+    // --- wall cabinet (door open) holding the cabinet raiser with a food box on top ---
+    var CX0 = 130, CX1 = 470, CY0 = 515, CY1 = 735, CZ = 70;
+    P.push(box(WHITE, CX0, CY0, ZB, CX1, CY0 + 12, CZ, { spec: 0.2 }), box(WHITE, CX0, CY1 - 12, ZB, CX1, CY1, CZ, { spec: 0.2 }), box(WHITE, CX0, CY0, ZB, CX0 + 12, CY1, CZ, { spec: 0.2 }), box(WHITE, CX1 - 12, CY0, ZB, CX1, CY1, CZ, { spec: 0.2 }));
+    P.push(box([0.55, 0.52, 0.47], CX0 + 12, CY0 + 12, ZB, CX1 - 12, CY1 - 12, ZB + 6, { spec: 0.05 }));
+    var door = box(WHITE, -170, 0, 0, 0, CY1 - CY0, 12, { spec: 0.25 }); door.mat = MS.mul(MS.T(CX1, CY0, CZ), MS.RY(1.95)); P.push(door);
+    var ru = MZ.raiserUse ? MZ.raiserUse(MZ.core) : MS.raiser({ w: 150, d: 75, h: 75, cr: 10, col: 'black' });
+    P.push(shadow(300, CY0 + 12.4, 0, 90, 50, 0.3));
+    var rr = put(P, ru.parts, MS.T(300, CY0 + 12, 0));
+    prods.push({ id: 'raiser', name: 'Cabinet raiser', go: 'raiser', r: rr });
+
+    // --- left wall: fishing rod holster on a hook, balloon letters under the window ---
+    var rod = S('rodSpin'), rcx = (rod.min[0] + rod.max[0]) / 2, rcz = (rod.min[2] + rod.max[2]) / 2;
+    var rodM = MS.mul(MS.T(X0 + 56, 400, 150 - 130), MS.mul(MS.RY(Math.PI / 2), MS.T(-rcx, 0, -rcz)));
+    P.push(box([0.75, 0.75, 0.78], X0 + 7, 436, 8, X0 + 30, 442, 14, { spec: 0.6 }));
+    P.push({ pos: rod.pos, idx: rod.idx, col: C.white, pat: 0, spec: 0.5, mat: MS.mul(MS.T(X0 + 50, 440 - rod.max[1], 20), MS.mul(MS.RY(Math.PI / 2), MS.T(-rcx, 0, -rcz))) });
+    prods.push({ id: 'rod', name: 'Fishing rod holster', go: 'rod', r: [P.length - 1, P.length] });
+    var bg = H.balloonGeo('HI!', 60, 13, true, 0.9), bsc = 2.0;
+    P.push(shadow(Gx + 2, 497, ZB + 4, 10, 10, 0));
+    P.push({ stride: 8, pos: bg.pos, idx: bg.idx, col: C.rose, pat: 0, spec: 0.95, bump: 0, mat: MS.mul(MS.T(Gx, 545, ZB + 15 * bsc + 4), MS.SC(bsc)) });
+    prods.push({ id: 'balloon', name: 'Balloon letters', go: 'balloon', r: [P.length - 1, P.length] });
+
+    // --- desk top: laptop stand with the laptop, two sphere chargers with phones, roller stamp ---
+    var st = MS.stand({ w: 190, d: 90, h: 80, tp: 42, s: 20, f: 10, tex: 'diamond', ps: 26, cr: 10, res: 1.0, col: 'white' }).parts, sgrp = st.map(function (q) { return cl(q, null); });
+    H.mkLaptop(10).forEach(function (q) { sgrp.push(q); });
+    P.push(shadow(-20, DY + 0.5, ZB + 70, 140, 70, 0.3));
+    var sr = put(P, sgrp, MS.T(-20, DY, ZB + 78));
+    prods.push({ id: 'stand', name: 'Laptop stand', go: 'stand', r: sr });
+
+    var sp0 = P.length, spheres = [[210, 20, C.black, 0.62, [0.4, 0.4, 0.45], '#8CF0A8'], [345, 40, [0.9, 0.9, 0.88], -0.5, [0.15, 0.15, 0.17], '#8CC8F0']];
+    spheres.forEach(function (s) {
+      var R = 50, cx = s[0], cz = s[1];
+      P.push(shadow(cx, DY + 0.5, cz + 10, 62, 62, 0.35));
+      var sp = sphere(R, s[2]); sp.mat = MS.T(cx, DY + R - 2, cz); P.push(sp);
+      var psi = s[3], be = 0.35, n = [Math.cos(be) * Math.sin(psi), Math.sin(be), Math.cos(be) * Math.cos(psi)], u = [-Math.sin(be) * Math.sin(psi), Math.cos(be), -Math.sin(be) * Math.cos(psi)], rr2 = cross(u, n);
+      var ctr = [cx + (R + 4.2) * n[0], DY + R - 2 + (R + 4.2) * n[1], cz + (R + 4.2) * n[2]];
+      var pM = basis(rr2, u, n, ctr);
+      phone(s[4], s[5]).forEach(function (q) { P.push(cl(q, pM)); });
+      // cable from the back of the sphere to the wall socket
+      var path = bez([cx - 6, DY + 6, cz - 44], [cx - 30, DY + 1.5, cz - 90], [cx - 20, DY + 1.5, ZB + 60], [cx - 10, DY + 40, ZB + 12], 14);
+      P.push(tube(path, 2.4, [0.9, 0.9, 0.9]));
+    });
+    prods.push({ id: 'sphere', name: 'Sphere charger stands', go: 'sphere', r: [sp0, P.length] });
+    // wall socket
+    P.push(box(WHITE, 330, DY + 40, ZB, 400, DY + 100, ZB + 8, { spec: 0.3 }), box(BLK, 345, DY + 64, ZB + 8, 355, DY + 76, ZB + 9, { spec: 0.1 }), box(BLK, 375, DY + 64, ZB + 8, 385, DY + 76, ZB + 9, { spec: 0.1 }));
+
+    // roller stamp and paper at the desk front, scaled down so it fits
+    var sh = MZ.stampHero ? MZ.stampHero(MZ.core) : null;
+    if (sh) {
+      var sb = H.pbox(sh.parts), ss = 0.44, scx = (sb.mn[0] + sb.mx[0]) / 2, scz = (sb.mn[2] + sb.mx[2]) / 2;
+      var stM = MS.mul(MS.T(190, DY + 0.5 - sb.mn[1] * ss, 175), MS.mul(MS.RY(0.2), MS.mul(MS.SC(ss), MS.T(-scx, 0, -scz))));
+      P.push(shadow(190, DY + 0.4, 175, 100, 62, 0.22));
+      var tr0 = put(P, sh.parts, stM);
+      prods.push({ id: 'stamp', name: 'Roller stamp maker', go: 'stamp', r: tr0 });
+    }
+
+    // --- concrete texture roller on the floor, front left ---
+    var cp = MZ.get && MZ.get('croller');
+    if (cp && cp.preview) {
+      var pv = cp.preview(MZ.core), pa = pv.parts || pv, pb = H.pbox(pa), ps = 300 / Math.max(pb.mx[0] - pb.mn[0], pb.mx[2] - pb.mn[2]), pcx = (pb.mn[0] + pb.mx[0]) / 2, pcz = (pb.mn[2] + pb.mx[2]) / 2;
+      var slab = box([0.52, 0.52, 0.5], -300, 0, 220, 20, 12, 520, { spec: 0.05 });
+      P.push(shadow(-140, 0.5, 372, 200, 180, 0.3)); P.push(slab);
+      var cr0 = put(P, pa.filter(function (q) { return q && q.pos && q.idx; }).filter(function (q) { return !q.nopick || true; }), MS.mul(MS.T(-140, 12 - pb.mn[1] * ps, 370), MS.mul(MS.RY(0.35), MS.mul(MS.SC(ps), MS.T(-pcx, 0, -pcz)))));
+      prods.push({ id: 'croller', name: 'Concrete texture roller', go: 'croller', r: cr0 });
+    }
+
+    // anchor + box per product after everything is placed
+    var PIN = { peg: ['down', [Gx, PY - 6, 20]], key: ['left', [Gx - 124, PY + 44, -14]], stand: ['down', [-70, DY + 2, ZB + 150]], sphere: ['right', [400, DY + 62, 40]], stamp: ['down', [190, DY + 2, 245]] };
+    prods.forEach(function (p) {
+      var b = p.box ? { mn: p.box.slice(0, 3), mx: p.box.slice(3) } : rbox(P, p.r); p.b = b;
+      p.top = [(b.mn[0] + b.mx[0]) / 2, b.mx[1] + 12, (b.mn[2] + b.mx[2]) / 2]; p.dir = 'up';
+      if (PIN[p.id]) { p.dir = PIN[p.id][0]; p.top = PIN[p.id][1]; }
+    });
+
+    av.setParts(P);
+    av.refIdx = -1; av.occFrom = 1e9;
+
+    // ----- camera, pins, interaction -----
+    var box0 = av.cv.parentNode, pins = document.createElement('div'); pins.className = 'rpins'; pins.id = 'roomPins'; box0.appendChild(pins);
+    var old = document.getElementById('roomPins'); if (old && old !== pins && old.parentNode) old.parentNode.removeChild(old);
+    prods.forEach(function (p) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'rpin'; b.innerHTML = '<i></i><span></span>'; b.querySelector('span').textContent = p.name; b.setAttribute('aria-label', 'Open ' + p.name);
+      b.addEventListener('click', function (e) { e.stopPropagation(); pick(p); }); p.el = b; pins.appendChild(b);
+    });
+    function pick(p) { MZ.lastPick = p.id; if (p.go === 'sphere') H.openSphere(); else if (p.go === 'stamp') H.openStamp(); else H.openHome(p.go); }
+
+    var base = narrow ? { yaw: 0.14, pitch: 0.16, dist: 2000, t: [-20, 370, 80] } : { yaw: 0.16, pitch: 0.15, dist: 2250, t: [-20, 350, 90] };
+    av.minD = 1300; av.maxD = 3400; av.noPan = true; av.fov = 0.6;
+    av.homeCam = base;
+    var c = av.cam; c.yaw = base.yaw; c.pitch = base.pitch; c.dist = base.dist; c.t = base.t.slice();
+    var YAW0 = -0.45, YAW1 = 0.7, PIT0 = 0.0, PIT1 = 0.6, last = 0;
+    function offsetT() {
+      var asp = av.cv.clientWidth / Math.max(1, av.cv.clientHeight), half = c.dist * Math.tan(av.fov / 2) * asp;
+      var sh = narrow ? 0 : Math.min(0.31, Math.max(0, (asp - 1.15) * 0.7)) * half, rx = Math.cos(c.yaw), rz = -Math.sin(c.yaw);
+      return [base.t[0] - rx * sh, base.t[1], base.t[2] - rz * sh];
+    }
+    av.tick = function (now) {
+      var idle = !av.userT || now - av.userT > 3500;
+      if (idle) { var d = 0.1 * (Math.sin(now / 4200) - Math.sin((last || now) / 4200)); c.yaw += d; }
+      last = now;
+      c.yaw = Math.max(YAW0, Math.min(YAW1, c.yaw)); c.pitch = Math.max(PIT0, Math.min(PIT1, c.pitch));
+      c.t = offsetT(); av.dirty = true;
+    };
+    av.overlay = function (v, w, h) {
+      var asp = w / h, show = true;
+      prods.forEach(function (p) {
+        var s = v.project(p.top);
+        if (!s || s[0] < 8 || s[0] > w - 8 || s[1] < 8 || s[1] > h - 8) { p.el.style.visibility = 'hidden'; return; }
+        p.el.style.visibility = 'visible'; p.el.style.transform = 'translate(' + s[0].toFixed(1) + 'px,' + s[1].toFixed(1) + 'px) translate(' + (p.dir === 'right' ? '0,-50%' : p.dir === 'left' ? '-100%,-50%' : p.dir === 'down' ? '-50%,0' : '-50%,-100%') + ')';
+      });
+    };
+    function screenRect(b) {
+      var mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9, i, s;
+      for (i = 0; i < 8; i++) { s = av.project([i & 1 ? b.mx[0] : b.mn[0], i & 2 ? b.mx[1] : b.mn[1], i & 4 ? b.mx[2] : b.mn[2]]); if (!s) return null; if (s[0] < mnx) mnx = s[0]; if (s[0] > mxx) mxx = s[0]; if (s[1] < mny) mny = s[1]; if (s[1] > mxy) mxy = s[1]; }
+      return [mnx - 6, mny - 6, mxx + 6, mxy + 6];
+    }
+    var owner = [];
+    prods.forEach(function (p) { var i; for (i = p.r[0]; i < p.r[1]; i++) owner[i] = p; });
+    function hit(x, y) {
+      // 1) the surface that is really under the pixel
+      var best = null, h = av.pick(x, y, 0, function (qi) { return !!owner[qi]; });
+      if (h && owner[h.part]) return owner[h.part];
+      // 2) near misses: the smallest product whose outline (a few pixels wider) holds the point
+      var ba = 1e12;
+      prods.forEach(function (p) { var r = screenRect(p.b); if (!r || x < r[0] || x > r[2] || y < r[1] || y > r[3]) return; var ar = (r[2] - r[0]) * (r[3] - r[1]); if (ar < ba) { ba = ar; best = p; } });
+      return best;
+    }
+    av.onGrab = null; av.onDrag = null; av.onDrop = null;
+    av.onTap = function (x, y) { var p = hit(x, y); if (p) pick(p); };
+    var hvT = 0;
+    av.onHover = function (x, y) { var nw = performance.now(); if (nw - hvT < 70) return; hvT = nw; var p = hit(x, y); av.cv.style.cursor = p ? 'pointer' : 'grab'; prods.forEach(function (q) { q.el.classList.toggle('hot', q === p); }); };
+    av.cv.addEventListener('pointerleave', function () { prods.forEach(function (q) { q.el.classList.remove('hot'); }); });
+    av.resetLayout = function () { c.yaw = base.yaw; c.pitch = base.pitch; c.dist = base.dist; av.userT = 0; av.dirty = true; };
+    av.rm = { prods: prods, parts: P, hit: hit, rect: screenRect }; MZ.roomView = av;
+    av.dirty = true;
+  };
+})();

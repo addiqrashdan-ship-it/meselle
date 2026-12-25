@@ -264,9 +264,10 @@
 
   MZ.register({
     id: 'croller', name: 'Concrete texture roller', pickName: 'Concrete texture roller',
-    desc: 'A printed sleeve for your own paint roller. Roll it over wet concrete to press in brick, stone, wood and more.',
-    defaults: { tex: 'brick', scale: 'm', bore: '5', w: 180, d: 60, h: 2.5, col: 'white', peg: 0 },
-    colors: 'basic', peg: false, askPrice: true,
+    desc: 'You choose: texture, pattern size, roller length, diameter and rod size (5 or 6 mm). Printed in PETG basic black.',
+    defaults: { tex: 'brick', scale: 'm', bore: '5', w: 180, d: 60, h: 2.5, col: 'black', peg: 0 },
+    fixedCol: 'black', matText: 'PETG basic black',
+    colors: 'basic', peg: false, askPrice: true, use: { col: false },
     controls: [
       { key: 'tex', type: 'seg', label: 'Texture', options: Object.keys(TEX).map(function (k) { return [k, TEX[k]]; }) },
       { key: 'scale', type: 'seg', label: 'Pattern size', options: Object.keys(SCALE).map(function (k) { return [k, SCALE[k][0]]; }) },
@@ -290,12 +291,12 @@
     },
     // the picker card shows the same rolling scene
     pickAnim: function (core) {
-      var tl = tool({ tex: 'brick', scale: 'm', bore: '5', w: 110, d: 60, h: 2.5, col: 'white' }, core, true);
+      var tl = tool({ tex: 'brick', scale: 'm', bore: '5', w: 110, d: 60, h: 2.5, col: 'black' }, core, true);
       tl.place(null, 0, 0);
       return { parts: tl.parts, cam: { yaw: 0.75, pitch: 0.28, dist: 580, t: [0, 55, -10] }, tick: function (v, secs, off) { rollStep(tl, v, secs, off); } };
     },
     preview: function (core) {
-      var tl = tool({ tex: 'brick', scale: 'm', bore: '5', w: 110, d: 60, h: 2.5, col: 'white' }, core, true);
+      var tl = tool({ tex: 'brick', scale: 'm', bore: '5', w: 110, d: 60, h: 2.5, col: 'black' }, core, true);
       tl.place(null, 0, tl.T.travel * 0.55);
       return tl.parts;
     }

@@ -275,10 +275,11 @@ var GLV = (function () {
     return { o: e, d: [f[0]+r[0]*nx+u[0]*ny, f[1]+r[1]*nx+u[1]*ny, f[2]+r[2]*nx+u[2]*ny] };
   };
   // nearest surface point under a canvas point, snapped to a nearby corner of the hit triangle when snapPx > 0
-  Viewer.prototype.pick = function (sx, sy, snapPx) {
+  Viewer.prototype.pick = function (sx, sy, snapPx, only) {
     var R = this.ray(sx, sy), best = 1e30, hit = null, self = this;
-    this.parts.forEach(function (q) {
+    this.parts.forEach(function (q, qi) {
       if (q.nopick || !q.cp) return;
+      if (only && !only(qi)) return;
       var m = q.mat, id = m === IDENT, im = id ? null : minv(m); if (!id && !im) return;
       var o = R.o, d = R.d;
       if (!id) { o = [im[0]*R.o[0]+im[4]*R.o[1]+im[8]*R.o[2]+im[12], im[1]*R.o[0]+im[5]*R.o[1]+im[9]*R.o[2]+im[13], im[2]*R.o[0]+im[6]*R.o[1]+im[10]*R.o[2]+im[14]];
@@ -294,7 +295,7 @@ var GLV = (function () {
         var px = d[1]*e2z-d[2]*e2y, py = d[2]*e2x-d[0]*e2z, pz = d[0]*e2y-d[1]*e2x, det = e1x*px+e1y*py+e1z*pz;
         if (det > -1e-12 && det < 1e-12) continue; var inv = 1 / det, tx = o[0]-ax, ty = o[1]-ay, tz = o[2]-az, u = (tx*px+ty*py+tz*pz)*inv; if (u < 0 || u > 1) continue;
         var qx = ty*e1z-tz*e1y, qy = tz*e1x-tx*e1z, qz = tx*e1y-ty*e1x, v = (d[0]*qx+d[1]*qy+d[2]*qz)*inv; if (v < 0 || u + v > 1) continue;
-        var tt2 = (e2x*qx+e2y*qy+e2z*qz)*inv; if (tt2 > 1e-6 && tt2 < best) { best = tt2; hit = { q: q, i: i, m: m }; }
+        var tt2 = (e2x*qx+e2y*qy+e2z*qz)*inv; if (tt2 > 1e-6 && tt2 < best) { best = tt2; hit = { q: q, i: i, m: m, qi: qi }; }
       }
     });
     if (!hit) return null;
@@ -308,7 +309,7 @@ var GLV = (function () {
       }
       if (bp) { pt = bp; snapped = true; }
     }
-    return { p: pt, snapped: snapped };
+    return { p: pt, snapped: snapped, t: best, part: hit.qi };
   };
 
   // ----- mesh helpers -----
