@@ -21,7 +21,7 @@
 .rpin i{width:8px;height:8px;border-radius:50%;background:#D9A86C;box-shadow:0 0 0 3px rgba(217,168,108,.28)}
 .rpin:hover,.rpin.hot,.rpin:focus-visible{background:#F5F1EB;color:#17171a;border-color:#F5F1EB;outline:none;z-index:3}
 @media (max-width:900px){.rpin{font-size:10.5px;padding:4px 8px 4px 6px}.rpin i{width:6px;height:6px}}
-.adbox::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(23,22,20,.88) 0%,rgba(23,22,20,.55) 34%,rgba(23,22,20,0) 58%)}
+.adbox::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(23,22,20,.86) 0%,rgba(23,22,20,.45) 28%,rgba(23,22,20,0) 46%)}
 @media (max-width:900px){.adbox::before{background:linear-gradient(180deg,rgba(23,22,20,.85) 0%,rgba(23,22,20,.35) 14%,rgba(23,22,20,0) 30%)}}
 
 @media (max-width:900px){.rpin span{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:4px;padding:3px 8px;border-radius:8px;background:#F5F1EB;color:#17171a;opacity:0;pointer-events:none;transition:opacity .12s}
