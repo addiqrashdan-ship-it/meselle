@@ -1285,7 +1285,13 @@
     { key: 'waffle', name: 'Waffle sphere', desc: 'MagSafe charger sphere with a waffle grid.' },
     { key: 'ripples', name: 'Ripples sphere', desc: 'MagSafe charger sphere with water ripples.' },
     { key: 'spiral', name: 'Spiral sphere', desc: 'MagSafe charger sphere with a twisting spiral.' },
-    { key: 'watch', name: 'Apple Watch sphere', desc: 'A sphere charger stand for your Apple Watch.' }
+    { key: 'watch', name: 'Apple Watch sphere', desc: 'A sphere charger stand for your Apple Watch.' },
+    { key: 'wfacets', name: 'Facets watch sphere', desc: 'Apple Watch charger sphere with flat cut faces.' },
+    { key: 'wdimples', name: 'Dimples watch sphere', desc: 'Apple Watch charger sphere with soft round dimples.' },
+    { key: 'wwaffle', name: 'Waffle watch sphere', desc: 'Apple Watch charger sphere with a waffle grid.' },
+    { key: 'wripples', name: 'Ripples watch sphere', desc: 'Apple Watch charger sphere with water ripples.' },
+    { key: 'wripplesplus', name: 'Ripples+ watch sphere', desc: 'Apple Watch charger sphere with combined ripples texture.' },
+    { key: 'wspiral', name: 'Spiral watch sphere', desc: 'Apple Watch charger sphere with a twisting spiral.' }
   ];
   function pkItems() { return pkRoom === 'sphere' ? SPHERE_ITEMS : PICKS; }
   function buildPkList() {
@@ -1352,8 +1358,9 @@
   }
   function spShow(idxs, all) {
     var box = $('spImgs'), gb = $('glBox'), bw = gb.clientWidth || 600, bh = gb.clientHeight || 360, narrow = bw < 700, size, dpr = Math.min(2, window.devicePixelRatio || 1);
-    box.innerHTML = ''; spEls = []; box.classList.add('on');
-    size = all ? Math.floor(Math.min((bw - 24) / (narrow ? 3 : 6) - 8, (bh - 24) / (narrow ? 2 : 1) - 22, 190)) : Math.floor(Math.min(bw - 20, bh - 16, 420));
+    box.innerHTML = ''; spEls = []; box.classList.add('on'); 
+    var cols = narrow ? 4 : 6, rows = Math.ceil(idxs.length / cols), top = all && !narrow ? 70 : 0; size = all ? Math.floor(Math.min((bw - 24) / cols - 8, (bh - 24 - top) / rows - 22, 190)) : Math.floor(Math.min(bw - 20, bh - 16, 420));
+    box.style.paddingTop = (top + 8) + 'px'; box.style.paddingLeft = box.style.paddingRight = all ? Math.max(8, Math.floor((bw - cols * (size + 16)) / 2)) + 'px' : '';
     idxs.forEach(function (i) {
       var w = document.createElement('div'), cv = document.createElement('canvas'), e = { k: SPHERE_ITEMS[i].key, cv: cv, f: all ? i * 3 : 2, drag: false, last: '' };
       w.className = 'sc'; cv.width = cv.height = Math.round(size * dpr); cv.style.width = cv.style.height = size + 'px'; cv.setAttribute('aria-label', SPHERE_ITEMS[i].name);
