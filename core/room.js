@@ -17,6 +17,14 @@
 
   // ----- small builders -----
   function box(col, x0, y0, z0, x1, y1, z1, o) { var mb = new GLV.MB(); mb.box(x0, y0, z0, x1, y1, z1); return MS.part(mb, col, o || { spec: 0.12 }); }
+  function cylZ(col, cx, cy, z0, z1, r0, r1, o, seg) {
+    var mb = new GLV.MB(), n = seg || 20, a = [], b = [], k, t0, t1;
+    for (k = 0; k < n; k++) { t0 = k / n * 6.2831853; a.push(mb.v(cx + r0 * Math.cos(t0), cy + r0 * Math.sin(t0), z0)); b.push(mb.v(cx + r1 * Math.cos(t0), cy + r1 * Math.sin(t0), z1)); }
+    for (k = 0; k < n; k++) { var k2 = (k + 1) % n; mb.quad(a[k], a[k2], b[k2], b[k]); }
+    var c0 = mb.v(cx, cy, z0), c1 = mb.v(cx, cy, z1);
+    for (k = 0; k < n; k++) { var j = (k + 1) % n; mb.tri(c0, a[j], a[k]); mb.tri(c1, b[k], b[j]); }
+    return MS.part(mb, col, o || { spec: 0.3 });
+  }
   function quad(col, a, b, c, d, o) { var mb = new GLV.MB(); mb.q(a, b, c, d); return MS.part(mb, col, o || { spec: 0.05 }); }
   function shadow(cx, y, cz, rx, rz, a) {
     var mb = new GLV.MB(), c = mb.v(cx, y, cz), ids = [], k, n = 28;
@@ -160,12 +168,14 @@
 
     // --- desk against the back wall ---
     var DX0 = -200, DX1 = 450, DZ1 = 250, DY = 330;
-    P.push(shadow((DX0 + DX1) / 2, 0.5, (ZB + DZ1) / 2 + 20, (DX1 - DX0) / 2 + 30, (DZ1 - ZB) / 2 + 30, 0.28));
-    P.push(box(OAK, DX0, DY - 22, ZB + 8, DX1, DY, DZ1, { spec: 0.2 }));
-    P.push(box(DARKOAK, DX0 + 12, DY - 70, DZ1 - 26, DX1 - 12, DY - 22, DZ1 - 14, { spec: 0.1 }));
-    [[DX0 + 14, ZB + 24], [DX1 - 44, ZB + 24], [DX0 + 14, DZ1 - 44], [DX1 - 44, DZ1 - 44]].forEach(function (q) { P.push(box(DARKOAK, q[0], 0, q[1], q[0] + 30, DY - 22, q[1] + 20, { spec: 0.12 })); });
-    // drawer-front cabinet shadow strip under the top
-    P.push(box([0.4, 0.3, 0.2], DX0 + 20, DY - 66, ZB + 8, DX1 - 20, DY - 22, ZB + 30, { spec: 0.05 }));
+    // wall-mounted floating desk: a flat oak plank on L brackets, held by titanium rainbow screws
+    P.push(box(OAK, DX0, DY - 30, ZB, DX1, DY, DZ1, { spec: 0.2 }));
+    var STEEL = [0.2, 0.2, 0.22], RB = [[0.95, 0.78, 0.35], [0.35, 0.5, 0.95], [0.7, 0.35, 0.9], [0.3, 0.85, 0.65], [0.95, 0.4, 0.6], [0.95, 0.55, 0.25]], bi2 = 0;
+    [DX0 + 70, (DX0 + DX1) / 2, DX1 - 70].forEach(function (bx) {
+      P.push(box(STEEL, bx - 18, DY - 33, ZB, bx + 18, DY - 30, ZB + 190, { spec: 0.6 }));          // horizontal leg under the plank
+      P.push(box(STEEL, bx - 18, DY - 150, ZB, bx + 18, DY - 30, ZB + 4, { spec: 0.6 }));           // vertical leg on the wall
+      [DY - 132, DY - 96].forEach(function (sy) { [bx - 9, bx + 9].forEach(function (sx) { if (sy === DY - 96 && sx > bx) return; P.push(cylZ(RB[bi2++ % RB.length], sx, sy, ZB + 4, ZB + 8.5, 7.5, 7.5, { spec: 0.9 }, 16)); }); });
+    });
 
     // --- pegboard with tray, two cups and a plate keychain (above the desk's left, real size) ---
     var Gx = -380, PY = 250;
@@ -216,9 +226,15 @@
     // --- left wall: fishing rod holster on a hook, balloon letters under the window ---
     var rod = S('rodSpin'), rcx = (rod.min[0] + rod.max[0]) / 2, rcz = (rod.min[2] + rod.max[2]) / 2;
     var rodM = MS.mul(MS.T(X0 + 56, 400, 150 - 130), MS.mul(MS.RY(Math.PI / 2), MS.T(-rcx, 0, -rcz)));
-    P.push(box([0.75, 0.75, 0.78], X0 + 7, 436, 8, X0 + 30, 442, 14, { spec: 0.6 }));
-    P.push({ pos: rod.pos, idx: rod.idx, col: C.white, pat: 0, spec: 0.5, mat: MS.mul(MS.T(X0 + 50, 440 - rod.max[1], 20), MS.mul(MS.RY(Math.PI / 2), MS.T(-rcx, 0, -rcz))) });
-    prods.push({ id: 'rod', name: 'Fishing rod holster', go: 'rod', r: [P.length - 1, P.length] });
+    // holster lies on its side close to the wall, with a fishing rod in it
+    var RODY = 175, RODZ = 20, rodI = P.length;
+    P.push(box([0.75, 0.75, 0.78], X0, RODY - 60, RODZ - 30, X0 + 5, RODY + 40, RODZ + 30, { spec: 0.6 }));
+    P.push({ pos: rod.pos, idx: rod.idx, col: C.white, pat: 0, spec: 0.5, mat: MS.mul(MS.T(X0 + 56, RODY, RODZ + 100), MS.mul(RX(Math.PI / 2), MS.mul(MS.RY(Math.PI / 2), MS.T(-rcx, 0, -rcz)))) });
+    var RX0 = X0 + 40, RXT = RODY - 2;
+    P.push(cylZ([0.78, 0.6, 0.38], RX0, RXT, RODZ + 120, RODZ + 240, 11, 10, { spec: 0.15 }, 18));      // cork handle
+    P.push(cylZ([0.08, 0.08, 0.1], RX0, RXT, RODZ + 240, RODZ + 450, 6, 2.2, { spec: 0.7 }, 14));      // carbon blank
+    P.push(cylZ([0.7, 0.7, 0.74], RX0, RXT - 26, RODZ + 170, RODZ + 186, 20, 20, { spec: 0.8 }, 20)); // reel
+    prods.push({ id: 'rod', name: 'Fishing rod holster', go: 'rod', r: [rodI, P.length] });
     var bg = H.balloonGeo('HI!', 60, 13, true, 0.9), bsc = 2.0;
     P.push(shadow(Gx + 2, 497, ZB + 4, 10, 10, 0));
     P.push({ stride: 8, pos: bg.pos, idx: bg.idx, col: C.rose, pat: 0, spec: 0.95, bump: 0, mat: MS.mul(MS.T(Gx, 545, ZB + 15 * bsc + 4), MS.SC(bsc)) });
@@ -276,7 +292,7 @@
     }
 
     // anchor + box per product after everything is placed
-    var PIN = { peg: ['right', [Gx + 124, PY + 120, 10]], key: ['left', [Gx - 124, PY + 44, -14]], stand: ['down', [-80, DY + 2, ZB + 150]], sphere: ['down', [370, DY + 2, 130]], stamp: ['down', [110, DY + 2, 250]], wrap: ['up', [-50, SY + 52, ZB + 50]], croller: ['down', [-390, 36, ZB + 40]] };
+    var PIN = { peg: ['right', [Gx + 124, PY + 120, 10]], key: ['left', [Gx - 124, PY + 44, -14]], stand: ['down', [-80, DY + 2, ZB + 150]], sphere: ['down', [370, DY + 2, 130]], stamp: ['down', [110, DY + 2, 250]], wrap: ['up', [-50, SY + 52, ZB + 50]], croller: ['down', [-390, 36, ZB + 40]], rod: ['right', [X0 + 40, RODY + 34, RODZ + 120]] };
     prods.forEach(function (p) {
       var b = p.box ? { mn: p.box.slice(0, 3), mx: p.box.slice(3) } : rbox(P, p.r); p.b = b;
       p.top = [(b.mn[0] + b.mx[0]) / 2, b.mx[1] + 12, (b.mn[2] + b.mx[2]) / 2]; p.dir = 'up';

@@ -28,3 +28,5 @@
 .rpin{padding:6px;gap:0}.rpin i{width:9px;height:9px}.rpin:focus-visible span,.rpin.hot span{opacity:1}}
 /* phone: the room gets its own band under the buttons instead of sitting behind them */
 @media (max-width:900px){#hero[data-view=home]{min-height:1700px !important}.adbox{height:480px;bottom:76px}}
+.rst{position:absolute;inset:0;z-index:0;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.rst img{position:absolute;max-width:none;pointer-events:none;-webkit-user-drag:none;will-change:opacity}
