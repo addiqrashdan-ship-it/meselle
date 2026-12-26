@@ -130,6 +130,7 @@
     var logo = MS.part(lg, [0.74, 0.75, 0.78], { spec: 0.98, bump: 0.15, mat: MS.T(0, Hh / 2, 0) }); logo.tex = lc; logo.texCol = [0.12, 0.12, 0.14]; out.push(logo);
     return out;
   }
+  MZ.realLaptop = realLaptop;
   // UK-style 20 W USB-C power adapter, plug axis along +z, back at z = 0. Body 44 x 44 x 40 so a wrap-around sleeve fits around it.
   function adapter() {
     var out = [], W = 44, D = 40;
@@ -179,7 +180,7 @@
     // wall-mounted floating desk: a flat oak plank on L brackets, held by titanium rainbow screws
     P.push(box(OAK, DX0, DY - 30, ZB, DX1, DY, DZ1, { spec: 0.2 }));
     var STEEL = [0.2, 0.2, 0.22], RB = [[0.95, 0.78, 0.35], [0.35, 0.5, 0.95], [0.7, 0.35, 0.9], [0.3, 0.85, 0.65], [0.95, 0.4, 0.6], [0.95, 0.55, 0.25]], bi2 = 0;
-    [DX0 + 70, (DX0 + DX1) / 2, DX1 - 70].forEach(function (bx) {
+    [DX0 + 70, DX1 - 70].forEach(function (bx) {
       P.push(box(STEEL, bx - 18, DY - 33, ZB, bx + 18, DY - 30, ZB + 190, { spec: 0.6 }));          // horizontal leg under the plank
       P.push(box(STEEL, bx - 18, DY - 150, ZB, bx + 18, DY - 30, ZB + 4, { spec: 0.6 }));           // vertical leg on the wall
       [DY - 132, DY - 96].forEach(function (sy) { [bx - 9, bx + 9].forEach(function (sx) { if (sy === DY - 96 && sx > bx) return; P.push(cylZ(RB[bi2++ % RB.length], sx, sy, ZB + 4, ZB + 8.5, 7.5, 7.5, { spec: 0.9 }, 16)); }); });

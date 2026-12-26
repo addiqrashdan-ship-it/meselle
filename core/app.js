@@ -1189,6 +1189,7 @@
   var TRAYCFG = { hx: 42.8, hc: 38.1, w: 4.7, h0: 40, Lh: 8.6, m: 11, fl: 2.5, mb: 9, mf: 6 }, CUPCFG = { hx: 22.8, hc: 18.1, w: 4.7, h0: 20, Lh: 8.6, m: 11, fl: 3, mb: 9, mf: 6, lk: { x: 0, hw: 4.5, lo: -27.2, c: -20.37 } }, TRAYDCFG = { hx: 42.8, hc: 38.1, w: 4.7, h0: 40, Lh: 8.6, m: 11, fl: 1.9, mb: 9, mf: 6, lk: { x: 40, hw: 4.2, lo: -21.2, c: -14.37 } };
   var showStand = null;
   function mkLaptop(y) {
+    if (MZ.realLaptop) { try { return MZ.realLaptop().map(function (q) { var c = {}, k; for (k in q) c[k] = q[k]; c.mat = MS.mul(MS.T(0, y, 0), q.mat || MS.T(0, 0, 0)); return c; }); } catch (e) {} }
     var lapb = new GLV.MB(); lapb.box(-152, 0, -8, 152, 212, 8);
     var lap = MS.part(lapb, [0.78, 0.79, 0.81], { spec: 0.95, mat: MS.T(0, y, 0) });
     var lc = document.createElement('canvas'); lc.width = 1024; lc.height = 724; var lx = lc.getContext('2d');
