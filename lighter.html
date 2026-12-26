@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom lighter sleeve · meselle</title>
+<meta name="description" content="Design your own 3D printed Cricket lighter sleeve shaped like your letters. Type up to 5 letters, preview in 3D and order on WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@700;800&family=Fredoka:wght@600&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F1EB;--ink:#252525;--ink2:#777;--card:#fff;--line:#E5E0D8;--acc:#252525}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+a{color:inherit}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px}
+.logo{font-family:Montserrat,sans-serif;font-weight:800;font-size:22px;letter-spacing:-.02em;text-decoration:none}
+.top .links{display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;text-decoration:none;cursor:pointer}
+.pill.dark{background:var(--ink);color:#fff}
+.pill:disabled{opacity:.5;cursor:wait}
+.wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(340px,.75fr);gap:16px;padding:0 16px 32px;max-width:1500px;margin:0 auto}
+.stage{position:sticky;top:12px;align-self:start;background:var(--card);border:1px solid var(--line);border-radius:28px;overflow:hidden;height:calc(100vh - 80px);min-height:420px}
+#gl{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.hud{position:absolute;left:14px;right:14px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;justify-content:space-between;pointer-events:none}
+.hud>*{pointer-events:auto}
+.chip{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font:500 12.5px Inter,sans-serif}
+.tg{display:flex;gap:6px;flex-wrap:wrap}
+.tg label{display:inline-flex;gap:6px;align-items:center;cursor:pointer;user-select:none}
+.stats{position:absolute;left:16px;top:14px;font:500 12.5px Inter,sans-serif;color:var(--ink2);line-height:1.5;pointer-events:none}
+.stats b{color:var(--ink);font-weight:600}
+.warn{position:absolute;left:14px;right:14px;top:62px;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.warn div{background:#fff6e0;border:1px solid #ecd9a6;color:#6b5314;border-radius:12px;padding:7px 12px;font:500 12.5px Inter,sans-serif;max-width:560px}
+.panel{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px 18px 16px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.card h2{margin:0 0 12px;font:800 15px Montserrat,sans-serif;letter-spacing:-.01em}
+.row{display:grid;grid-template-columns:1fr;gap:4px;margin:0 0 12px}
+.row:last-child{margin-bottom:0}
+.row>label,.lab{font:500 13px Inter,sans-serif;color:var(--ink2);display:flex;justify-content:space-between;gap:8px}
+.lab output{color:var(--ink);font-weight:600}
+input[type=range]{width:100%;accent-color:#252525;height:28px;margin:0}
+input[type=text],select{width:100%;min-height:42px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:0 12px;font:500 15px Inter,sans-serif;color:var(--ink)}
+input[type=text]{font-size:17px;font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.pre{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:600 13px Inter,sans-serif;cursor:pointer;color:var(--ink)}
+.pre:hover{border-color:var(--ink)}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.sw.on{box-shadow:0 0 0 2px var(--ink)}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{flex:1;min-height:40px;border:0;background:#fff;font:600 13px Inter,sans-serif;cursor:pointer;color:var(--ink2)}
+.seg button.on{background:var(--ink);color:#fff}
+.ck{display:flex;align-items:center;gap:10px;font:600 14px Inter,sans-serif;cursor:pointer;margin-bottom:12px}
+.ck input{width:20px;height:20px;accent-color:#252525}
+.sub{display:none}.sub.on{display:block}
+.note{font:400 12.5px/1.5 Inter,sans-serif;color:var(--ink2);margin:8px 0 0}
+.cta{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cta .pill{min-height:48px}
+@media(max-width:900px){
+ .wrap{grid-template-columns:1fr;padding:0 10px 28px}
+ .stage{position:sticky;top:6px;z-index:5;height:40vh;min-height:250px;border-radius:22px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+ .top{padding:12px 14px}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <a class="logo" href="index.html">meselle</a>
+  <div class="links"><a class="pill" href="index.html">Shop</a><a class="pill dark" id="wa" href="https://wa.me/60179016630" target="_blank" rel="noopener">Order this design</a></div>
+</div>
+<div class="wrap">
+  <div class="stage">
+    <canvas id="gl" aria-label="3D preview of your lighter sleeve. Drag to rotate, scroll or pinch to zoom."></canvas>
+    <div class="stats" id="stats"></div>
+    <div class="warn" id="warn"></div>
+    <div class="hud"><div class="chip">Drag to turn · scroll to zoom</div></div>
+  </div>
+  <div class="panel">
+    <div class="card">
+      <h2>Your letters</h2>
+      <div class="row"><label for="text">Up to 5 letters or numbers <output id="cnt"></output></label><input type="text" id="text" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase;letter-spacing:.08em"></div>
+      <div class="chips" id="words"></div>
+    </div>
+    <div class="card">
+      <h2>Style</h2>
+      <div class="row"><label for="font">Lettering</label><select id="font"><option value="bold">Bold</option><option value="block">Block</option><option value="round">Round</option></select></div>
+      <label class="ck"><input type="checkbox" id="ring"> Add a key ring tab</label>
+      <div class="row"><span class="lab">Preview colour</span><div class="chips" id="sw1"></div></div>
+      <p class="note">Colour is only for the preview. Pick your filament colour when you order.</p>
+    </div>
+    <div class="card">
+      <h2>Get it</h2>
+      <div class="cta" id="ownerDl" style="display:none"><button class="pill dark" id="d3mf" type="button">Download 3MF</button><button class="pill" id="dstl" type="button">Download STL</button></div>
+      <div class="row" style="margin-top:12px"><a class="pill dark" id="wa2" href="https://wa.me/60179016630" target="_blank" rel="noopener">Order this design on WhatsApp</a></div>
+      <p class="note">Made for the Cricket lighter. Your letters are the sleeve: the lighter slides through, and a small flex tab on the bottom clicks it in place.</p>
+      <p class="note" id="printNote" style="display:none">Print note: print it flat as it is in the file, with the flex tab on the bed. Use 3–4 walls and 20–30% infill. Supports help under the roof of the pocket.</p>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+'use strict';
+function clamp(x,a,b){return x<a?a:x>b?b:x}
+function normals(pos,idx){var n=new Float32Array(pos.length);for(var k=0;k<idx.length;k+=3){var a=idx[k]*3,b=idx[k+1]*3,c=idx[k+2]*3;var ux=pos[b]-pos[a],uy=pos[b+1]-pos[a+1],uz=pos[b+2]-pos[a+2],vx=pos[c]-pos[a],vy=pos[c+1]-pos[a+1],vz=pos[c+2]-pos[a+2];var nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;n[a]+=nx;n[a+1]+=ny;n[a+2]+=nz;n[b]+=nx;n[b+1]+=ny;n[b+2]+=nz;n[c]+=nx;n[c+1]+=ny;n[c+2]+=nz}
+ for(var i=0;i<n.length;i+=3){var l=Math.hypot(n[i],n[i+1],n[i+2])||1;n[i]/=l;n[i+1]/=l;n[i+2]/=l}return n}
+
+function weld(part,xf){ // -> {v:Float32Array,t:Uint32Array}
+ var tot=0;part.groups.forEach(function(g){tot+=g.pos.length/3});
+ var cap=1;while(cap<tot*2)cap<<=1;var tab=new Int32Array(cap).fill(-1),qx=[],V=[],S=1e3;
+ var ids=[];
+ part.groups.forEach(function(g){var map=new Uint32Array(g.pos.length/3);for(var i=0;i<map.length;i++){var p=[g.pos[i*3],g.pos[i*3+1],g.pos[i*3+2]];if(xf)p=xf(p);var ix=Math.round(p[0]*S),iy=Math.round(p[1]*S),iz=Math.round(p[2]*S);var h=(Math.imul(ix,73856093)^Math.imul(iy,19349663)^Math.imul(iz,83492791))>>>0&(cap-1);var found=-1;while(tab[h]>=0){var k=tab[h];if(qx[k*3]===ix&&qx[k*3+1]===iy&&qx[k*3+2]===iz){found=k;break}h=(h+1)&(cap-1)}
+  if(found<0){found=V.length/3;tab[h]=found;qx.push(ix,iy,iz);V.push(p[0],p[1],p[2])}map[i]=found}ids.push(map)});
+ var T=[];part.groups.forEach(function(g,gi){var m=ids[gi],ix=g.idx;for(var k=0;k<ix.length;k+=3){var a=m[ix[k]],b=m[ix[k+1]],c=m[ix[k+2]];if(a!==b&&b!==c&&a!==c)T.push(a,b,c)}});
+ return {v:new Float32Array(V),t:new Uint32Array(T)}}
+
+/* ---------- export ---------- */
+var crcT=(function(){var t=new Uint32Array(256);for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){var c=0xFFFFFFFF;for(var i=0;i<b.length;i++)c=crcT[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+async function deflate(u8){try{var cs=new CompressionStream('deflate-raw'),w=cs.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(cs.readable).arrayBuffer())}catch(e){return null}}
+async function zip(files){var enc=new TextEncoder(),chunks=[],cen=[],off=0;
+ function u16(v){return[v&255,v>>8&255]}function u32(v){return[v&255,v>>8&255,v>>16&255,v>>>24&255]}
+ for(var f of files){var name=enc.encode(f.name),data=typeof f.data==='string'?enc.encode(f.data):f.data,crc=crc32(data),cmp=await deflate(data),method=8;if(!cmp||cmp.length>=data.length){cmp=data;method=0}
+  var h=new Uint8Array([0x50,0x4b,3,4,20,0,0,8,method,0,0,0,33,0,...u32(crc),...u32(cmp.length),...u32(data.length),...u16(name.length),0,0]);
+  chunks.push(h,name,cmp);cen.push({name:name,crc:crc,cs:cmp.length,us:data.length,off:off,m:method});off+=h.length+name.length+cmp.length}
+ var cs0=off;cen.forEach(function(c){var h=new Uint8Array([0x50,0x4b,1,2,20,0,20,0,0,8,c.m,0,0,0,33,0,...u32(c.crc),...u32(c.cs),...u32(c.us),...u16(c.name.length),0,0,0,0,0,0,0,0,0,0,0,0,...u32(c.off)]);chunks.push(h,c.name);off+=h.length+c.name.length});
+ chunks.push(new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(cen.length),...u16(cen.length),...u32(off-cs0),...u32(cs0),0,0]));
+ return new Blob(chunks,{type:'application/octet-stream'})}
+function xml3mf(items){var s=['<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n<metadata name="Title">meselle lighter sleeve</metadata><metadata name="Designer">meselle</metadata>\n<resources>\n'];
+ items.forEach(function(it,n){var v=it.w.v,t=it.w.t;s.push('<object id="'+(n+1)+'" name="'+it.name+'" type="model"><mesh><vertices>\n');var a=[];for(var i=0;i<v.length;i+=3)a.push('<vertex x="'+v[i].toFixed(3)+'" y="'+v[i+1].toFixed(3)+'" z="'+v[i+2].toFixed(3)+'"/>');s.push(a.join('\n'),'\n</vertices><triangles>\n');a=[];for(var i=0;i<t.length;i+=3)a.push('<triangle v1="'+t[i]+'" v2="'+t[i+1]+'" v3="'+t[i+2]+'"/>');s.push(a.join('\n'),'\n</triangles></mesh></object>\n')});
+ s.push('</resources>\n<build>');items.forEach(function(it,n){s.push('<item objectid="'+(n+1)+'"/>')});s.push('</build>\n</model>');return s.join('')}
+async function make3mf(items){return zip([{name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>'},{name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>'},{name:'3D/3dmodel.model',data:xml3mf(items)}])}
+function makeStl(items){var nt=0;items.forEach(function(it){nt+=it.w.t.length/3});var b=new ArrayBuffer(84+nt*50),dv=new DataView(b);var hd='meselle lighter sleeve';for(var i=0;i<hd.length;i++)dv.setUint8(i,hd.charCodeAt(i));dv.setUint32(80,nt,true);var o=84;
+ items.forEach(function(it){var v=it.w.v,t=it.w.t;for(var k=0;k<t.length;k+=3){var a=t[k]*3,bb=t[k+1]*3,c=t[k+2]*3,ux=v[bb]-v[a],uy=v[bb+1]-v[a+1],uz=v[bb+2]-v[a+2],vx=v[c]-v[a],vy=v[c+1]-v[a+1],vz=v[c+2]-v[a+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,l=Math.hypot(nx,ny,nz)||1;dv.setFloat32(o,nx/l,true);dv.setFloat32(o+4,ny/l,true);dv.setFloat32(o+8,nz/l,true);o+=12;[a,bb,c].forEach(function(i){dv.setFloat32(o,v[i],true);dv.setFloat32(o+4,v[i+1],true);dv.setFloat32(o+8,v[i+2],true);o+=12});o+=2}});
+ return new Blob([b],{type:'model/stl'})}
+function save(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)}
+
+
+/* ---------- GL preview ---------- */
+var cv=document.getElementById('gl'),gl=cv.getContext('webgl',{antialias:true,alpha:false,preserveDrawingBuffer:true})||cv.getContext('experimental-webgl');
+var glOK=!!gl;
+var prog,pg,U={},meshes=[],view={az:-Math.PI/2+.3,el:.85,dist:125,tx:39,ty:0,tz:8,auto:true};
+function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o}
+if(glOK){gl.getExtension('OES_element_index_uint');
+ var vs='attribute vec3 p;attribute vec3 n;uniform mat4 m;varying vec3 vn;varying vec3 vp;void main(){vn=n;vp=p;gl_Position=m*vec4(p,1.);}';
+ var fs='precision mediump float;varying vec3 vn;varying vec3 vp;uniform vec3 col;uniform float alpha;uniform vec3 eye;uniform float mode;uniform float sr;void main(){if(mode>.5){float r=length(vp.xy);float s=1.-smoothstep(sr*.7,sr*1.35,r);gl_FragColor=vec4(mix(vec3(.961,.945,.922),vec3(.80,.77,.73),s*.8),1.);return;}vec3 N=normalize(vn);vec3 V=normalize(eye-vp);if(dot(N,V)<0.&&alpha<.99)N=-N;vec3 L1=normalize(vec3(-.45,-.65,.75)),L2=normalize(vec3(.7,.35,.35));float d1=max(dot(N,L1),0.),d2=max(dot(N,L2),0.);float hemi=.5+.5*N.z;vec3 H=normalize(L1+V);float sp=pow(max(dot(N,H),0.),38.)*.18;vec3 c=col*(.42*hemi+.62*d1+.22*d2)+sp;gl_FragColor=vec4(c,alpha);}';
+ prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs));gl.bindAttribLocation(prog,0,'p');gl.bindAttribLocation(prog,1,'n');gl.linkProgram(prog);
+ ['m','col','alpha','eye','mode','sr'].forEach(function(k){U[k]=gl.getUniformLocation(prog,k)});gl.enable(gl.DEPTH_TEST)}
+function glBuf(pos,idx,nrm){var b={p:gl.createBuffer(),n:gl.createBuffer(),i:gl.createBuffer(),c:idx.length};gl.bindBuffer(gl.ARRAY_BUFFER,b.p);gl.bufferData(gl.ARRAY_BUFFER,pos,gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,b.n);gl.bufferData(gl.ARRAY_BUFFER,nrm,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b.i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);return b}
+function freeBuf(b){gl.deleteBuffer(b.p);gl.deleteBuffer(b.n);gl.deleteBuffer(b.i)}
+function hex(c){return[parseInt(c.substr(1,2),16)/255,parseInt(c.substr(3,2),16)/255,parseInt(c.substr(5,2),16)/255]}
+function mul(a,b){var o=new Float32Array(16);for(var i=0;i<4;i++)for(var j=0;j<4;j++){var s=0;for(var k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s}return o}
+function persp(f,a,n,fr){var t=1/Math.tan(f/2);return new Float32Array([t/a,0,0,0,0,t,0,0,0,0,(fr+n)/(n-fr),-1,0,0,2*fr*n/(n-fr),0])}
+function look(e,c,u){var z=[e[0]-c[0],e[1]-c[1],e[2]-c[2]],l=Math.hypot(z[0],z[1],z[2]);z=z.map(function(v){return v/l});var x=[u[1]*z[2]-u[2]*z[1],u[2]*z[0]-u[0]*z[2],u[0]*z[1]-u[1]*z[0]];l=Math.hypot(x[0],x[1],x[2]);x=x.map(function(v){return v/l});var y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-(x[0]*e[0]+x[1]*e[1]+x[2]*e[2]),-(y[0]*e[0]+y[1]*e[1]+y[2]*e[2]),-(z[0]*e[0]+z[1]*e[1]+z[2]*e[2]),1])}
+
+var cur=null,gnd=null;
+function setModel(model){cur=model;if(!glOK)return;meshes.forEach(function(m){freeBuf(m.b)});meshes=[];model.groups.forEach(function(g){meshes.push({b:glBuf(g.pos,g.idx,normals(g.pos,g.idx))})});
+ if(!gnd){var s=2000,gp=new Float32Array([-s,-s,-.2,s,-s,-.2,s,s,-.2,-s,s,-.2]);gnd=glBuf(gp,new Uint32Array([0,1,2,0,2,3]),new Float32Array([0,0,1,0,0,1,0,0,1,0,0,1]))}}
+function draw(){if(!glOK||!cur)return;var w=cv.clientWidth,h=cv.clientHeight,dpr=Math.min(window.devicePixelRatio||1,2);if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+ gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.961,.945,.922,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ var asp=cv.width/cv.height,dd=view.dist*Math.max(1,1.2/asp);var e=[view.tx+dd*Math.cos(view.el)*Math.cos(view.az),view.ty+dd*Math.cos(view.el)*Math.sin(view.az),view.tz+dd*Math.sin(view.el)];
+ var M=mul(persp(.7,asp,dd*.05,dd*12),look(e,[view.tx,view.ty,view.tz],[0,0,1]));
+ gl.useProgram(prog);gl.uniformMatrix4fv(U.m,false,M);gl.uniform3fv(U.eye,e);
+ function bind(b){gl.bindBuffer(gl.ARRAY_BUFFER,b.p);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,b.n);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b.i)}
+ gl.disable(gl.CULL_FACE);gl.uniform1f(U.mode,1);gl.uniform1f(U.sr,60);gl.uniform1f(U.alpha,1);gl.uniform3f(U.col,1,1,1);bind(gnd);gl.drawElements(gl.TRIANGLES,6,gl.UNSIGNED_INT,0);
+ gl.uniform1f(U.mode,0);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);gl.uniform3fv(U.col,hex(P.col));gl.uniform1f(U.alpha,1);
+ meshes.forEach(function(m){bind(m.b);gl.drawElements(gl.TRIANGLES,m.b.c,gl.UNSIGNED_INT,0)})}
+var raf=0;function loop(){if(view.auto)view.az+=.003;draw();raf=requestAnimationFrame(loop)}
+(function(){var dn=false,lx=0,ly=0,pts={},pd=0;
+ cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);pts[e.pointerId]=[e.clientX,e.clientY];dn=true;lx=e.clientX;ly=e.clientY;view.auto=false;var k=Object.keys(pts);if(k.length===2){var a=pts[k[0]],b=pts[k[1]];pd=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+ cv.addEventListener('pointermove',function(e){if(!(e.pointerId in pts))return;pts[e.pointerId]=[e.clientX,e.clientY];var k=Object.keys(pts);if(k.length===2){var a=pts[k[0]],b=pts[k[1]],nd=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)view.dist=clamp(view.dist*pd/nd,70,700);pd=nd;return}
+  view.az-=(e.clientX-lx)*.008;view.el=clamp(view.el+(e.clientY-ly)*.006,-.1,1.45);lx=e.clientX;ly=e.clientY});
+ function up(e){delete pts[e.pointerId];pd=0}cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ cv.addEventListener('wheel',function(e){e.preventDefault();view.dist=clamp(view.dist*Math.exp(e.deltaY*.0012),70,700);view.auto=false},{passive:false})})();
+
+
+/* ---------- geometry (mm). x along the sleeve, y across, z up; printed flat on z=0 ---------- */
+var $=function(i){return document.getElementById(i)};
+var DEF={text:'LEPAK',font:'bold',ring:true,col:'#d9c3a5'};
+var COLS=['#d9c3a5','#f2c230','#f1ece3','#c98f6b','#9bb49a','#7f9ab3','#3a3a3a'];
+var WORDS=['LEPAK','BOSS','ABU','CHILL','MEOW'];
+var P=JSON.parse(JSON.stringify(DEF));
+var FONTS={bold:'800 {s}px Montserrat, "Arial Black", sans-serif',block:'400 {s}px "Bebas Neue", Impact, sans-serif',round:'600 {s}px Fredoka, "Arial Rounded MT Bold", sans-serif'};
+var PX=16;
+var D={Lw:68.4,hw:14.8,zb:10.55,zt:16.3,pw:22.6,ph:11.3,pz:8.05,floor:2.2};
+var X0=-2.5,Y1=17.5;
+function edt(f,W,H){ /* squared euclidean distance transform of f (0 or 1e20), Felzenszwalb */
+ var INF=1e20,n=Math.max(W,H),v=new Int32Array(n),z=new Float32Array(n+1),d=new Float32Array(n),g=new Float32Array(n);
+ function pass(get,set,len){var k=0;v[0]=0;z[0]=-INF;z[1]=INF;for(var q=1;q<len;q++){var s;while(true){var p=v[k];s=((get(q)+q*q)-(get(p)+p*p))/(2*q-2*p);if(s<=z[k]&&k>0)k--;else break}k++;v[k]=q;z[k]=s;z[k+1]=INF}k=0;for(var q=0;q<len;q++){while(z[k+1]<q)k++;var p=v[k];set(q,(q-p)*(q-p)+get(p))}}
+ for(var x=0;x<W;x++){pass(function(i){return f[i*W+x]},function(i,val){g[i]=val},H);for(var y=0;y<H;y++)f[y*W+x]=g[y]}
+ for(var y=0;y<H;y++){var o=y*W;pass(function(i){return f[o+i]},function(i,val){g[i]=val},W);for(var x=0;x<W;x++)f[o+x]=g[x]}}
+function makeMask(P){
+ var W=Math.round((D.Lw+5)*PX),H=Math.round(2*Y1*PX),c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
+ x.fillStyle='#000';x.fillRect(0,0,W,H);x.fillStyle='#fff';x.strokeStyle='#fff';x.lineJoin='round';
+ var txt=P.text.toUpperCase().replace(/[^A-Z0-9&!?\-]/g,'').slice(0,5),fam=FONTS[P.font]||FONTS.bold;
+ if(txt){
+  x.font=fam.replace('{s}',100);var asc=x.measureText('H').actualBoundingBoxAscent||72,size=100*((2*D.hw-1.8)*PX)/asc;
+  x.font=fam.replace('{s}',size);x.textBaseline='alphabetic';x.textAlign='left';
+  var gap=.5*PX,ws=[],tot=0;for(var i=0;i<txt.length;i++){var w=x.measureText(txt[i]).width;ws.push(w);tot+=w}tot+=gap*(txt.length-1);
+  var sx=clamp(D.Lw*PX/tot,.45,1.35),Wt=tot*sx,cl=Math.max(0,(D.Lw*PX-Wt)/2);
+  if(cl>0){x.fillRect(-X0*PX,0,cl,H);x.fillRect((-X0*PX)+D.Lw*PX-cl,0,cl,H)}
+  x.save();x.translate(-X0*PX+cl,(Y1+D.hw-.9)*PX);x.scale(sx,1);x.lineWidth=1.8*PX/sx;var px=0;
+  for(var i=0;i<txt.length;i++){x.fillText(txt[i],px,0);x.strokeText(txt[i],px,0);px+=ws[i]+gap}
+  x.restore();
+  /* keep the letters inside the sleeve outline */
+  x.globalCompositeOperation='destination-in';x.fillStyle='#fff'}
+ var im=x.getImageData(0,0,W,H).data,inn=new Float32Array(W*H),out=new Float32Array(W*H),INF=1e20,has=false;
+ for(var i=0;i<W*H;i++){var s=im[i*4]>127;inn[i]=s?0:INF;out[i]=s?INF:0;if(s)has=true}
+ edt(inn,W,H);edt(out,W,H);
+ var sdf=new Float32Array(W*H);
+ for(var i=0;i<W*H;i++){var ins=out[i]>0.5&&im[i*4]>127;sdf[i]=ins?-(Math.sqrt(out[i])-.5)/PX:(Math.sqrt(inn[i])-.5)/PX}
+ return {W:W,H:H,sdf:sdf,txt:txt}}
+function sampleS(m,x,y){var u=(x-X0)*PX-.5,v=(Y1-y)*PX-.5;if(u<0||v<0||u>=m.W-1||v>=m.H-1)return 5;var i=Math.floor(u),j=Math.floor(v),fu=u-i,fv=v-j,s=m.sdf,W=m.W,o=j*W+i;
+ return s[o]*(1-fu)*(1-fv)+s[o+1]*fu*(1-fv)+s[o+W]*(1-fu)*fv+s[o+W+1]*fu*fv}
+function bx(x,y,z,x0,x1,y0,y1,z0,z1){var dx=Math.max(x0-x,x-x1),dy=Math.max(y0-y,y-y1),dz=Math.max(z0-z,z-z1);return Math.max(dx,dy,dz)}
+function buildModel(P,opt){
+ var h=opt.h,mask=makeMask(P),Lw=D.Lw,hw=D.hw;
+ var xmin=-1.0137,xmax=Lw+(P.ring?10.6:3.2),ymin=-hw-.6173,ymax=hw+.6,zmin=-.8211,zmax=D.zt+.8;
+ var nx=Math.ceil((xmax-xmin)/h)+1,ny=Math.ceil((ymax-ymin)/h)+1,nz=Math.ceil((zmax-zmin)/h)+1;
+ var F=new Float32Array(nx*ny*nz);
+ var hs=(D.pw-D.ph)/2,R=D.ph/2,ringC=[Lw+5.15,10.5];
+ /* cached plan and section fields */
+ var sig=new Float32Array(nx*ny);for(var j=0;j<ny;j++)for(var i=0;i<nx;i++)sig[j*nx+i]=sampleS(mask,xmin+i*h,ymin+j*h);
+ var cap=new Float32Array(ny*nz);for(var k=0;k<nz;k++){var z=zmin+k*h;for(var j=0;j<ny;j++){var y=ymin+j*h,dy=Math.max(Math.abs(y)-hs,0),dz=z-D.pz;cap[k*ny+j]=Math.sqrt(dy*dy+dz*dz)-R}}
+ for(var k=0;k<nz;k++){var z=zmin+k*h,slab=Math.abs(z-D.zt/2)-D.zt/2;
+  for(var j=0;j<ny;j++){var y=ymin+j*h,S=cap[k*ny+j];
+   for(var i=0;i<nx;i++){var x=xmin+i*h;
+    var f=Math.min(bx(x,y,z,0,Lw,-hw,hw,0,D.zb),Math.max(sig[j*nx+i],slab,bx(x,y,0,0,Lw,-hw,hw,-1,1)));
+    /* flex tab: floor strip, tongue and catch beyond the end */
+    f=Math.min(f,bx(x,y,z,Lw-.5,Lw+2.6,-4.9,4.9,0,D.floor));
+    f=Math.min(f,Math.max(bx(x,y,z,Lw+.2,Lw+2.6,-4.9,4.9,0,3.2),z-(D.floor+(x-(Lw+.2))*.9)));
+    if(P.ring){f=Math.min(f,bx(x,y,z,Lw-.5,ringC[0],5.7,hw,0,D.floor));
+     var rr=Math.hypot(x-ringC[0],y-ringC[1]);f=Math.min(f,Math.max(Math.max(rr-4.4,-(rr-1.75)),Math.abs(z-D.floor/2)-D.floor/2))}
+    /* pocket (through the sleeve) and the two slots that free the tongue */
+    f=Math.max(f,-Math.max(S,x-Lw));
+    f=Math.max(f,-Math.max(Math.abs(Math.abs(y)-5.3)-.4,45-x,z-2.45));
+    F[(k*ny+j)*nx+i]=f}}}
+ return mt(F,nx,ny,nz,xmin,ymin,zmin,h,mask)}
+/* marching tetrahedra: always closed and edge-manifold */
+function mt(F,nx,ny,nz,x0,y0,z0,h,mask){
+ var map=new Map(),pos=[],tri=[],N=nx*ny*nz;
+ function vid(a,b,pa,pb){ if(a>b){var t=a;a=b;b=t;t=pa;pa=pb;pb=t}var key=a*N+b,r=map.get(key);if(r!==undefined)return r;
+  var fa=F[a],fb=F[b],s=fa/(fa-fb),ax=a%nx,ay=((a/nx)|0)%ny,az=(a/(nx*ny))|0,bxx=b%nx,by=((b/nx)|0)%ny,bz=(b/(nx*ny))|0;
+  r=pos.length/3;pos.push(x0+(ax+(bxx-ax)*s)*h,y0+(ay+(by-ay)*s)*h,z0+(az+(bz-az)*s)*h);map.set(key,r);return r}
+ var cx=[0,1,1,0,0,1,1,0],cy=[0,0,1,1,0,0,1,1],cz=[0,0,0,0,1,1,1,1];
+ var TETS=[[0,5,1,6],[0,1,2,6],[0,2,3,6],[0,3,7,6],[0,7,4,6],[0,4,5,6]];
+ var ids=new Int32Array(8),vals=new Float32Array(8);
+ function emit(a,b,c,gx,gy,gz){ /* outward = direction of increasing field */
+  var A=a*3,B=b*3,C=c*3,ux=pos[B]-pos[A],uy=pos[B+1]-pos[A+1],uz=pos[B+2]-pos[A+2],vx=pos[C]-pos[A],vy=pos[C+1]-pos[A+1],vz=pos[C+2]-pos[A+2];
+  var nxx=uy*vz-uz*vy,nyy=uz*vx-ux*vz,nzz=ux*vy-uy*vx;
+  if(a===b||b===c||a===c)return;
+  if(nxx*gx+nyy*gy+nzz*gz>=0)tri.push(a,b,c);else tri.push(a,c,b)}
+ for(var k=0;k<nz-1;k++)for(var j=0;j<ny-1;j++)for(var i=0;i<nx-1;i++){
+  var mn=1e9,mx=-1e9;
+  for(var c=0;c<8;c++){var id=((k+cz[c])*ny+(j+cy[c]))*nx+(i+cx[c]);ids[c]=id;var f=F[id];vals[c]=f;if(f<mn)mn=f;if(f>mx)mx=f}
+  if(mn>=0||mx<0)continue;
+  for(var t=0;t<6;t++){var T=TETS[t],ins=[],outs=[];
+   for(var q=0;q<4;q++){if(vals[T[q]]<0)ins.push(T[q]);else outs.push(T[q])}
+   if(ins.length===0||ins.length===4)continue;
+   /* gradient of the linear field inside this tetrahedron */
+   var q0=T[0],e1x=(cx[T[1]]-cx[q0]),e1y=(cy[T[1]]-cy[q0]),e1z=(cz[T[1]]-cz[q0]),e2x=(cx[T[2]]-cx[q0]),e2y=(cy[T[2]]-cy[q0]),e2z=(cz[T[2]]-cz[q0]),e3x=(cx[T[3]]-cx[q0]),e3y=(cy[T[3]]-cy[q0]),e3z=(cz[T[3]]-cz[q0]);
+   var d1=vals[T[1]]-vals[q0],d2=vals[T[2]]-vals[q0],d3=vals[T[3]]-vals[q0];
+   var det=e1x*(e2y*e3z-e2z*e3y)-e1y*(e2x*e3z-e2z*e3x)+e1z*(e2x*e3y-e2y*e3x);
+   var gx=(d1*(e2y*e3z-e2z*e3y)-e1y*(d2*e3z-e2z*d3)+e1z*(d2*e3y-e2y*d3))/det,gy=(e1x*(d2*e3z-e2z*d3)-d1*(e2x*e3z-e2z*e3x)+e1z*(e2x*d3-d2*e3x))/det,gz=(e1x*(e2y*d3-d2*e3y)-e1y*(e2x*d3-d2*e3x)+d1*(e2x*e3y-e2y*e3x))/det;
+   function E(a,b){return vid(ids[a],ids[b],a,b)}
+   if(ins.length===1){emit(E(ins[0],outs[0]),E(ins[0],outs[1]),E(ins[0],outs[2]),gx,gy,gz)}
+   else if(ins.length===3){emit(E(ins[0],outs[0]),E(ins[1],outs[0]),E(ins[2],outs[0]),gx,gy,gz)}
+   else{var a=E(ins[0],outs[0]),b=E(ins[0],outs[1]),c=E(ins[1],outs[1]),d=E(ins[1],outs[0]);emit(a,b,c,gx,gy,gz);emit(a,c,d,gx,gy,gz)}}}
+ var g={pos:new Float32Array(pos),idx:new Uint32Array(tri)};
+ return {groups:[g],mask:mask}}
+function layout(model){var g=model.groups[0];return [{name:'sleeve',w:{v:g.pos,t:g.idx}}]}
+/* ---------- UI ---------- */
+function syncUI(){$('text').value=P.text;$('cnt').textContent=P.text.length+'/5';$('font').value=P.font;$('ring').checked=!!P.ring;
+ document.querySelectorAll('#sw1 .sw').forEach(function(b){b.classList.toggle('on',b.dataset.c===P.col)})}
+function clean(s){return s.toUpperCase().replace(/[^A-Z0-9&!?\-]/g,'').slice(0,5)}
+function waLink(){var t='Hi meselle! I would like a custom Cricket lighter sleeve:\nLetters: '+(P.text||'(none)')+'\nLettering: '+({bold:'Bold',block:'Block',round:'Round'}[P.font])+(P.ring?'\nWith key ring tab':'\nNo key ring tab');
+ var u='https://wa.me/60179016630?text='+encodeURIComponent(t);$('wa').href=u;$('wa2').href=u}
+var pend=0,lastModel=null;
+function rebuild(){pend=0;try{var m=buildModel(P,{h:.5});lastModel=m;setModel(m);$('stats').innerHTML='Fits a Cricket lighter · pocket <b>22.6 × 11.3 mm</b> · sleeve <b>'+D.Lw+' × '+(2*D.hw)+' × '+D.zt+' mm</b>'}catch(e){console.error(e);$('warn').innerHTML='<div>Something went wrong building the preview: '+e.message+'</div>'}}
+function schedule(){if(!pend)pend=requestAnimationFrame(rebuild);try{history.replaceState(null,'','#'+encodeURIComponent(JSON.stringify(P)))}catch(e){}waLink()}
+$('text').addEventListener('input',function(){var c=clean(this.value);if(c!==this.value.toUpperCase())this.value=c;P.text=c;$('cnt').textContent=c.length+'/5';schedule()});
+$('font').addEventListener('change',function(){P.font=this.value;schedule()});
+$('ring').addEventListener('change',function(){P.ring=this.checked;schedule()});
+WORDS.forEach(function(w){var b=document.createElement('button');b.type='button';b.className='pre';b.textContent=w;b.onclick=function(){P.text=w;syncUI();schedule()};$('words').appendChild(b)});
+COLS.forEach(function(c){var b=document.createElement('button');b.type='button';b.className='sw';b.dataset.c=c;b.style.background=c;b.setAttribute('aria-label','colour '+c);b.onclick=function(){P.col=c;syncUI()};$('sw1').appendChild(b)});
+var busy=false;
+async function doExport(kind){if(busy)return;busy=true;var b=$(kind==='3mf'?'d3mf':'dstl'),t=b.textContent;b.disabled=true;b.textContent='Building…';await new Promise(function(r){setTimeout(r,30)});
+ try{var m=buildModel(P,{h:.35});var items=layout(m);var nm=('lighter-sleeve-'+(P.text||'plain')).toLowerCase().replace(/[^a-z0-9\-]+/g,'-');
+  if(kind==='3mf')save(await make3mf(items),nm+'.3mf');else save(makeStl(items),nm+'.stl')}catch(e){console.error(e);alert('Sorry, the file could not be built: '+e.message)}
+ b.disabled=false;b.textContent=t;busy=false}
+if(/[?&]owner/.test(location.search)){$('ownerDl').style.display='';$('printNote').style.display=''}
+$('d3mf').onclick=function(){doExport('3mf')};$('dstl').onclick=function(){doExport('stl')};
+try{var hh=decodeURIComponent((location.hash||'').slice(1));if(hh)Object.assign(P,JSON.parse(hh))}catch(e){}
+P.text=clean(P.text||'');syncUI();waLink();
+function go(){rebuild();if(glOK)loop();else $('warn').innerHTML='<div>Your browser cannot show the 3D preview, but you can still order on WhatsApp.</div>'}
+if(document.fonts&&document.fonts.load){Promise.all(['800 20px Montserrat','600 20px Fredoka','400 20px "Bebas Neue"'].map(function(f){return document.fonts.load(f).catch(function(){})})).then(go,go)}else go();
+window.__t={build:function(p,h){return buildModel(Object.assign({},DEF,p||{}),{h:h||.5})},layout:layout,P:function(){return P},set:function(p){Object.assign(P,p);syncUI();schedule()},make3mf:make3mf};
+})();
+</script>
+</body>
+</html>
