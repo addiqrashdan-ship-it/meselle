@@ -131,6 +131,33 @@
     return out;
   }
   MZ.realLaptop = realLaptop;
+
+  // a friendly orange tabby cat sitting on the floor, built from ellipsoids; faces +z (towards the viewer)
+  function ell(col, cx, cy, cz, rx, ry, rz, o) { var p = sphere(1, col); p.spec = (o && o.spec) || 0.15; p.mat = [rx, 0, 0, 0, 0, ry, 0, 0, 0, 0, rz, 0, cx, cy, cz, 1]; p.nopick = true; return p; }
+  function earPart(col, sx) { var mb = new GLV.MB(), b = 13, a0 = mb.v(sx * 8, 0, 0), a1 = mb.v(sx * (8 + b), 0, 0), ap = mb.v(sx * (8 + b * 0.35), 26, 2), c0 = mb.v(sx * 8, 0, -7), c1 = mb.v(sx * (8 + b), 0, -7), cp = mb.v(sx * (8 + b * 0.35), 26, -5);
+    mb.tri(a0, a1, ap); mb.tri(a0, ap, a1); mb.tri(c0, cp, c1); mb.tri(c0, c1, cp); mb.quad(a0, ap, cp, c0); mb.quad(ap, a1, c1, cp); mb.quad(a1, a0, c0, c1);
+    mb.quad(a0, c0, cp, ap); mb.quad(ap, cp, c1, a1); mb.quad(a1, c1, c0, a0); var p = MS.part(mb, col, { spec: 0.1 }); p.nopick = true; return p; }
+  function theCat(cx, cz, ang) {
+    var OR = [0.93, 0.6, 0.27], OD = [0.78, 0.4, 0.14], CR = [0.98, 0.9, 0.78], PK = [0.95, 0.6, 0.62], out = [], i;
+    out.push(ell(OR, 0, 52, -4, 36, 52, 34));                 // body
+    out.push(ell(CR, 0, 46, 20, 22, 34, 14));                 // cream chest
+    out.push(ell(OR, -30, 26, -6, 16, 26, 28)); out.push(ell(OR, 30, 26, -6, 16, 26, 28)); // haunches
+    [-15, 15].forEach(function (x) { var lg = cylY(OR, x, 24, 8, 54, 8.5, 9.5, { spec: 0.15 }, 14); lg.nopick = true; out.push(lg); out.push(ell(CR, x, 6, 29, 10.5, 7, 13)); }); // front legs and paws
+    out.push(ell(OR, 0, 124, 12, 31, 28, 28));                // head
+    out.push(ell(CR, 0, 113, 33, 15, 11, 9));                 // muzzle
+    var e1 = earPart(OR, 1), e2 = earPart(OR, 1); e1.mat = MS.T(10, 143, 12); out.push(e1); var e3 = earPart(OR, -1); e3.mat = MS.T(-10, 143, 12); out.push(e3);
+    [-1, 1].forEach(function (sx) { out.push(ell([0.55, 0.85, 0.4], sx * 12, 128, 36, 6.2, 7, 3.2)); out.push(ell([0.04, 0.04, 0.05], sx * 12, 128, 38.6, 2.4, 5.4, 1.2)); out.push(ell([1, 1, 1], sx * 13.6, 130.5, 39.6, 1.4, 1.4, 0.6)); });
+    out.push(ell(PK, 0, 118, 41, 3.6, 2.6, 2.4));             // nose
+    [-1, 0, 1].forEach(function (k) { out.push(ell(OD, k * 9, 148, 28, 2.6, 1.2, 8)); }); // forehead stripes
+    [0, 1, 2].forEach(function (k) { out.push(ell(OD, -35, 62 + k * 12, 4 + k * 0, 1.8, 3.6, 12)); out.push(ell(OD, 35, 62 + k * 12, 4, 1.8, 3.6, 12)); });  // side stripes
+    // tail curling round to the front
+    var tp = [[-26, 8, -26], [-38, 10, -14], [-47, 10, 4], [-50, 12, 22], [-44, 15, 38], [-32, 20, 48], [-20, 28, 52]];
+    for (i = 0; i < tp.length; i++) out.push(ell(i === tp.length - 1 ? CR : (i % 2 ? OD : OR), tp[i][0], tp[i][1] + 6, tp[i][2], 8.2 - i * 0.2, 8.2 - i * 0.2, 8.2 - i * 0.2));
+    var M = MS.mul(MS.T(cx, 0, cz), MS.RY(ang));
+    out = out.map(function (q) { var c = {}, k; for (k in q) c[k] = q[k]; c.mat = MS.mul(M, q.mat || MS.T(0, 0, 0)); c.nopick = true; return c; });
+    out.unshift(shadow(cx, 0.6, cz, 62, 58, 0.28));
+    return out;
+  }
   // UK-style 20 W USB-C power adapter, plug axis along +z, back at z = 0. Body 44 x 44 x 40 so a wrap-around sleeve fits around it.
   function adapter() {
     var out = [], W = 44, D = 40;
@@ -349,6 +376,7 @@
       });
     })();
 
+    theCat(300, 360, -0.35).forEach(function (q) { P.push(q); });
     av.setParts(P);
     av.refIdx = -1; av.occFrom = 1e9;
 
