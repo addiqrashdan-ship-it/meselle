@@ -179,7 +179,7 @@
     H = MZ.hooks; MS = H.MS; GLV = H.GLV; var C = MS.COLS, narrow = !!(opt && opt.narrow);
     var P = [], prods = [], S = H.dec;
     var WALL = [0.8, 0.76, 0.69], WALL2 = [0.7, 0.66, 0.6], OAK = [0.74, 0.56, 0.38], DARKOAK = [0.5, 0.37, 0.25], WHITE = [0.92, 0.9, 0.86], BLK = [0.16, 0.16, 0.18];
-    var RW = 1200, X0 = -600, X1 = 600, ZB = -60, ZF = 470, RH = 800;
+    var RW = 1600, X0 = -600, X1 = 1000, ZB = -60, ZF = 800, RH = 900;
 
     // --- room shell: floor boards, back wall, left wall, skirting ---
     var bw = 100, nb = Math.round(RW / bw), bi;
@@ -192,15 +192,6 @@
     P.push(box(WHITE, X0, RH - 14, ZB, X1, RH, ZB + 12, { spec: 0.2 }));
 
     // --- window on the left wall (z 120..420), light patch on the floor ---
-    var wz0 = 120, wz1 = 420, wy0 = 270, wy1 = 580, wx = X0 + 7;
-    P.push(quad([2.3, 2.2, 1.9], [wx, wy0, wz0], [wx, wy0, wz1], [wx, wy1, wz1], [wx, wy1, wz0], { spec: 0, bump: 0 }));
-    P.push(box(WHITE, wx, wy0 - 14, wz0 - 16, wx + 26, wy0, wz1 + 16, { spec: 0.2 }));
-    P.push(box(WHITE, wx, wy1, wz0 - 14, wx + 12, wy1 + 14, wz1 + 14, { spec: 0.2 }));
-    P.push(box(WHITE, wx, wy0, wz0 - 14, wx + 12, wy1, wz0, { spec: 0.2 }));
-    P.push(box(WHITE, wx, wy0, wz1, wx + 12, wy1, wz1 + 14, { spec: 0.2 }));
-    P.push(box(WHITE, wx, (wy0 + wy1) / 2 - 5, wz0, wx + 10, (wy0 + wy1) / 2 + 5, wz1, { spec: 0.2 }));
-    P.push(box(WHITE, wx, wy0, (wz0 + wz1) / 2 - 5, wx + 10, wy1, (wz0 + wz1) / 2 + 5, { spec: 0.2 }));
-    var lp = quad([1, 0.92, 0.7], [X0 + 8, 0.5, 180], [X0 + 8, 0.5, 400], [X0 + 330, 0.5, 520], [X0 + 330, 0.5, 300], { alpha: 0.16, spec: 0, bump: 0 }); lp.nopick = true; P.push(lp);
 
     // --- desk against the back wall ---
     var DX0 = -200, DX1 = 450, DZ1 = 250, DY = 330;
@@ -269,14 +260,22 @@
     // default layout frame). Flagged rel:'rod' so it follows the holster when the layout changes; not counted in the product bbox.
     var ROD_PIECES = [];
     (function () {
-      var th = 0.043, c = Math.cos(th), sn = Math.sin(th), rm = new Float32Array([c, sn, 0, 0, -sn, c, 0, 0, 0, 0, 1, 0, -545.5, 264, 40, 1]), rp = [];
+      var rm = MS.mul(MS.T(540, 470, ZB + 18), new Float32Array([0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])), rp = [];
       rp.push(cylY([0.82, 0.62, 0.38], 0, 0, 0, 72, 7.4, 7.4, { spec: 0.15 }, 18));         // cork handle
       rp.push(cylY([0.2, 0.2, 0.22], 0, 0, 72, 84, 8.2, 8.2, { spec: 0.7 }, 18));           // reel seat ring
-      rp.push(cylY([0.07, 0.07, 0.08], 0, 0, 84, 520, 3.4, 1.3, { spec: 0.55 }, 12));      // carbon blank
+      rp.push(cylY([0.07, 0.07, 0.08], 0, 0, 84, 430, 3.4, 1.3, { spec: 0.55 }, 12));      // carbon blank
       rp.push(cylZ([0.78, 0.8, 0.84], 21, 104, -7, 7, 15, 15, { spec: 0.85 }, 24));        // reel body
       rp.push(cylZ([0.9, 0.5, 0.16], 21, 104, -9, 9, 9.5, 9.5, { spec: 0.5 }, 18));        // spool
       rp.push(box([0.2, 0.2, 0.22], -2, 96, -3, 21, 104, 3, { spec: 0.6 }));                  // reel foot
       rp.forEach(function (q) { q.rel = 'rod'; q.mat = rm; });
+      // two wall hooks the rod rests on (world coordinates)
+      [[600, 7.6], [885, 2.6]].forEach(function (h) {
+        var x = h[0], top = 470 - h[1], hk = [];
+        hk.push(box(WHITE, x - 14, top - 14, ZB, x + 14, top + 22, ZB + 5, { spec: 0.3 }));
+        hk.push(box(WHITE, x - 4, top - 5, ZB, x + 4, top, ZB + 34, { spec: 0.3 }));
+        hk.push(box(WHITE, x - 4, top - 5, ZB + 28, x + 4, top + 11, ZB + 34, { spec: 0.3 }));
+        hk.forEach(function (q) { q.rel = 'hook'; rp.push(q); });
+      });
       ROD_PIECES = rp;
     })();
     var RX0 = X0 + 40, RXT = RODY - 2;
@@ -295,7 +294,7 @@
     var sr = put(P, sgrp, MS.T(-20, DY, ZB + 78));
     prods.push({ id: 'stand', name: 'Laptop stand', go: 'stand', r: sr });
 
-    var sp0 = P.length, spheres = [[210, 20, C.black, 0.62, [0.4, 0.4, 0.45], '#8CF0A8'], [345, 40, [0.9, 0.9, 0.88], -0.5, [0.15, 0.15, 0.17], '#8CC8F0']];
+    var sp0 = P.length, spheres = [[210, 20, C.black, 0.62, [0.4, 0.4, 0.45], '#8CF0A8'], [345, 40, [0.9, 0.9, 0.88], -0.5, [0.15, 0.15, 0.17], '#8CC8F0', false]];
     spheres.forEach(function (s) {
       var R = 50, cx = s[0], cz = s[1];
       P.push(shadow(cx, DY + 0.5, cz + 10, 62, 62, 0.35));
@@ -303,7 +302,7 @@
       var psi = s[3], be = 0.35, n = [Math.cos(be) * Math.sin(psi), Math.sin(be), Math.cos(be) * Math.cos(psi)], u = [-Math.sin(be) * Math.sin(psi), Math.cos(be), -Math.sin(be) * Math.cos(psi)], rr2 = cross(u, n);
       var ctr = [cx + (R + 4.2) * n[0], DY + R - 2 + (R + 4.2) * n[1], cz + (R + 4.2) * n[2]];
       var pM = basis(rr2, u, n, ctr);
-      phone(s[4], s[5]).forEach(function (q) { P.push(cl(q, pM)); });
+      if (s[6] !== false) phone(s[4], s[5]).forEach(function (q) { P.push(cl(q, pM)); });
       // cable from the back of the sphere to the wall socket
       var path = bez([cx - 6, DY + 6, cz - 44], [cx - 30, DY + 1.5, cz - 90], [cx - 20, DY + 1.5, ZB + 60], [cx - 10, DY + 40, ZB + 12], 14);
       P.push(tube(path, 2.4, [0.9, 0.9, 0.9]));
@@ -368,7 +367,6 @@
         DEF.turn.forEach(function (o) { Rd = m4(Rm(o[0], o[1]), Rd); });
         var Md = m4(Tm(DEF.move[0], DEF.move[1], DEF.move[2]), m4(Tm(cc[0], cc[1], cc[2]), m4(Rd, Tm(-cc[0], -cc[1], -cc[2]))));
         function rinv(a) { var o = new Float32Array(16), r, c2; for (r = 0; r < 3; r++) for (c2 = 0; c2 < 3; c2++) o[c2 * 4 + r] = a[r * 4 + c2]; for (r = 0; r < 3; r++) o[12 + r] = -(o[r] * a[12] + o[4 + r] * a[13] + o[8 + r] * a[14]); o[15] = 1; return o; }
-        if (pr.id === 'rod') prods.forEach(function (o) { if (o.id === 'fishrod') for (var j = o.r[0]; j < o.r[1]; j++) P[j].mat = m4(Md, P[j].mat); });
         for (i = pr.r[0]; i < pr.r[1]; i++) if (P[i]) P[i].mat = m4(M, P[i].mat || MS.T(0, 0, 0));
         function tp(a) { return [M[0] * a[0] + M[4] * a[1] + M[8] * a[2] + M[12], M[1] * a[0] + M[5] * a[1] + M[9] * a[2] + M[13], M[2] * a[0] + M[6] * a[1] + M[10] * a[2] + M[14]]; }
         if (pr.top) pr.top = tp(pr.top);
@@ -389,8 +387,8 @@
     });
     function pick(p) { MZ.lastPick = p.id; if (p.go === 'sphere') H.openSphere(); else if (p.go === 'stamp') H.openStamp(); else H.openHome(p.go); }
 
-    var base = narrow ? { yaw: 0.14, pitch: 0.16, dist: 2000, t: [-20, 370, 80] } : { yaw: 0.3, pitch: 0.15, dist: 2250, t: [-20, 350, 90] };
-    av.minD = 1300; av.maxD = 3400; av.noPan = true; av.fov = 0.6;
+    var base = narrow ? { yaw: 0.14, pitch: 0.16, dist: 2950, t: [150, 360, 150] } : { yaw: 0.3, pitch: 0.15, dist: 3250, t: [150, 340, 140] };
+    av.minD = 1400; av.maxD = 4800; av.noPan = true; av.fov = 0.6;
     av.homeCam = base;
     var c = av.cam; c.yaw = base.yaw; c.pitch = base.pitch; c.dist = base.dist; c.t = base.t.slice();
     var ED = !!window.MZ_EDIT, YAW0 = ED ? -3.3 : -0.45, YAW1 = ED ? 3.3 : 0.7, PIT0 = ED ? -0.25 : 0.0, PIT1 = ED ? 1.5 : 0.6, last = 0;
