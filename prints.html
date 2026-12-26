@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D print library · meselle</title>
+<meta name="description" content="Selling prints? Browse the meselle 3MF library in 3D and ask for a price on WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@700;800&family=Fredoka:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F1EB;--ink:#252525;--ink2:#777;--card:#fff;--line:#E5E0D8;--acc:#252525}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+a{color:inherit}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px}
+.logo{font-family:Montserrat,sans-serif;font-weight:800;font-size:22px;letter-spacing:-.02em;text-decoration:none}
+.top .links{display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;text-decoration:none;cursor:pointer}
+.pill.dark{background:var(--ink);color:#fff}
+.pill:disabled{opacity:.5;cursor:wait}
+.wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(340px,.75fr);gap:16px;padding:0 16px 32px;max-width:1500px;margin:0 auto}
+.stage{position:sticky;top:12px;align-self:start;background:var(--card);border:1px solid var(--line);border-radius:28px;overflow:hidden;height:calc(100vh - 80px);min-height:420px}
+#gl{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.hud{position:absolute;left:14px;right:14px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;justify-content:space-between;pointer-events:none}
+.hud>*{pointer-events:auto}
+.chip{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font:500 12.5px Inter,sans-serif}
+.tg{display:flex;gap:6px;flex-wrap:wrap}
+.tg label{display:inline-flex;gap:6px;align-items:center;cursor:pointer;user-select:none}
+.stats{position:absolute;left:16px;top:14px;font:500 12.5px Inter,sans-serif;color:var(--ink2);line-height:1.5;pointer-events:none}
+.stats b{color:var(--ink);font-weight:600}
+.warn{position:absolute;left:14px;right:14px;top:62px;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.warn div{background:#fff6e0;border:1px solid #ecd9a6;color:#6b5314;border-radius:12px;padding:7px 12px;font:500 12.5px Inter,sans-serif;max-width:560px}
+.panel{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px 18px 16px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.card h2{margin:0 0 12px;font:800 15px Montserrat,sans-serif;letter-spacing:-.01em}
+.row{display:grid;grid-template-columns:1fr;gap:4px;margin:0 0 12px}
+.row:last-child{margin-bottom:0}
+.row>label,.lab{font:500 13px Inter,sans-serif;color:var(--ink2);display:flex;justify-content:space-between;gap:8px}
+.lab output{color:var(--ink);font-weight:600}
+input[type=range]{width:100%;accent-color:#252525;height:28px;margin:0}
+input[type=text],select{width:100%;min-height:42px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:0 12px;font:500 15px Inter,sans-serif;color:var(--ink)}
+input[type=text]{font-size:17px;font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.pre{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:600 13px Inter,sans-serif;cursor:pointer;color:var(--ink)}
+.pre:hover{border-color:var(--ink)}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.sw.on{box-shadow:0 0 0 2px var(--ink)}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{flex:1;min-height:40px;border:0;background:#fff;font:600 13px Inter,sans-serif;cursor:pointer;color:var(--ink2)}
+.seg button.on{background:var(--ink);color:#fff}
+.ck{display:flex;align-items:center;gap:10px;font:600 14px Inter,sans-serif;cursor:pointer;margin-bottom:12px}
+.ck input{width:20px;height:20px;accent-color:#252525}
+.sub{display:none}.sub.on{display:block}
+.note{font:400 12.5px/1.5 Inter,sans-serif;color:var(--ink2);margin:8px 0 0}
+.cta{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cta .pill{min-height:48px}
+@media(max-width:900px){
+ .wrap{grid-template-columns:1fr;padding:0 10px 28px}
+ .stage{position:sticky;top:6px;z-index:5;height:40vh;min-height:250px;border-radius:22px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+ .top{padding:12px 14px}
+}
+</style>
+<style>
+.lib{max-width:1180px;margin:0 auto;padding:8px 20px 80px}
+.lib h1{font-family:Montserrat,sans-serif;font-weight:800;font-size:clamp(30px,5vw,52px);letter-spacing:-.02em;margin:18px 0 8px;line-height:1.05}
+.lib .lead{max-width:640px;color:#555;font-size:16px;line-height:1.5;margin:0 0 22px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.it{text-decoration:none;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06);display:flex;flex-direction:column;cursor:pointer;border:0;text-align:left;font:inherit;color:inherit;padding:0}
+.it .im{aspect-ratio:4/3;background:#f5f1eb;display:flex;align-items:center;justify-content:center;color:#a9a39a;font-size:13px}
+.it .im img{width:100%;height:100%;object-fit:cover;display:block}
+.it .tx{padding:14px 16px 16px}
+.it b{display:block;font-family:Montserrat,sans-serif;font-weight:700;font-size:16px;margin-bottom:3px}
+.it span{display:block;color:#6b665e;font-size:13px;line-height:1.4}
+.it .meta{margin-top:8px;font-size:12px;color:#8b857b}
+.it .ask{margin-top:12px;display:inline-block;background:#252525;color:#f5f1eb;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:600}
+.mk{background:#252525;color:#f5f1eb}.mk .im{background:#333;color:#c9b99d}.mk span,.mk .meta{color:#c9c2b6}.mk b,.mk span,.mk i{text-decoration:none}.mk .ask{background:#f5f1eb;color:#252525}
+.modal{position:fixed;inset:0;background:rgba(37,37,37,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}
+.modal.on{display:flex}
+.mbox{background:#f5f1eb;border-radius:24px;width:min(980px,100%);max-height:calc(100vh - 28px);overflow:auto;display:grid;grid-template-columns:1.4fr 1fr}
+.mbox canvas{width:100%;height:100%;min-height:420px;display:block;touch-action:none;background:#f5f1eb;border-radius:24px 0 0 24px}
+.minfo{padding:26px 24px;display:flex;flex-direction:column;gap:12px}
+.minfo h2{font-family:Montserrat,sans-serif;font-weight:800;font-size:26px;margin:0;letter-spacing:-.01em}
+.minfo p{margin:0;color:#555;line-height:1.5;font-size:15px}
+.minfo .meta{font-size:13px;color:#6b665e}
+.x{position:absolute;right:22px;top:22px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;font-size:20px;cursor:pointer;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.mwrap{position:relative;width:min(980px,100%)}
+@media(max-width:760px){.mbox{grid-template-columns:1fr}.mbox canvas{min-height:300px;height:300px;border-radius:24px 24px 0 0}}
+</style>
+</head>
+<body>
+<div class="top">
+  <a class="logo" href="index.html">meselle</a>
+  <div class="links"><a class="pill" href="index.html">Shop</a><a class="pill dark" id="waTop" href="https://wa.me/60179016630" target="_blank" rel="noopener">WhatsApp us</a></div>
+</div>
+<div class="lib">
+  <h1>Selling prints?</h1>
+  <p class="lead">This is the meselle 3MF library. Tap any design to look at it in 3D, then ask for the price on WhatsApp.</p>
+  <div class="tabs chips" id="tabs"></div>
+  <div class="grid" id="grid"></div>
+</div>
+<div class="modal" id="modal"><div class="mwrap"><button class="x" id="mx" aria-label="Close">×</button>
+  <div class="mbox"><canvas id="gl" aria-label="3D view. Drag to rotate, scroll or pinch to zoom."></canvas>
+   <div class="minfo"><h2 id="mt"></h2><p id="md"></p><p class="meta" id="mm"></p>
+    <a class="pill dark" id="mask" href="#" target="_blank" rel="noopener">Ask for the price on WhatsApp</a>
+    <div class="cta" id="ownerDl" style="display:none"><button class="pill" id="d3mf" type="button">Download 3MF</button><button class="pill" id="dstl" type="button">Download STL</button></div>
+    <p class="meta" id="mnote"></p></div></div></div></div>
+<script src="data/models-pegboard-panel.js"></script>
+<script src="data/models-rods.js"></script>
+<script src="data/models-trays-cups.js"></script>
+<script src="data/models-wraps-1.js"></script>
+<script src="data/models-wraps-2.js"></script>
+<script src="data/models-wraps-3.js"></script>
+<script src="data/models-wraps-4.js"></script>
+<script src="data/models-wraps-5.js"></script>
+<script src="core/viewer.js"></script>
+<script>
+(function(){
+'use strict';
+function clamp(x,a,b){return x<a?a:x>b?b:x}
+function normals(pos,idx){var n=new Float32Array(pos.length);for(var k=0;k<idx.length;k+=3){var a=idx[k]*3,b=idx[k+1]*3,c=idx[k+2]*3;var ux=pos[b]-pos[a],uy=pos[b+1]-pos[a+1],uz=pos[b+2]-pos[a+2],vx=pos[c]-pos[a],vy=pos[c+1]-pos[a+1],vz=pos[c+2]-pos[a+2];var nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;n[a]+=nx;n[a+1]+=ny;n[a+2]+=nz;n[b]+=nx;n[b+1]+=ny;n[b+2]+=nz;n[c]+=nx;n[c+1]+=ny;n[c+2]+=nz}
+ for(var i=0;i<n.length;i+=3){var l=Math.hypot(n[i],n[i+1],n[i+2])||1;n[i]/=l;n[i+1]/=l;n[i+2]/=l}return n}
+
+/* ---------- export ---------- */
+var crcT=(function(){var t=new Uint32Array(256);for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){var c=0xFFFFFFFF;for(var i=0;i<b.length;i++)c=crcT[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+async function deflate(u8){try{var cs=new CompressionStream('deflate-raw'),w=cs.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(cs.readable).arrayBuffer())}catch(e){return null}}
+async function zip(files){var enc=new TextEncoder(),chunks=[],cen=[],off=0;
+ function u16(v){return[v&255,v>>8&255]}function u32(v){return[v&255,v>>8&255,v>>16&255,v>>>24&255]}
+ for(var f of files){var name=enc.encode(f.name),data=typeof f.data==='string'?enc.encode(f.data):f.data,crc=crc32(data),cmp=await deflate(data),method=8;if(!cmp||cmp.length>=data.length){cmp=data;method=0}
+  var h=new Uint8Array([0x50,0x4b,3,4,20,0,0,8,method,0,0,0,33,0,...u32(crc),...u32(cmp.length),...u32(data.length),...u16(name.length),0,0]);
+  chunks.push(h,name,cmp);cen.push({name:name,crc:crc,cs:cmp.length,us:data.length,off:off,m:method});off+=h.length+name.length+cmp.length}
+ var cs0=off;cen.forEach(function(c){var h=new Uint8Array([0x50,0x4b,1,2,20,0,20,0,0,8,c.m,0,0,0,33,0,...u32(c.crc),...u32(c.cs),...u32(c.us),...u16(c.name.length),0,0,0,0,0,0,0,0,0,0,0,0,...u32(c.off)]);chunks.push(h,c.name);off+=h.length+c.name.length});
+ chunks.push(new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(cen.length),...u16(cen.length),...u32(off-cs0),...u32(cs0),0,0]));
+ return new Blob(chunks,{type:'application/octet-stream'})}
+function xml3mf(items){var s=['<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">\n<metadata name="Title">meselle print library</metadata><metadata name="Designer">meselle</metadata>\n<resources>\n'];
+ items.forEach(function(it,n){var v=it.w.v,t=it.w.t;s.push('<object id="'+(n+1)+'" name="'+it.name+'" type="model"><mesh><vertices>\n');var a=[];for(var i=0;i<v.length;i+=3)a.push('<vertex x="'+v[i].toFixed(3)+'" y="'+v[i+1].toFixed(3)+'" z="'+v[i+2].toFixed(3)+'"/>');s.push(a.join('\n'),'\n</vertices><triangles>\n');a=[];for(var i=0;i<t.length;i+=3)a.push('<triangle v1="'+t[i]+'" v2="'+t[i+1]+'" v3="'+t[i+2]+'"/>');s.push(a.join('\n'),'\n</triangles></mesh></object>\n')});
+ s.push('</resources>\n<build>');items.forEach(function(it,n){s.push('<item objectid="'+(n+1)+'"/>')});s.push('</build>\n</model>');return s.join('')}
+async function make3mf(items){return zip([{name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>'},{name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>'},{name:'3D/3dmodel.model',data:xml3mf(items)}])}
+function makeStl(items){var nt=0;items.forEach(function(it){nt+=it.w.t.length/3});var b=new ArrayBuffer(84+nt*50),dv=new DataView(b);var hd='meselle print library';for(var i=0;i<hd.length;i++)dv.setUint8(i,hd.charCodeAt(i));dv.setUint32(80,nt,true);var o=84;
+ items.forEach(function(it){var v=it.w.v,t=it.w.t;for(var k=0;k<t.length;k+=3){var a=t[k]*3,bb=t[k+1]*3,c=t[k+2]*3,ux=v[bb]-v[a],uy=v[bb+1]-v[a+1],uz=v[bb+2]-v[a+2],vx=v[c]-v[a],vy=v[c+1]-v[a+1],vz=v[c+2]-v[a+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,l=Math.hypot(nx,ny,nz)||1;dv.setFloat32(o,nx/l,true);dv.setFloat32(o+4,ny/l,true);dv.setFloat32(o+8,nz/l,true);o+=12;[a,bb,c].forEach(function(i){dv.setFloat32(o,v[i],true);dv.setFloat32(o+4,v[i+1],true);dv.setFloat32(o+8,v[i+2],true);o+=12});o+=2}});
+ return new Blob([b],{type:'model/stl'})}
+function save(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)}
+
+
+/* ---------- GL preview ---------- */
+var cv=document.getElementById('gl'),gl=cv.getContext('webgl',{antialias:true,alpha:false,preserveDrawingBuffer:true})||cv.getContext('experimental-webgl');
+var glOK=!!gl;
+var prog,pg,U={},meshes=[],view={az:-Math.PI/2+.6,el:.5,dist:200,tx:0,ty:0,tz:0,auto:true};
+function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o}
+if(glOK){gl.getExtension('OES_element_index_uint');
+ var vs='attribute vec3 p;attribute vec3 n;uniform mat4 m;varying vec3 vn;varying vec3 vp;void main(){vn=n;vp=p;gl_Position=m*vec4(p,1.);}';
+ var fs='precision mediump float;varying vec3 vn;varying vec3 vp;uniform vec3 col;uniform float alpha;uniform vec3 eye;uniform float mode;uniform float sr;void main(){if(mode>.5){float r=length(vp.xy);float s=1.-smoothstep(sr*.7,sr*1.35,r);gl_FragColor=vec4(mix(vec3(.961,.945,.922),vec3(.80,.77,.73),s*.8),1.);return;}vec3 N=normalize(vn);vec3 V=normalize(eye-vp);if(dot(N,V)<0.&&alpha<.99)N=-N;vec3 L1=normalize(vec3(-.45,-.65,.75)),L2=normalize(vec3(.7,.35,.35));float d1=max(dot(N,L1),0.),d2=max(dot(N,L2),0.);float hemi=.5+.5*N.z;vec3 H=normalize(L1+V);float sp=pow(max(dot(N,H),0.),38.)*.18;vec3 c=col*(.42*hemi+.62*d1+.22*d2)+sp;gl_FragColor=vec4(c,alpha);}';
+ prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs));gl.bindAttribLocation(prog,0,'p');gl.bindAttribLocation(prog,1,'n');gl.linkProgram(prog);
+ ['m','col','alpha','eye','mode','sr'].forEach(function(k){U[k]=gl.getUniformLocation(prog,k)});gl.enable(gl.DEPTH_TEST)}
+function glBuf(pos,idx,nrm){var b={p:gl.createBuffer(),n:gl.createBuffer(),i:gl.createBuffer(),c:idx.length};gl.bindBuffer(gl.ARRAY_BUFFER,b.p);gl.bufferData(gl.ARRAY_BUFFER,pos,gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,b.n);gl.bufferData(gl.ARRAY_BUFFER,nrm,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b.i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);return b}
+function freeBuf(b){gl.deleteBuffer(b.p);gl.deleteBuffer(b.n);gl.deleteBuffer(b.i)}
+function hex(c){return[parseInt(c.substr(1,2),16)/255,parseInt(c.substr(3,2),16)/255,parseInt(c.substr(5,2),16)/255]}
+function mul(a,b){var o=new Float32Array(16);for(var i=0;i<4;i++)for(var j=0;j<4;j++){var s=0;for(var k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s}return o}
+function persp(f,a,n,fr){var t=1/Math.tan(f/2);return new Float32Array([t/a,0,0,0,0,t,0,0,0,0,(fr+n)/(n-fr),-1,0,0,2*fr*n/(n-fr),0])}
+function look(e,c,u){var z=[e[0]-c[0],e[1]-c[1],e[2]-c[2]],l=Math.hypot(z[0],z[1],z[2]);z=z.map(function(v){return v/l});var x=[u[1]*z[2]-u[2]*z[1],u[2]*z[0]-u[0]*z[2],u[0]*z[1]-u[1]*z[0]];l=Math.hypot(x[0],x[1],x[2]);x=x.map(function(v){return v/l});var y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-(x[0]*e[0]+x[1]*e[1]+x[2]*e[2]),-(y[0]*e[0]+y[1]*e[1]+y[2]*e[2]),-(z[0]*e[0]+z[1]*e[1]+z[2]*e[2]),1])}
+
+var cur=null,gnd=null,curItem=null;
+/* ---------- the library ---------- */
+var WA='60179016630';
+var LIB=[
+ /* key, name, group, one-liner, tint */
+ ['hex','Cyber hex wrap','Wrap arounds','A charger-adapter wrap with a hex pattern.','blue'],
+ ['diag','Diagonal reed wrap','Wrap arounds','A charger-adapter wrap with diagonal ribs.','black'],
+ ['wave','Wave flute wrap','Wrap arounds','A charger-adapter wrap with a wavy flute pattern.','white'],
+ ['mech','Mech wrap','Wrap arounds','A mechanical-looking charger-adapter wrap.','grey'],
+ ['hybrid','Hybrid frame wrap','Wrap arounds','A charger-adapter wrap with a hybrid frame pattern.','grey'],
+ ['flute','Classic flute wrap','Wrap arounds','The classic ribbed flute wrap.','tan'],
+ ['clip','Cable clipper','Other','A small clip that keeps the cable tidy.','grey'],
+ ['bracket','L bracket','Other','A small L bracket.','grey'],
+ ['panel','Pegboard panel','Trays and cups','A pegboard panel for the organisers.','tan'],
+ ['trayA','Tray A','Trays and cups','Organiser tray.','tan'],
+ ['trayB','Tray B','Trays and cups','Organiser tray.','tan'],
+ ['trayC','Tray C','Trays and cups','Organiser tray.','tan'],
+ ['trayD','Tray D','Trays and cups','Organiser tray.','tan'],
+ ['cupA','Cup A','Trays and cups','Organiser cup.','tan'],
+ ['cupB','Cup B','Trays and cups','Organiser cup.','grey'],
+ ['bar','Bar','Other','A bar.','tan'],
+ ['rodSpin','Rod holster, right hand','Fishing','Belt clip fishing rod holster, right-hand version.','tan'],
+ ['rodLH','Caster holster, left hand','Fishing','Belt clip holster for a casting rod, left-hand version.','tan'],
+ ['rodCast','Caster holster, right hand','Fishing','Belt clip holster for a casting rod, right-hand version.','tan']
+];
+var MAKERS=[
+ ['raiser.html','Pet bowl raiser maker','Made to order','Type the pet name, pick the bowl size and style, and order. Each one is made for the customer.'],
+ ['lighter.html','Lighter sleeve maker','Made to order','Your letters become a Cricket lighter sleeve. Up to 5 letters.']
+];
+var TINT={tan:[.85,.76,.62],blue:[.55,.68,.85],black:[.22,.22,.24],white:[.93,.92,.9],grey:[.62,.62,.64]};
+function waUrl(t){return 'https://wa.me/'+WA+'?text='+encodeURIComponent(t)}
+var dec={};
+function decodeItem(k){if(dec[k])return dec[k];var m=window.MODELS[k];if(!m)return null;var d=GLV.decode(m),n=d.idx.length,pos=new Float32Array(n*3),nor=new Float32Array(n*3),idx=new Uint32Array(n),P=d.pos,tri=0;
+ for(var i=0;i<n;i+=3){var a=d.idx[i]*5,b=d.idx[i+1]*5,c=d.idx[i+2]*5;
+  var ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2];
+  var nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
+  [a,b,c].forEach(function(q,j){var o=(i+j)*3;pos[o]=P[q];pos[o+1]=P[q+1];pos[o+2]=P[q+2];nor[o]=nx;nor[o+1]=ny;nor[o+2]=nz;idx[i+j]=i+j});tri++}
+ var mn=d.min,mx=d.max;dec[k]={pos:pos,nor:nor,idx:idx,d:d,tris:tri,size:[mx[0]-mn[0],mx[2]-mn[2],mx[1]-mn[1]],c:[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2]};return dec[k]}
+var curBuf=null;
+function useItem(k){var d=decodeItem(k);if(!d)return null;if(curBuf)freeBuf(curBuf);curBuf=glBuf(d.pos,d.idx,d.nor);return d}
+function drawNow(w,h,tint,d){gl.viewport(0,0,w,h);gl.clearColor(.961,.945,.922,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ var asp=w/h,dd=view.dist*Math.max(1,1.15/asp);var e=[view.tx+dd*Math.cos(view.el)*Math.cos(view.az),view.ty+dd*Math.cos(view.el)*Math.sin(view.az),view.tz+dd*Math.sin(view.el)];
+ var M=mul(persp(.7,asp,dd*.05,dd*12),look(e,[view.tx,view.ty,view.tz],[0,0,1]));
+ gl.useProgram(prog);gl.uniformMatrix4fv(U.m,false,M);gl.uniform3fv(U.eye,e);
+ gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);gl.uniform1f(U.mode,0);gl.uniform1f(U.alpha,1);gl.uniform3f(U.col,tint[0],tint[1],tint[2]);
+ gl.bindBuffer(gl.ARRAY_BUFFER,curBuf.p);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,curBuf.n);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,curBuf.i);gl.drawElements(gl.TRIANGLES,curBuf.c,gl.UNSIGNED_INT,0)}
+/* decoded models are Y-up with the model standing on the y axis; the viewer here is Z-up, so swap */
+function frame(d){view.tx=d.c[0];view.ty=d.c[2]*0;view.tz=d.c[1];var r=Math.max(d.size[0],d.size[1],d.size[2]);view.dist=r*1.9}
+function thumb(k,t){var d=useItem(k);if(!d)return '';cv.width=480;cv.height=360;view.az=-Math.PI/2+.7;view.el=.55;frame(d);drawNow(480,360,TINT[t]||TINT.tan,d);return cv.toDataURL('image/jpeg',.82)}
+/* open the viewer */
+function openItem(it){curItem=it;var d=useItem(it[0]);if(!d)return;$('mt').textContent=it[1];$('md').textContent=it[3];
+ $('mm').textContent=d.size.map(function(v){return Math.round(v*10)/10}).join(' × ')+' mm · '+d.tris.toLocaleString()+' triangles';
+ $('mask').href=waUrl('Hi meselle! I am interested in the 3D print file / print for: '+it[1]+'. Can I ask the price?');
+ $('mnote').textContent='Prices depend on the quantity and on whether you want the file or the finished print, so just ask.';
+ $('modal').classList.add('on');document.body.style.overflow='hidden';view.az=-Math.PI/2+.7;view.el=.55;view.auto=true;frame(d);cv.width=0;if(!raf)loop()}
+function closeItem(){$('modal').classList.remove('on');document.body.style.overflow='';if(raf){cancelAnimationFrame(raf);raf=0}}
+var raf=0;
+function loop(){var w=cv.clientWidth,h=cv.clientHeight,dpr=Math.min(window.devicePixelRatio||1,2),W=Math.round(w*dpr),H=Math.round(h*dpr);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+ if(view.auto)view.az+=.004;if(curItem){var d=dec[curItem[0]];drawNow(cv.width,cv.height,TINT[curItem[4]]||TINT.tan,d)}raf=requestAnimationFrame(loop)}
+(function(){var dn=false,lx=0,ly=0,pts={},pd=0;
+ cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);pts[e.pointerId]=[e.clientX,e.clientY];dn=true;lx=e.clientX;ly=e.clientY;view.auto=false;var k=Object.keys(pts);if(k.length===2){var a=pts[k[0]],b=pts[k[1]];pd=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+ cv.addEventListener('pointermove',function(e){if(!(e.pointerId in pts))return;pts[e.pointerId]=[e.clientX,e.clientY];var k=Object.keys(pts);if(k.length===2){var a=pts[k[0]],b=pts[k[1]],nd=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)view.dist=clamp(view.dist*pd/nd,20,3000);pd=nd;return}
+  view.az-=(e.clientX-lx)*.008;view.el=clamp(view.el+(e.clientY-ly)*.006,-.1,1.45);lx=e.clientX;ly=e.clientY});
+ function up(e){delete pts[e.pointerId];pd=0}cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ cv.addEventListener('wheel',function(e){e.preventDefault();view.dist=clamp(view.dist*Math.exp(e.deltaY*.0012),20,3000);view.auto=false},{passive:false})})();
+
+
+/* ---------- page ---------- */
+var $=function(i){return document.getElementById(i)};
+var groups=['All'];LIB.forEach(function(r){if(groups.indexOf(r[2])<0)groups.push(r[2])});groups.push('Made to order');groups=['All','Made to order','Wrap arounds','Trays and cups','Fishing','Other'];
+var sel='All',cards={};
+function buildGrid(){var g=$('grid');g.innerHTML='';
+ if(sel==='All'||sel==='Made to order')MAKERS.forEach(function(m){if(sel!=='All'&&sel!==m[2])return;var a=document.createElement('a');a.className='it mk';a.href=m[0];a.innerHTML='<div class="im">Open the maker</div><div class="tx"><b>'+m[1]+'</b><span>'+m[3]+'</span><i class="ask">Open the maker →</i></div>';g.appendChild(a)});
+ LIB.forEach(function(it){if(sel!=='All'&&sel!==it[2])return;var b=document.createElement('button');b.type='button';b.className='it';b.dataset.k=it[0];
+  b.innerHTML='<div class="im">'+(cards[it[0]]?'<img alt="'+it[1]+'" src="'+cards[it[0]]+'">':'Loading…')+'</div><div class="tx"><b>'+it[1]+'</b><span>'+it[3]+'</span><i class="ask">View in 3D · ask price</i></div>';
+  b.onclick=function(){openItem(it)};g.appendChild(b)})}
+function buildTabs(){var t=$('tabs');t.innerHTML='';groups.forEach(function(n){var b=document.createElement('button');b.type='button';b.className='pre'+(n===sel?' on':'');b.textContent=n;b.onclick=function(){sel=n;buildTabs();buildGrid()};t.appendChild(b)})}
+$('mx').onclick=closeItem;$('modal').addEventListener('click',function(e){if(e.target===$('modal'))closeItem()});document.addEventListener('keydown',function(e){if(e.key==='Escape')closeItem()});
+$('waTop').href=waUrl('Hi meselle! I am interested in your 3D print library.');
+if(/[?&]owner/.test(location.search))$('ownerDl').style.display='';
+function exportCur(kind){var d=dec[curItem[0]];var v=new Float32Array(d.d.pos.length/5*3),t=d.d.idx;for(var i=0,n=d.d.pos.length/5;i<n;i++){var P=d.d.pos;v[i*3]=P[i*5];v[i*3+1]=-P[i*5+2];v[i*3+2]=P[i*5+1]}
+ var items=[{name:curItem[0],w:{v:v,t:t}}];var nm='meselle-'+curItem[0];if(kind==='3mf')make3mf(items).then(function(b){save(b,nm+'.3mf')});else save(makeStl(items),nm+'.stl')}
+$('d3mf').onclick=function(){exportCur('3mf')};$('dstl').onclick=function(){exportCur('stl')};
+buildTabs();buildGrid();
+/* make the thumbnails one by one so the page stays responsive */
+var qi=0;function nextThumb(){if(qi>=LIB.length||!glOK){buildGrid();return}var it=LIB[qi++];try{cards[it[0]]=thumb(it[0],it[4])}catch(e){console.error(e)}
+ var im=document.querySelector('.it[data-k="'+it[0]+'"] .im');if(im&&cards[it[0]])im.innerHTML='<img alt="'+it[1]+'" src="'+cards[it[0]]+'">';setTimeout(nextThumb,15)}
+if(!glOK)document.querySelector('.lead').textContent+=' (Your browser cannot show 3D, so the previews are off, but you can still ask for prices on WhatsApp.)';
+setTimeout(nextThumb,60);
+window.__t={dec:decodeItem,LIB:LIB,open:function(k){var it=LIB.filter(function(r){return r[0]===k})[0];openItem(it)}};
+})();
+</script>
+</body>
+</html>

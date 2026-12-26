@@ -223,22 +223,31 @@
     P.push(box(OAK, SX0, SY - 14, ZB, SX1, SY, ZB + 100, { spec: 0.2 }));
     P.push(box(DARKOAK, SX0 + 20, SY - 44, ZB, SX0 + 34, SY - 14, ZB + 70, { spec: 0.1 }), box(DARKOAK, SX1 - 34, SY - 44, ZB, SX1 - 20, SY - 14, ZB + 70, { spec: 0.1 }));
     var ws = [['diag', C.black], ['hex', C.blue], ['wave', C.white]], wr0 = P.length;
+    var wrR = [];
     ws.forEach(function (w, n) {
+      var wrA = P.length;
       var d = S(w[0]), sc = 1.55, x = SX0 + 48 + n * 90;
       P.push(shadow(x, SY + 0.4, ZB + 52, 38, 38, 0.3));
       P.push({ pos: d.pos, idx: d.idx, col: w[1], pat: 0, spec: 0.3, mat: MS.mul(MS.T(x, SY + 12 * sc, ZB + 52), MS.SC(sc)) });
+      wrR.push([wrA, P.length]);
     });
     // three 20 W adapters plugged into the wall right of the desk, each wearing a wrap around
     var AX = 540, wsock = [[225, ws[0]], [340, ws[1]], [455, ws[2]]];
+    var adR = [];
     wsock.forEach(function (s) {
+      var adA = P.length;
       var yc = s[0], wd = S(s[1][0]), spl = new GLV.MB(); spl.box(AX - 44, yc - 44, ZB, AX + 44, yc + 44, ZB + 9);
       P.push(MS.part(spl, [0.93, 0.92, 0.89], { spec: 0.35 }));
       var hl = new GLV.MB(); hl.box(AX - 5, yc + 12, ZB + 9, AX + 5, yc + 24, ZB + 9.4); hl.box(AX - 19, yc - 22, ZB + 9, AX - 9, yc - 12, ZB + 9.4); hl.box(AX + 9, yc - 22, ZB + 9, AX + 19, yc - 12, ZB + 9.4); P.push(MS.part(hl, [0.05, 0.05, 0.05], { spec: 0.1 }));
       P.push(shadow(AX + 4, yc - 26, ZB + 30, 0, 0, 0));
       adapter().forEach(function (q) { P.push(cl(q, MS.T(AX, yc, ZB + 9 + 13))); });
       P.push({ pos: wd.pos, idx: wd.idx, col: s[1][1], pat: 0, spec: 0.3, mat: MS.mul(MS.T(AX, yc, ZB + 9 + 13 + 17), RX(Math.PI / 2)) });
+      adR.push([adA, P.length]);
     });
-    prods.push({ id: 'wrap', name: 'Wrap arounds', go: 'wrap', r: [wr0, P.length] });
+    // every sleeve on the shelf and every adapter on the wall is its own product so each can be moved alone in the room editor
+    prods.push({ id: 'wrap', name: 'Wrap arounds', go: 'wrap', r: wrR[0] });
+    prods.push({ id: 'wrap2', name: 'Wrap 2 (shelf)', go: 'wrap', r: wrR[1] }, { id: 'wrap3', name: 'Wrap 3 (shelf)', go: 'wrap', r: wrR[2] });
+    adR.forEach(function (r, n) { prods.push({ id: 'adapter' + (n + 1), name: 'Adapter ' + (n + 1) + ' + wrap (wall)', go: 'wrap', r: r }); });
 
     // --- wall cabinet (door open) holding the cabinet raiser with a food box on top ---
     var CX0 = 130, CX1 = 470, CY0 = 515, CY1 = 735, CZ = 70;
@@ -347,7 +356,7 @@
     });
 
     // ----- layout edits made in the room editor (edit.html): { productId: { move:[x,y,z], turn:[[axis,deg],...] } } -----
-    var LAYOUT = window.MZ_LAYOUT || { rod: { move: [0, 110, -80], turn: [['z', 90], ['x', -90]] } };
+    var LAYOUT = window.MZ_LAYOUT || {"rod":{"move":[-20,80,570],"turn":[]},"fishrod":{"move":[-1340.2,218.2,450],"turn":[["y",-90],["y",90],["y",90]]}};
     (function () {
       function m4(a, b) { var o = new Float32Array(16), c, r, k, t; for (c = 0; c < 4; c++) for (r = 0; r < 4; r++) { t = 0; for (k = 0; k < 4; k++) t += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = t; } return o; }
       function Tm(x, y, z) { return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]); }
@@ -383,7 +392,7 @@
     var old = document.getElementById('roomPins'); if (old && old !== pins && old.parentNode) old.parentNode.removeChild(old);
     prods.forEach(function (p) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'rpin'; b.innerHTML = '<i></i><span></span>'; b.querySelector('span').textContent = p.name; b.setAttribute('aria-label', 'Open ' + p.name);
-      b.addEventListener('click', function (e) { e.stopPropagation(); pick(p); }); p.el = b; if (p.id === 'fishrod') b.style.display = 'none'; pins.appendChild(b);
+      b.addEventListener('click', function (e) { e.stopPropagation(); pick(p); }); p.el = b; if (p.id === 'fishrod' || /^(wrap[23]|adapter\d)$/.test(p.id)) b.style.display = 'none'; pins.appendChild(b);
     });
     function pick(p) { MZ.lastPick = p.id; if (p.go === 'sphere') H.openSphere(); else if (p.go === 'stamp') H.openStamp(); else H.openHome(p.go); }
 
