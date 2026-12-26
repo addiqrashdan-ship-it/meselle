@@ -30,3 +30,21 @@
 @media (max-width:900px){#hero[data-view=home]{min-height:1700px !important}.adbox{height:480px;bottom:76px}}
 .rst{position:absolute;inset:0;z-index:0;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .rst img{position:absolute;max-width:none;pointer-events:none;-webkit-user-drag:none;will-change:opacity}
+body.edmode{overflow:hidden;background:#161412}
+body.edmode>*:not(#edRoot):not(script){display:none!important}
+#edRoot{position:fixed;inset:0;z-index:99999;display:flex;background:#161412;color:#eee;font:14px Inter,system-ui,sans-serif}
+#edRoot #adBox{position:relative!important;inset:auto!important;flex:1;height:100%!important;width:auto!important;min-width:0;margin:0!important;border-radius:0!important;bottom:auto!important}
+#edRoot #adBox::before,#edRoot #adBox::after{display:none!important}
+#edRoot #adGl{width:100%!important;height:100%!important;visibility:visible!important}
+#edRoot #roomPins,#edRoot .adhint{display:none!important}
+.edp{width:310px;overflow:auto;padding:14px 14px 30px;background:#1f1c19;border-left:1px solid #3a352f}
+.edp h3{margin:0 0 6px;font-size:18px}.edh{margin:0 0 10px;color:#b9b1a6;font-size:12.5px;line-height:1.4}
+.edp button{font:inherit;background:#2c2823;color:#eee;border:1px solid #4a4339;border-radius:8px;padding:7px 9px;margin:2px;cursor:pointer;min-height:34px}
+.edp button.on{background:#d9b27a;color:#222;border-color:#d9b27a}.edp button.mod{border-color:#8cf0a8}
+.edl{display:flex;flex-wrap:wrap;margin-bottom:8px}.edl button{font-size:12px;padding:5px 7px;min-height:28px}
+.edsel{background:#2a2622;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:12.5px}
+.edrow{margin:8px 0}.edrow b{display:block;font-size:12px;color:#b9b1a6;margin-bottom:2px}
+.edpad{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:8px 0}.edpad button{margin:0}
+.edgo{width:100%;background:#d9b27a!important;color:#222!important;font-weight:600;margin:10px 0 6px!important}
+#edOut{width:100%;height:90px;background:#141210;color:#cfc8bd;border:1px solid #3a352f;border-radius:8px;font:11px ui-monospace,monospace;padding:6px;box-sizing:border-box}
+@media(max-width:800px){#edRoot{flex-direction:column}.edp{width:auto;height:44vh;border-left:0;border-top:1px solid #3a352f}}

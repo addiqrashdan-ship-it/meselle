@@ -1559,14 +1559,14 @@
   MZ.hooks = { MS: MS, GLV: GLV, MODELS: MODELS, dec: dec, pbox: pbox, balloonGeo: balloonGeo, kParts: kParts, kText: kText, KCOL: KCOL, mkLaptop: mkLaptop, TRAYCFG: TRAYCFG, CUPCFG: CUPCFG, hDefs: hDefs, openSphere: function () { setRoom('sphere'); go('pick'); }, openStamp: function () { window.location.href = 'roller-stamp.html'; }, openHome: function (g) { openHome(g); }, core: function () { return MZ.core; } };
   function ensureAd() {
     if (av && av.still) return av;
-    if (!av && window.RSTILL && MZ.stillRoom) { try { var sr = MZ.stillRoom($('adBox'), MZ.hooks); if (sr) { av = sr; $('adGl').style.visibility = 'hidden'; return av; } } catch (e) { window.__roomErr = String(e && e.stack || e); } }
+    if (!av && window.RSTILL && MZ.stillRoom && !window.MZ_EDIT) { try { var sr = MZ.stillRoom($('adBox'), MZ.hooks); if (sr) { av = sr; $('adGl').style.visibility = 'hidden'; return av; } } catch (e) { window.__roomErr = String(e && e.stack || e); } }
     if (glFail) return av;
     var narrow = $('adGl').clientWidth < 700;
     if (av && hNarrow === narrow) return av;
     hNarrow = narrow;
     try { if (!av) av = new GLV.Viewer($('adGl'), { yaw: 0, pitch: 0.12, dist: 520, auto: 0, noPan: true, minD: 300, maxD: 900, fov: 0.6 }); } catch (e) { av = null; }
     if (!av || !av.ok) { av = null; glFail = true; $('adBox').hidden = true; return null; }
-    if (MZ.homeRoom) { try { MZ.homeRoom(av, { narrow: narrow }); av.cv.style.touchAction = 'pan-y'; return av; } catch (e) { window.__roomErr = String(e && e.stack || e); if (window.console) console.error(e); } }
+    if (MZ.homeRoom) { try { MZ.homeRoom(av, { narrow: narrow }); av.cv.style.touchAction = 'pan-y'; if (window.MZ_EDIT && MZ.roomEditor) MZ.roomEditor(av); return av; } catch (e) { window.__roomErr = String(e && e.stack || e); if (window.console) console.error(e); } }
     av.cam.dist = narrow ? 640 : 700;
     av.cv.style.touchAction = 'pan-y';
     var saved = {}; try { saved = (JSON.parse(localStorage.getItem(HKEY) || '{}') || {})[narrow ? 'n' : 'w'] || {}; } catch (e) {}

@@ -25,6 +25,14 @@
     for (k = 0; k < n; k++) { var j = (k + 1) % n; mb.tri(c0, a[j], a[k]); mb.tri(c1, b[k], b[j]); }
     return MS.part(mb, col, o || { spec: 0.3 });
   }
+  function cylY(col, cx, cz, y0, y1, r0, r1, o, seg) {
+    var mb = new GLV.MB(), n = seg || 20, a = [], b = [], k, t0;
+    for (k = 0; k < n; k++) { t0 = k / n * 6.2831853; a.push(mb.v(cx + r0 * Math.cos(t0), y0, cz + r0 * Math.sin(t0))); b.push(mb.v(cx + r1 * Math.cos(t0), y1, cz + r1 * Math.sin(t0))); }
+    for (k = 0; k < n; k++) { var k2 = (k + 1) % n; mb.quad(a[k2], a[k], b[k], b[k2]); }
+    var c0 = mb.v(cx, y0, cz), c1 = mb.v(cx, y1, cz);
+    for (k = 0; k < n; k++) { var j = (k + 1) % n; mb.tri(c0, a[k], a[j]); mb.tri(c1, b[j], b[k]); }
+    return MS.part(mb, col, o || { spec: 0.3 });
+  }
   function quad(col, a, b, c, d, o) { var mb = new GLV.MB(); mb.q(a, b, c, d); return MS.part(mb, col, o || { spec: 0.05 }); }
   function shadow(cx, y, cz, rx, rz, a) {
     var mb = new GLV.MB(), c = mb.v(cx, y, cz), ids = [], k, n = 28;
@@ -228,13 +236,25 @@
     var rodM = MS.mul(MS.T(X0 + 56, 400, 150 - 130), MS.mul(MS.RY(Math.PI / 2), MS.T(-rcx, 0, -rcz)));
     // holster lies on its side close to the wall, with a fishing rod in it
     var RODY = 175, RODZ = 20, rodI = P.length;
-    P.push(box([0.75, 0.75, 0.78], X0, RODY - 60, RODZ - 30, X0 + 5, RODY + 40, RODZ + 30, { spec: 0.6 }));
     P.push({ pos: rod.pos, idx: rod.idx, col: C.white, pat: 0, spec: 0.5, mat: MS.mul(MS.T(X0 + 56, RODY, RODZ + 100), MS.mul(RX(Math.PI / 2), MS.mul(MS.RY(Math.PI / 2), MS.T(-rcx, 0, -rcz)))) });
+    // fishing rod: butt rests on the holster scoop floor and the handle leans on the scoop's side lip (measured from the holster mesh,
+    // default layout frame). Flagged rel:'rod' so it follows the holster when the layout changes; not counted in the product bbox.
+    var ROD_PIECES = [];
+    (function () {
+      var th = 0.043, c = Math.cos(th), sn = Math.sin(th), rm = new Float32Array([c, sn, 0, 0, -sn, c, 0, 0, 0, 0, 1, 0, -545.5, 264, 40, 1]), rp = [];
+      rp.push(cylY([0.82, 0.62, 0.38], 0, 0, 0, 72, 7.4, 7.4, { spec: 0.15 }, 18));         // cork handle
+      rp.push(cylY([0.2, 0.2, 0.22], 0, 0, 72, 84, 8.2, 8.2, { spec: 0.7 }, 18));           // reel seat ring
+      rp.push(cylY([0.07, 0.07, 0.08], 0, 0, 84, 520, 3.4, 1.3, { spec: 0.55 }, 12));      // carbon blank
+      rp.push(cylZ([0.78, 0.8, 0.84], 21, 104, -7, 7, 15, 15, { spec: 0.85 }, 24));        // reel body
+      rp.push(cylZ([0.9, 0.5, 0.16], 21, 104, -9, 9, 9.5, 9.5, { spec: 0.5 }, 18));        // spool
+      rp.push(box([0.2, 0.2, 0.22], -2, 96, -3, 21, 104, 3, { spec: 0.6 }));                  // reel foot
+      rp.forEach(function (q) { q.rel = 'rod'; q.mat = rm; });
+      ROD_PIECES = rp;
+    })();
     var RX0 = X0 + 40, RXT = RODY - 2;
-    P.push(cylZ([0.78, 0.6, 0.38], RX0, RXT, RODZ + 120, RODZ + 240, 11, 10, { spec: 0.15 }, 18));      // cork handle
-    P.push(cylZ([0.08, 0.08, 0.1], RX0, RXT, RODZ + 240, RODZ + 450, 6, 2.2, { spec: 0.7 }, 14));      // carbon blank
-    P.push(cylZ([0.7, 0.7, 0.74], RX0, RXT - 26, RODZ + 170, RODZ + 186, 20, 20, { spec: 0.8 }, 20)); // reel
     prods.push({ id: 'rod', name: 'Fishing rod holster', go: 'rod', r: [rodI, P.length] });
+    var fr0 = P.length; ROD_PIECES.forEach(function (q) { P.push(q); });
+    prods.push({ id: 'fishrod', name: 'Fishing rod', go: 'rod', r: [fr0, P.length] });
     var bg = H.balloonGeo('HI!', 60, 13, true, 0.9), bsc = 2.0;
     P.push(shadow(Gx + 2, 497, ZB + 4, 10, 10, 0));
     P.push({ stride: 8, pos: bg.pos, idx: bg.idx, col: C.rose, pat: 0, spec: 0.95, bump: 0, mat: MS.mul(MS.T(Gx, 545, ZB + 15 * bsc + 4), MS.SC(bsc)) });
@@ -292,12 +312,41 @@
     }
 
     // anchor + box per product after everything is placed
-    var PIN = { peg: ['right', [Gx + 124, PY + 120, 10]], key: ['left', [Gx - 124, PY + 44, -14]], stand: ['down', [-80, DY + 2, ZB + 150]], sphere: ['down', [370, DY + 2, 130]], stamp: ['down', [110, DY + 2, 250]], wrap: ['up', [-50, SY + 52, ZB + 50]], croller: ['down', [-390, 36, ZB + 40]], rod: ['right', [X0 + 40, RODY + 34, RODZ + 120]] };
+    var PIN = { peg: ['right', [Gx + 124, PY + 120, 10]], key: ['left', [Gx - 124, PY + 44, -14]], stand: ['down', [-80, DY + 2, ZB + 150]], sphere: ['down', [370, DY + 2, 130]], stamp: ['down', [110, DY + 2, 250]], wrap: ['up', [-50, SY + 52, ZB + 50]], croller: ['down', [-390, 36, ZB + 40]], rod: ['right', [X0 + 40, RODY + 34, RODZ + 120]], fishrod: ['right', [-530, 380, 40]] };
     prods.forEach(function (p) {
       var b = p.box ? { mn: p.box.slice(0, 3), mx: p.box.slice(3) } : rbox(P, p.r); p.b = b;
       p.top = [(b.mn[0] + b.mx[0]) / 2, b.mx[1] + 12, (b.mn[2] + b.mx[2]) / 2]; p.dir = 'up';
       if (PIN[p.id]) { p.dir = PIN[p.id][0]; p.top = PIN[p.id][1]; }
     });
+
+    // ----- layout edits made in the room editor (edit.html): { productId: { move:[x,y,z], turn:[[axis,deg],...] } } -----
+    var LAYOUT = window.MZ_LAYOUT || { rod: { move: [0, 110, -80], turn: [['z', 90], ['x', -90]] } };
+    (function () {
+      function m4(a, b) { var o = new Float32Array(16), c, r, k, t; for (c = 0; c < 4; c++) for (r = 0; r < 4; r++) { t = 0; for (k = 0; k < 4; k++) t += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = t; } return o; }
+      function Tm(x, y, z) { return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]); }
+      function Rm(ax, d) { var a = d * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a); return ax === 'x' ? new Float32Array([1, 0, 0, 0, 0, c, sn, 0, 0, -sn, c, 0, 0, 0, 0, 1]) : ax === 'y' ? new Float32Array([c, 0, -sn, 0, 0, 1, 0, 0, sn, 0, c, 0, 0, 0, 0, 1]) : new Float32Array([c, sn, 0, 0, -sn, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); }
+      prods.forEach(function (pr) {
+        var L = LAYOUT[pr.id]; if (!L) return;
+        var mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9], i, k, q, m, S, x, y, z, w, c;
+        for (i = pr.r[0]; i < pr.r[1]; i++) { q = P[i]; if (!q || q.nopick || !q.pos) continue; m = q.mat || MS.T(0, 0, 0); S = q.stride === 8 ? 8 : (q.stride || 5);
+          for (k = 0; k < q.pos.length; k += S * 7) { x = q.pos[k]; y = q.pos[k + 1]; z = q.pos[k + 2]; w = [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14]];
+            for (c = 0; c < 3; c++) { if (w[c] < mn[c]) mn[c] = w[c]; if (w[c] > mx[c]) mx[c] = w[c]; } } }
+        if (pr.id === 'rod') { // the removed wall plate still defines the holster's pivot, so the layout the user chose stays exactly where it was
+          var gp = [[X0, RODY - 60, RODZ - 30], [X0 + 5, RODY + 40, RODZ + 30]]; for (c = 0; c < 3; c++) { mn[c] = Math.min(mn[c], gp[0][c]); mx[c] = Math.max(mx[c], gp[1][c]); } }
+        var cc = [(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2], R = Tm(0, 0, 0);
+        (L.turn || []).forEach(function (o) { R = m4(Rm(o[0], o[1]), R); });
+        var M = m4(Tm(L.move[0], L.move[1], L.move[2]), m4(Tm(cc[0], cc[1], cc[2]), m4(R, Tm(-cc[0], -cc[1], -cc[2]))));
+        var DEF = { move: [0, 110, -80], turn: [['z', 90], ['x', -90]] }, Rd = Tm(0, 0, 0);
+        DEF.turn.forEach(function (o) { Rd = m4(Rm(o[0], o[1]), Rd); });
+        var Md = m4(Tm(DEF.move[0], DEF.move[1], DEF.move[2]), m4(Tm(cc[0], cc[1], cc[2]), m4(Rd, Tm(-cc[0], -cc[1], -cc[2]))));
+        function rinv(a) { var o = new Float32Array(16), r, c2; for (r = 0; r < 3; r++) for (c2 = 0; c2 < 3; c2++) o[c2 * 4 + r] = a[r * 4 + c2]; for (r = 0; r < 3; r++) o[12 + r] = -(o[r] * a[12] + o[4 + r] * a[13] + o[8 + r] * a[14]); o[15] = 1; return o; }
+        if (pr.id === 'rod') prods.forEach(function (o) { if (o.id === 'fishrod') for (var j = o.r[0]; j < o.r[1]; j++) P[j].mat = m4(Md, P[j].mat); });
+        for (i = pr.r[0]; i < pr.r[1]; i++) if (P[i]) P[i].mat = m4(M, P[i].mat || MS.T(0, 0, 0));
+        function tp(a) { return [M[0] * a[0] + M[4] * a[1] + M[8] * a[2] + M[12], M[1] * a[0] + M[5] * a[1] + M[9] * a[2] + M[13], M[2] * a[0] + M[6] * a[1] + M[10] * a[2] + M[14]]; }
+        if (pr.top) pr.top = tp(pr.top);
+        if (pr.b) { var bm = [1e9, 1e9, 1e9], bx = [-1e9, -1e9, -1e9]; for (i = 0; i < 8; i++) { var cp = tp([i & 1 ? pr.b.mx[0] : pr.b.mn[0], i & 2 ? pr.b.mx[1] : pr.b.mn[1], i & 4 ? pr.b.mx[2] : pr.b.mn[2]]); for (c = 0; c < 3; c++) { if (cp[c] < bm[c]) bm[c] = cp[c]; if (cp[c] > bx[c]) bx[c] = cp[c]; } } pr.b = { mn: bm, mx: bx }; }
+      });
+    })();
 
     av.setParts(P);
     av.refIdx = -1; av.occFrom = 1e9;
@@ -307,7 +356,7 @@
     var old = document.getElementById('roomPins'); if (old && old !== pins && old.parentNode) old.parentNode.removeChild(old);
     prods.forEach(function (p) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'rpin'; b.innerHTML = '<i></i><span></span>'; b.querySelector('span').textContent = p.name; b.setAttribute('aria-label', 'Open ' + p.name);
-      b.addEventListener('click', function (e) { e.stopPropagation(); pick(p); }); p.el = b; pins.appendChild(b);
+      b.addEventListener('click', function (e) { e.stopPropagation(); pick(p); }); p.el = b; if (p.id === 'fishrod') b.style.display = 'none'; pins.appendChild(b);
     });
     function pick(p) { MZ.lastPick = p.id; if (p.go === 'sphere') H.openSphere(); else if (p.go === 'stamp') H.openStamp(); else H.openHome(p.go); }
 
@@ -315,15 +364,15 @@
     av.minD = 1300; av.maxD = 3400; av.noPan = true; av.fov = 0.6;
     av.homeCam = base;
     var c = av.cam; c.yaw = base.yaw; c.pitch = base.pitch; c.dist = base.dist; c.t = base.t.slice();
-    var YAW0 = -0.45, YAW1 = 0.7, PIT0 = 0.0, PIT1 = 0.6, last = 0;
+    var ED = !!window.MZ_EDIT, YAW0 = ED ? -3.3 : -0.45, YAW1 = ED ? 3.3 : 0.7, PIT0 = ED ? -0.25 : 0.0, PIT1 = ED ? 1.5 : 0.6, last = 0;
     function offsetT() {
       var asp = av.cv.clientWidth / Math.max(1, av.cv.clientHeight), half = c.dist * Math.tan(av.fov / 2) * asp;
-      var sh = narrow ? 0 : Math.min(0.31, Math.max(0, (asp - 1.15) * 0.7)) * half, rx = Math.cos(c.yaw), rz = -Math.sin(c.yaw);
+      var sh = (narrow || ED) ? 0 : Math.min(0.31, Math.max(0, (asp - 1.15) * 0.7)) * half, rx = Math.cos(c.yaw), rz = -Math.sin(c.yaw);
       return [base.t[0] - rx * sh, base.t[1], base.t[2] - rz * sh];
     }
     av.tick = function (now) {
       var idle = !av.userT || now - av.userT > 3500;
-      if (idle) { var d = 0.1 * (Math.sin(now / 4200) - Math.sin((last || now) / 4200)); c.yaw += d; }
+      if (idle && !ED) { var d = 0.1 * (Math.sin(now / 4200) - Math.sin((last || now) / 4200)); c.yaw += d; }
       last = now;
       c.yaw = Math.max(YAW0, Math.min(YAW1, c.yaw)); c.pitch = Math.max(PIT0, Math.min(PIT1, c.pitch));
       c.t = offsetT(); av.dirty = true;
@@ -374,7 +423,8 @@
     av.onHover = function (x, y) { var nw = performance.now(); if (nw - hvT < 70) return; hvT = nw; var p = hit(x, y); av.cv.style.cursor = p ? 'pointer' : 'grab'; prods.forEach(function (q) { q.el.classList.toggle('hot', q === p); }); };
     av.cv.addEventListener('pointerleave', function () { prods.forEach(function (q) { q.el.classList.remove('hot'); }); });
     av.resetLayout = function () { c.yaw = base.yaw; c.pitch = base.pitch; c.dist = base.dist; av.userT = 0; av.dirty = true; };
-    av.rm = { prods: prods, parts: P, hit: hit, rect: screenRect }; MZ.roomView = av;
+    av.rm = { prods: prods, parts: P, hit: hit, rect: screenRect };
+    if (ED) { av.minD = 400; av.maxD = 5200; } MZ.roomView = av;
     av.dirty = true;
   };
 })();
