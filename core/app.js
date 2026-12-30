@@ -1267,7 +1267,7 @@
     waUpdate();
   }
   function enterPick(i) {
-    if (pkRoom === 'sphere') { spSel = i; pkHover = -1; pkKey = -3; Array.prototype.forEach.call($('pkList').children, function (b, n) { b.classList.toggle('on', n === i); }); applyPick(); return; }
+    if (pkRoom === 'sphere') { spSel = i; pkHover = -1; pkKey = -3; Array.prototype.forEach.call($('pkList').querySelectorAll('.pkopt'), function (b, n) { b.classList.toggle('on', n === i); }); applyPick(); return; }
     var p = PICKS[i]; st.pi = i;
     if (p.href) { window.location.href = p.href; return; }
     if (p.wa) { window.open(WA + encodeURIComponent("Hi meselle, I'd like a custom product made. Here's what I need: "), '_blank', 'noopener'); return; }
@@ -1294,10 +1294,13 @@
     { key: 'wripplesplus', name: 'Ripples+ watch sphere', desc: 'Apple Watch charger sphere with combined ripples texture.' },
     { key: 'wspiral', name: 'Spiral watch sphere', desc: 'Apple Watch charger sphere with a twisting spiral.' }
   ];
+  SPHERE_ITEMS.forEach(function (x) { x.grp = ['facets', 'dimples', 'waffle', 'ripples', 'spiral'].indexOf(x.key) < 0 ? 'Apple Watch spheres' : 'MagSafe spheres'; });
   function pkItems() { return pkRoom === 'sphere' ? SPHERE_ITEMS : PICKS; }
   function buildPkList() {
     var box = $('pkList'); box.innerHTML = '';
+    var lastG = '';
     pkItems().forEach(function (p, i) {
+      if (pkRoom === 'sphere' && p.grp !== lastG) { lastG = p.grp; var gh = document.createElement('div'); gh.className = 'pkgrp'; gh.textContent = p.grp; box.appendChild(gh); }
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'pkopt' + (pkRoom === 'sphere' && spSel === i ? ' on' : '');
       b.innerHTML = '<b>' + p.name + '</b><span>' + p.desc + '</span>';
@@ -1359,13 +1362,15 @@
   }
   function spShow(idxs, all) {
     var box = $('spImgs'), gb = $('glBox'), bw = gb.clientWidth || 600, bh = gb.clientHeight || 360, narrow = bw < 700, size, dpr = Math.min(2, window.devicePixelRatio || 1);
-    box.innerHTML = ''; spEls = []; box.classList.add('on'); 
-    var cols = narrow ? 4 : 6, rows = Math.ceil(idxs.length / cols), top = all && !narrow ? 70 : 0; size = all ? Math.floor(Math.min((bw - 24) / cols - 8, (bh - 24 - top) / rows - 22, 190)) : Math.floor(Math.min(bw - 20, bh - 16, 420));
+    if (narrow && all) bh = Math.min(bh, Math.round(window.innerHeight * 0.45)); box.innerHTML = ''; spEls = []; box.classList.add('on'); 
+    var cols = narrow ? 4 : 7, rows = 0, grpN = {}; idxs.forEach(function (i) { var g = SPHERE_ITEMS[i].grp; grpN[g] = (grpN[g] || 0) + 1; }); Object.keys(grpN).forEach(function (g) { rows += Math.ceil(grpN[g] / cols); }); var hdrH = all ? Object.keys(grpN).length * 26 : 0, top = all && !narrow ? 70 : 0; size = all ? Math.floor(Math.min((bw - 24) / cols - 8, (bh - 24 - top - hdrH) / rows - 22, 190)) : Math.floor(Math.min(bw - 20, bh - 16, 420));
     box.style.paddingTop = (top + 8) + 'px'; box.style.paddingLeft = box.style.paddingRight = all ? Math.max(8, Math.floor((bw - cols * (size + 16)) / 2)) + 'px' : '';
+    var lastGrp = '';
     idxs.forEach(function (i) {
+      if (all && SPHERE_ITEMS[i].grp !== lastGrp) { lastGrp = SPHERE_ITEMS[i].grp; var gh = document.createElement('div'); gh.className = 'sgh'; gh.textContent = lastGrp; box.appendChild(gh); }
       var w = document.createElement('div'), cv = document.createElement('canvas'), e = { k: SPHERE_ITEMS[i].key, cv: cv, f: all ? i * 3 : 2, drag: false, last: '' };
       w.className = 'sc'; cv.width = cv.height = Math.round(size * dpr); cv.style.width = cv.style.height = size + 'px'; cv.setAttribute('aria-label', SPHERE_ITEMS[i].name);
-      w.appendChild(cv); if (all) { var l = document.createElement('span'); l.className = 'sl'; l.textContent = SPHERE_ITEMS[i].name.replace(' sphere', ''); w.appendChild(l); }
+      w.appendChild(cv); if (all) { var l = document.createElement('span'); l.className = 'sl'; l.textContent = SPHERE_ITEMS[i].key === 'watch' ? 'Plain' : SPHERE_ITEMS[i].name.replace(' sphere', '').replace(' watch', ''); w.appendChild(l); }
       var sx = 0, sy = 0, moved = 0, pts = {}, pd = 0, np = function () { return Object.keys(pts).length; };
       e.z = 1; e.py = 0;
       var setZ = function (z) { e.z = Math.max(1, Math.min(2.4, z)); e.last = ''; };

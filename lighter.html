@@ -91,7 +91,7 @@ input[type=text]{font-size:17px;font-weight:600}
       <h2>Get it</h2>
       <div class="cta" id="ownerDl" style="display:none"><button class="pill dark" id="d3mf" type="button">Download 3MF</button><button class="pill" id="dstl" type="button">Download STL</button></div>
       <div class="row" style="margin-top:12px"><a class="pill dark" id="wa2" href="https://wa.me/60179016630" target="_blank" rel="noopener">Order this design on WhatsApp</a></div>
-      <p class="note">Made for the Cricket lighter. Your letters are the sleeve: the lighter slides through, and a small flex tab on the bottom clicks it in place.</p>
+      <p class="note">Made for the Cricket lighter. Your letters are the sleeve: the lighter slides in from the flex-tab end until it stops against the closed end, and the small flex tab on the bottom clicks it in place.</p>
       <p class="note" id="printNote" style="display:none">Print note: print it flat as it is in the file, with the flex tab on the bed. Use 3–4 walls and 20–30% infill. Supports help under the roof of the pocket.</p>
     </div>
   </div>
@@ -230,7 +230,7 @@ function buildModel(P,opt){
     if(P.ring){f=Math.min(f,bx(x,y,z,Lw-.5,ringC[0],5.7,hw,0,D.floor));
      var rr=Math.hypot(x-ringC[0],y-ringC[1]);f=Math.min(f,Math.max(Math.max(rr-4.4,-(rr-1.75)),Math.abs(z-D.floor/2)-D.floor/2))}
     /* pocket (through the sleeve) and the two slots that free the tongue */
-    f=Math.max(f,-Math.max(S,x-Lw));
+    f=Math.max(f,-Math.max(S,x-Lw,2.2-x)); /* closed stopper wall at the entry end (x<2.2) */
     f=Math.max(f,-Math.max(Math.abs(Math.abs(y)-5.3)-.4,45-x,z-2.45));
     F[(k*ny+j)*nx+i]=f}}}
  return mt(F,nx,ny,nz,xmin,ymin,zmin,h,mask)}
@@ -274,7 +274,7 @@ function clean(s){return s.toUpperCase().replace(/[^A-Z0-9&!?\-]/g,'').slice(0,5
 function waLink(){var t='Hi meselle! I would like a custom Cricket lighter sleeve:\nLetters: '+(P.text||'(none)')+'\nLettering: '+({bold:'Bold',block:'Block',round:'Round'}[P.font])+(P.ring?'\nWith key ring tab':'\nNo key ring tab');
  var u='https://wa.me/60179016630?text='+encodeURIComponent(t);$('wa').href=u;$('wa2').href=u}
 var pend=0,lastModel=null;
-function rebuild(){pend=0;try{var m=buildModel(P,{h:.5});lastModel=m;setModel(m);$('stats').innerHTML='Fits a Cricket lighter · pocket <b>22.6 × 11.3 mm</b> · sleeve <b>'+D.Lw+' × '+(2*D.hw)+' × '+D.zt+' mm</b>'}catch(e){console.error(e);$('warn').innerHTML='<div>Something went wrong building the preview: '+e.message+'</div>'}}
+function rebuild(){pend=0;try{var m=buildModel(P,{h:.5});lastModel=m;setModel(m);$('stats').innerHTML='Fits a Cricket lighter · closed stop at one end · pocket <b>22.6 × 11.3 mm</b> · sleeve <b>'+D.Lw+' × '+(2*D.hw)+' × '+D.zt+' mm</b>'}catch(e){console.error(e);$('warn').innerHTML='<div>Something went wrong building the preview: '+e.message+'</div>'}}
 function schedule(){if(!pend)pend=requestAnimationFrame(rebuild);try{history.replaceState(null,'','#'+encodeURIComponent(JSON.stringify(P)))}catch(e){}waLink()}
 $('text').addEventListener('input',function(){var c=clean(this.value);if(c!==this.value.toUpperCase())this.value=c;P.text=c;$('cnt').textContent=c.length+'/5';schedule()});
 $('font').addEventListener('change',function(){P.font=this.value;schedule()});
