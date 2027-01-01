@@ -75,7 +75,7 @@ input[type=text]{font-size:17px;font-weight:600}
 .steps{margin:0;padding-left:18px;font:400 13.5px/1.6 Inter,sans-serif;color:#444}
 .steps b{color:var(--ink)}
 .hint{font:500 12px Inter,sans-serif;color:var(--ink2);margin:10px 0 6px}
-</style>
+.ready{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.rd{border:1px solid var(--line);background:#fff;border-radius:16px;padding:8px;cursor:pointer;text-align:left;font:600 13px Inter,sans-serif;color:var(--ink)}.rd:hover{border-color:var(--ink)}.rd canvas{width:100%;aspect-ratio:1;border-radius:10px;display:block;margin-bottom:6px}.rd small{display:block;font:500 11.5px Inter,sans-serif;color:var(--ink2)}</style>
 </head>
 <body>
 <div class="top">
@@ -100,6 +100,11 @@ input[type=text]{font-size:17px;font-weight:600}
       <div class="chips" id="exs"></div>
       <div class="row" style="margin-top:12px"><button class="pill" id="watch" type="button">▶ Watch an example</button></div>
       <p class="note">This maker only does beach toys: sand molds, sand stamps and castle towers. Need a shape that is not here? <a id="req" href="#" target="_blank" rel="noopener" style="font-weight:600">Ask for it on WhatsApp</a>. <a style="display:none"></a></p>
+    </div>
+    <div class="card">
+      <h2>Ready-made sets</h2>
+      <div class="ready" id="ready"></div>
+      <p class="note">Tap one to load it. You can still change the size or add a name before ordering.</p>
     </div>
     <div class="card">
       <h2>Adjust it</h2>
@@ -381,13 +386,13 @@ function applyParse(raw,fromDemo){lastRaw=raw;var R=parse(raw,S);
  S=R.S;if(S.shape!=='name'&&!S.name&&S.type!=='tower')S.name='';
  setMsg('Here it is. You can drag to turn it, or change anything below.'+(R.notes.length?' '+esc(R.notes.join(' ')):''),'good');syncUI();schedule(false)}
 /* little picture of what it makes in the sand */
-function drawSand(){var c=$('sand'),x=c.getContext('2d'),W=c.width,H=c.height;x.clearRect(0,0,W,H);var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#f0dcae');g.addColorStop(1,'#e2c78f');x.fillStyle=g;x.fillRect(0,0,W,H);
+function drawSand(c,SS){c=c||$('sand');SS=SS||S;var x=c.getContext('2d'),W=c.width,H=c.height;x.clearRect(0,0,W,H);var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#f0dcae');g.addColorStop(1,'#e2c78f');x.fillStyle=g;x.fillRect(0,0,W,H);
  for(var i=0;i<260;i++){x.fillStyle='rgba(150,110,50,'+(Math.random()*.18)+')';x.fillRect(Math.random()*W,Math.random()*H,1.3,1.3)}
  x.save();x.translate(W/2,H/2+4);var k=Math.min(W,H)*.36;
- if(S.type==='tower'){x.fillStyle='#ecd59e';x.shadowColor='rgba(90,60,20,.45)';x.shadowBlur=10;x.shadowOffsetX=5;x.shadowOffsetY=6;var bw=k*.9;x.beginPath();x.moveTo(-bw,k*.9);x.lineTo(-bw*.8,-k*.5);x.lineTo(bw*.8,-k*.5);x.lineTo(bw,k*.9);x.closePath();x.fill();var n=S.sq?4:5,mw=bw*1.6/(n*2-1);for(var i=0;i<n;i++)x.fillRect(-bw*.8+i*2*mw,-k*.85,mw,k*.4);x.shadowColor='transparent';x.strokeStyle='rgba(120,85,35,.35)';x.lineWidth=2;x.strokeRect(-bw*.22,k*.05,bw*.44,k*.55)}
- else if(S.shape){var pr=S.shape==='name'?null:DRAW[S.shape];if(S.type==='mold'){x.fillStyle='#efdaa8';x.shadowColor='rgba(90,60,20,.5)';x.shadowBlur=9;x.shadowOffsetX=5;x.shadowOffsetY=6}else{x.fillStyle='#cfae6f';x.shadowColor='rgba(255,250,230,.8)';x.shadowBlur=2;x.shadowOffsetX=-2;x.shadowOffsetY=-2}
-  x.strokeStyle=x.fillStyle;if(pr){x.save();x.scale(-k,k);x.lineJoin='round';x.lineCap='round';x.scale(1,1);pr(x);x.restore()}else{x.font='800 '+k*.6+'px Montserrat,sans-serif';x.textAlign='center';x.fillText(S.name||'',0,k*.2)}
-  x.shadowColor='transparent';if(S.name&&S.shape!=='name'&&S.type!=='tower'){x.fillStyle=S.type==='mold'?'rgba(120,85,35,.55)':'rgba(255,248,225,.75)';x.font='800 '+k*.3+'px Montserrat,sans-serif';x.textAlign='center';x.fillText(S.name,0,k*.12)}}
+ if(SS.type==='tower'){x.fillStyle='#ecd59e';x.shadowColor='rgba(90,60,20,.45)';x.shadowBlur=10;x.shadowOffsetX=5;x.shadowOffsetY=6;var bw=k*.9;x.beginPath();x.moveTo(-bw,k*.9);x.lineTo(-bw*.8,-k*.5);x.lineTo(bw*.8,-k*.5);x.lineTo(bw,k*.9);x.closePath();x.fill();var n=SS.sq?4:5,mw=bw*1.6/(n*2-1);for(var i=0;i<n;i++)x.fillRect(-bw*.8+i*2*mw,-k*.85,mw,k*.4);x.shadowColor='transparent';x.strokeStyle='rgba(120,85,35,.35)';x.lineWidth=2;x.strokeRect(-bw*.22,k*.05,bw*.44,k*.55)}
+ else if(SS.shape){var pr=SS.shape==='name'?null:DRAW[SS.shape];if(SS.type==='mold'){x.fillStyle='#efdaa8';x.shadowColor='rgba(90,60,20,.5)';x.shadowBlur=9;x.shadowOffsetX=5;x.shadowOffsetY=6}else{x.fillStyle='#cfae6f';x.shadowColor='rgba(255,250,230,.8)';x.shadowBlur=2;x.shadowOffsetX=-2;x.shadowOffsetY=-2}
+  x.strokeStyle=x.fillStyle;if(pr){var tc=mk(256,256),tx=tc.getContext('2d');tx.fillStyle='#000';tx.fillRect(0,0,256,256);tx.fillStyle='#fff';tx.strokeStyle='#fff';tx.translate(128,128);tx.scale(120,120);tx.lineJoin='round';tx.lineCap='round';pr(tx);var id=tx.getImageData?tc.getContext('2d').getImageData(0,0,256,256):null,dd=id.data,col=SS.type==='mold'?[239,218,168]:[207,174,111];for(var q=0;q<dd.length;q+=4){dd[q+3]=dd[q];dd[q]=col[0];dd[q+1]=col[1];dd[q+2]=col[2]}tc.getContext('2d').putImageData(id,0,0);x.save();x.scale(-1,1);x.drawImage(tc,-k,-k,2*k,2*k);x.restore()}else{x.font='800 '+k*.6+'px Montserrat,sans-serif';x.textAlign='center';x.fillText(SS.name||'',0,k*.2)}
+  x.shadowColor='transparent';if(SS.name&&SS.shape!=='name'&&SS.type!=='tower'){x.fillStyle=SS.type==='mold'?'rgba(120,85,35,.55)':'rgba(255,248,225,.75)';x.font='800 '+k*.3+'px Montserrat,sans-serif';x.textAlign='center';x.fillText(SS.name,0,k*.12)}}
  x.restore()}
 /* manual controls */
 function manual(){lastRaw=lastRaw;syncUI();schedule(true);$('q').classList.remove('demo')}
@@ -412,6 +417,18 @@ function stopDemo(){if(!demoOn)return;demoOn=false;clearTimeout(demoTimer);$('q'
 function typeDemo(){if(!demoOn)return;var txt=DEMO[di%DEMO.length],i=0,q=$('q');q.value='';q.classList.add('demo');
  (function step(){if(!demoOn)return;i++;q.value=txt.slice(0,i);if(i<txt.length){demoTimer=setTimeout(step,45+Math.random()*55)}else{demoTimer=setTimeout(function(){if(!demoOn)return;applyParse(txt);demoTimer=setTimeout(function(){di++;typeDemo()},4200)},500)}})()}
 $('watch').onclick=function(){if(demoOn){stopDemo();return}demoOn=true;$('watch').textContent='■ Stop example';typeDemo()};
+var READY=[
+ ['Star mold',{type:'mold',shape:'star',name:'',w:100,h:50},'a star sand mold'],
+ ['Heart stamp',{type:'stamp',shape:'heart',name:'',w:100,h:50},'a heart sand stamp'],
+ ['Turtle mold',{type:'mold',shape:'turtle',name:'',w:100,h:50},'a turtle sand mold'],
+ ['Crab stamp',{type:'stamp',shape:'crab',name:'',w:100,h:50},'a crab sand stamp'],
+ ['Whale mold',{type:'mold',shape:'whale',name:'',w:110,h:50},'a whale sand mold'],
+ ['Seashell stamp',{type:'stamp',shape:'shell',name:'',w:100,h:50},'a seashell sand stamp'],
+ ['Round castle tower',{type:'tower',shape:'star',name:'',w:70,h:70,sq:false},'a round castle tower'],
+ ['Square castle tower',{type:'tower',shape:'star',name:'',w:70,h:70,sq:true},'a square castle tower']];
+READY.forEach(function(r){var b=document.createElement('button');b.type='button';b.className='rd';var c=document.createElement('canvas');c.width=c.height=240;b.appendChild(c);b.appendChild(document.createTextNode(r[0]));var sm=document.createElement('small');sm.textContent='Ready to order';b.appendChild(sm);
+ b.onclick=function(){stopDemo();S=Object.assign({},r[1]);lastRaw=r[2];$('q').value=r[2];setMsg('Loaded: '+esc(r[0])+'. Change anything below, or order it as it is.','good');syncUI();schedule(false);window.scrollTo({top:0,behavior:'smooth'})};
+ $('ready').appendChild(b);drawSand(c,r[1])});
 var busy=false;
 async function doExport(kind){if(busy)return;busy=true;var b=$(kind==='3mf'?'d3mf':'dstl'),t=b.textContent;b.disabled=true;b.textContent='Building…';await new Promise(function(r){setTimeout(r,30)});
  try{var m=buildModel(S,{h:.7});var items=layout(m);var nm=('beach-'+S.type+'-'+(S.type==='tower'?'':S.shape+'-')+(S.name||'')).toLowerCase().replace(/[^a-z0-9\-]+/g,'-').replace(/-+$/,'');
@@ -425,7 +442,7 @@ function go(){rebuild(false);if(glOK){loop()}else $('warn').innerHTML='<div>Your
  setMsg(fromHash?'Here is what you made. Change the words or the controls to try something else.':'This is an example. Type your own idea above, or press <b>Watch an example</b>.','');
  if(!fromHash&&!/[?&]nodemo/.test(location.search)){setTimeout(function(){if(!demoOn&&$('q').value===lastRaw&&document.activeElement!==$('q')){demoOn=true;di=1;$('watch').textContent='■ Stop example';typeDemo()}},3500)}}
 if(document.fonts&&document.fonts.load){document.fonts.load('800 20px Montserrat').catch(function(){}).then(function(){go()})}else go();
-window.__t={parse:parse,build:function(s,h){return buildModel(Object.assign({type:'mold',shape:'star',name:'',w:100,h:50},s),{h:h||.85})},S:function(){return S},apply:applyParse,layout:layout,make3mf:make3mf,DRAW:DRAW,mk:mk};
+window.__t={view:view,parse:parse,build:function(s,h){return buildModel(Object.assign({type:'mold',shape:'star',name:'',w:100,h:50},s),{h:h||.85})},S:function(){return S},apply:applyParse,layout:layout,make3mf:make3mf,DRAW:DRAW,mk:mk};
 /* marching tetrahedra: always closed and edge-manifold */
 function mt(F,nx,ny,nz,x0,y0,z0,h,mask){
  var map=new Map(),pos=[],tri=[],N=nx*ny*nz;
